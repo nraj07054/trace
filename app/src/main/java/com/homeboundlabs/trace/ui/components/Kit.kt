@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.components
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +78,7 @@ fun PrimaryButton(
 @Composable
 fun SecondaryButton(label: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = TraceColors.Ink, onClick: () -> Unit) {
     Row(
-        modifier.heightIn(min = 50.dp).clip(RoundedCornerShape(25.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(25.dp))
+        modifier.heightIn(min = 50.dp).clip(RoundedCornerShape(25.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(25.dp))
             .tap(label = label, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -124,7 +126,7 @@ fun TextInput(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(TraceColors.Field)
-                    .border(1.dp, if (error) TraceColors.Negative else TraceColors.Border, RoundedCornerShape(16.dp))
+                    .border(1.5.dp, if (error) TraceColors.Negative else CardBorder, RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -140,13 +142,13 @@ fun TextInput(
 fun TCard(
     modifier: Modifier = Modifier,
     bg: Color = TraceColors.Surface,
-    border: Color = TraceColors.Border,
+    border: Color = CardBorder,
     padding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(bg).border(1.dp, border, shape).padding(padding),
+        modifier.fillMaxWidth().clip(shape).background(bg).border(1.5.dp, border, shape).padding(padding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
     )

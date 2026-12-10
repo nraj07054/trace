@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Insights drill-down</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEF;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:30px;padding:40px;width:max-content;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 12px 8px}
+.ph{width:340px;height:740px;border-radius:42px;padding:16px 18px;box-shadow:0 26px 54px rgba(14,15,18,.12);position:relative;overflow:hidden}
+.L{background:#fff;color:#0E0F12}.D{background:#0B0C0F;color:#F4F5F7}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:0 8px 12px}
+.row{display:flex;align-items:center}
+.cir{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.L .cir{background:#F1F2F5}.D .cir{background:#1D2026}
+.card{border-radius:22px;position:relative;overflow:hidden}
+.L .card{border:1.5px solid #E1E4EA;background:#fff}.D .card{border:1.5px solid #2B2F37;background:#121418}
+.mu{font-size:12px}.L .mu{color:#6B7080}.D .mu{color:#9298A4}
+.L .soft{color:#8A8F9C}.D .soft{color:#6E7480}
+.h1{font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1.27}
+.ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.chip{height:34px;padding:0 13px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.L .chip{border:1.5px solid #E1E4EA;color:#6B7080}.D .chip{border:1.5px solid #2B2F37;color:#9298A4}
+.L .chip.on{background:#0E0F12;border-color:#0E0F12;color:#fff}.D .chip.on{background:#F4F5F7;border-color:#F4F5F7;color:#0B0C0F}
+.grp{font-size:11px;font-weight:700;letter-spacing:.8px;padding:12px 14px 2px}
+.L .grp{color:#8A8F9C}.D .grp{color:#6E7480}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.L .tx+.tx{border-top:1px solid #EEF0F3}.D .tx+.tx{border-top:1px solid #1F2228}
+.wash{position:absolute;border-radius:50%;filter:blur(28px);pointer-events:none}
+.hl{outline:2.5px dashed #FF7A45;outline-offset:3px;border-radius:14px}
+.note{width:340px;font-size:12.5px;color:#6B7080;line-height:1.6;margin:14px 8px 0}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:12px 18px 22px}
+.L .sheet{background:#fff}.D .sheet{background:#17191E}
+.m{height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.L .m{border:1.5px solid #E1E4EA}.D .m{border:1.5px solid #2B2F37}
+.L .m.on{background:#0E0F12;color:#fff;border-color:#0E0F12}
+.L .m.off{color:#C5C9D2;border-style:dashed}
+</style></head><body>
+<div class="wrap">
+
+<!-- 1. Insights: tappable categories -->
+<div><p class="cap">1 · Insights: tap any category</p>
+<div class="ph L">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir"><i class="ti ti-chevron-left"></i></div><b style="font-size:15px">November 2026</b><div class="row" style="gap:8px"><div class="cir"><i class="ti ti-calendar-month"></i></div><div class="cir"><i class="ti ti-chevron-right" style="color:#C5C9D2"></i></div></div></div>
+ <div class="card" style="margin-top:16px;padding:14px 16px">
+  <div class="mu">Spent in November</div><div style="font-size:26px;font-weight:800;letter-spacing:-.6px;margin-top:2px">₹30,237</div>
+ </div>
+ <div class="card" style="margin-top:10px;padding:14px 4px 6px">
+  <div style="padding:0 12px"><b style="font-size:15px">By category</b><div class="mu">Tap one to see every expense</div></div>
+  <div class="tx hl" style="margin:8px 6px 0">
+   <div class="ic" style="background:#E3F5F2;color:#0F9F8F"><i class="ti ti-bolt"></i></div>
+   <div style="flex:1"><div style="font-size:14px;font-weight:700">Bills <span class="mu" style="font-weight:600">· 51%</span></div>
+    <div style="height:5px;border-radius:3px;background:#E3F5F2;margin-top:6px"><div style="width:51%;height:5px;border-radius:3px;background:#0F9F8F"></div></div></div>
+   <div style="text-align:right"><b style="font-size:14px">₹15,566</b><div class="mu" style="color:#C2410C">₹11,068 more</div></div><i class="ti ti-chevron-right mu"></i>
+  </div>
+  <div class="tx"><div class="ic" style="background:#F0EBFF;color:#8B5CF6"><i class="ti ti-shopping-bag"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:700">Shopping <span class="mu" style="font-weight:600">· 25%</span></div><div style="height:5px;border-radius:3px;background:#F0EBFF;margin-top:6px"><div style="width:25%;height:5px;border-radius:3px;background:#8B5CF6"></div></div></div><div style="text-align:right"><b style="font-size:14px">₹7,692</b><div class="mu" style="color:#C2410C">₹1,276 more</div></div><i class="ti ti-chevron-right mu"></i></div>
+  <div class="tx"><div class="ic" style="background:#FFEDE5;color:#FF7A45"><i class="ti ti-tools-kitchen-2"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:700">Food <span class="mu" style="font-weight:600">· 13%</span></div><div style="height:5px;border-radius:3px;background:#FFEDE5;margin-top:6px"><div style="width:13%;height:5px;border-radius:3px;background:#FF7A45"></div></div></div><div style="text-align:right"><b style="font-size:14px">₹3,943</b><div class="mu" style="color:#12804A">₹2,772 less</div></div><i class="ti ti-chevron-right mu"></i></div>
+  <div class="tx"><div class="ic" style="background:#FDEAF3;color:#EC4899"><i class="ti ti-ticket"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:700">Fun <span class="mu" style="font-weight:600">· 5%</span></div><div style="height:5px;border-radius:3px;background:#FDEAF3;margin-top:6px"><div style="width:5%;height:5px;border-radius:3px;background:#EC4899"></div></div></div><div style="text-align:right"><b style="font-size:14px">₹1,544</b><div class="mu" style="color:#12804A">₹2,884 less</div></div><i class="ti ti-chevron-right mu"></i></div>
+ </div>
+</div>
+<p class="note">Each category row in Insights becomes tappable (chevron on the right). The new calendar button next to the month arrows opens the filter.</p></div>
+
+<!-- 2. Category detail -->
+<div><p class="cap">2 · Bills in November</p>
+<div class="ph L">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir"><i class="ti ti-chevron-left"></i></div><div class="row" style="gap:8px"><div class="ic" style="background:#E3F5F2;color:#0F9F8F;width:28px;height:28px"><i class="ti ti-bolt"></i></div><b style="font-size:15px">Bills</b></div><div class="cir"><i class="ti ti-adjustments-horizontal"></i></div></div>
+ <div style="display:flex;gap:6px;margin:14px -18px 0;padding:0 18px;overflow:hidden">
+  <span class="chip">Aug</span><span class="chip">Sep</span><span class="chip">Oct</span><span class="chip on">Nov 2026</span><span class="chip">Dec</span>
+ </div>
+ <div class="card" style="margin-top:12px;padding:14px 16px">
+  <div class="wash" style="width:180px;height:100px;left:-40px;top:-40px;background:#0F9F8F;opacity:.20"></div>
+  <div class="h1" style="position:relative"><span class="soft">Bills in November,</span><br>₹15,566</div>
+  <div class="row" style="gap:6px;margin-top:8px;position:relative"><span style="font-size:11px;font-weight:700;color:#C2410C;background:#FFF1EA;padding:3px 8px;border-radius:8px">↑ ₹11,068</span><span class="mu">vs Oct · 9 expenses</span></div>
+  <div class="row" style="align-items:flex-end;gap:5px;height:62px;margin-top:14px;position:relative">
+   <div style="flex:1;height:30%;border-radius:4px;background:#BFE8E1"></div><div style="flex:1;height:85%;border-radius:4px;background:#0F9F8F"></div><div style="flex:1;height:22%;border-radius:4px;background:#BFE8E1"></div><div style="flex:1;height:58%;border-radius:4px;background:#BFE8E1"></div><div style="flex:1;height:12%;border-radius:4px;background:#BFE8E1"></div>
+  </div>
+  <div class="row mu" style="justify-content:space-between;font-size:10.5px;margin-top:5px;position:relative"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span></div>
+ </div>
+ <div class="row" style="justify-content:space-between;margin:16px 2px 8px"><b style="font-size:15px">Expenses</b><span class="mu" style="font-weight:600">Newest first ⌄</span></div>
+ <div class="card">
+  <div class="grp">24 NOV</div>
+  <div class="tx"><div class="ic" style="background:#E3F5F2;color:#0F9F8F"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">12:28 PM</div></div><b style="font-size:14px">−₹1,480</b></div>
+  <div class="tx"><div class="ic" style="background:#E3F5F2;color:#0F9F8F"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Phone recharge</div><div class="mu">9:10 AM</div></div><b style="font-size:14px">−₹299</b></div>
+  <div class="grp">12 NOV</div>
+  <div class="tx"><div class="ic" style="background:#E3F5F2;color:#0F9F8F"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">8:02 PM</div></div><b style="font-size:14px">−₹1,764</b></div>
+ </div>
+</div>
+<p class="note">A month strip at the top to jump months (it remembers the category). Two-tone total with the change vs last month and the count, a small week-by-week chart, then every expense grouped by day. Tap one to edit it.</p></div>
+
+<!-- 3. Filter sheet -->
+<div><p class="cap">3 · Filter: any month, any categories</p>
+<div class="ph L" style="background:#8A8C92;padding:0">
+ <div class="sheet">
+  <div style="width:36px;height:4px;border-radius:2px;background:#D5D8DE;margin:0 auto 14px"></div>
+  <div class="row" style="justify-content:space-between"><b style="font-size:18px">Show spends for</b><span class="mu" style="font-weight:700">Reset</span></div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><div class="cir" style="width:32px;height:32px"><i class="ti ti-chevron-left"></i></div><b style="font-size:15px">2026</b><div class="cir" style="width:32px;height:32px;color:#C5C9D2"><i class="ti ti-chevron-right"></i></div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">
+   <div class="m">Jan</div><div class="m">Feb</div><div class="m">Mar</div><div class="m">Apr</div>
+   <div class="m">May</div><div class="m">Jun</div><div class="m">Jul</div><div class="m">Aug</div>
+   <div class="m">Sep</div><div class="m">Oct</div><div class="m on">Nov</div><div class="m off">Dec</div>
+  </div>
+  <div class="mu" style="margin:18px 0 8px;font-weight:600">Categories</div>
+  <div style="display:flex;flex-wrap:wrap;gap:7px">
+   <span class="chip">All</span>
+   <span class="chip on" style="background:#0F9F8F;border-color:#0F9F8F"><i class="ti ti-bolt"></i>Bills</span>
+   <span class="chip"><i class="ti ti-tools-kitchen-2" style="color:#FF7A45"></i>Food</span>
+   <span class="chip"><i class="ti ti-car" style="color:#2F7BFF"></i>Travel</span>
+   <span class="chip"><i class="ti ti-shopping-bag" style="color:#8B5CF6"></i>Shopping</span>
+   <span class="chip"><i class="ti ti-ticket" style="color:#EC4899"></i>Fun</span>
+  </div>
+  <div style="margin-top:18px;height:50px;border-radius:25px;background:#0E0F12;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">Show 9 expenses · ₹15,566</div>
+ </div>
+</div>
+<p class="note">Opened from the calendar button in Insights or the filter button on a category. Pick any past month (future ones are greyed) and one or more categories; the button previews how many expenses and how much before you apply.</p></div>
+
+<!-- 4. Dark category detail -->
+<div><p class="cap">4 · Category detail · dark</p>
+<div class="ph D">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir"><i class="ti ti-chevron-left"></i></div><div class="row" style="gap:8px"><div class="ic" style="background:#10261F;color:#2FB8A8;width:28px;height:28px"><i class="ti ti-bolt"></i></div><b style="font-size:15px">Bills</b></div><div class="cir"><i class="ti ti-adjustments-horizontal"></i></div></div>
+ <div style="display:flex;gap:6px;margin:14px -18px 0;padding:0 18px;overflow:hidden">
+  <span class="chip">Aug</span><span class="chip">Sep</span><span class="chip">Oct</span><span class="chip on">Nov 2026</span><span class="chip">Dec</span>
+ </div>
+ <div class="card" style="margin-top:12px;padding:14px 16px">
+  <div class="wash" style="width:180px;height:100px;left:-40px;top:-40px;background:#2FB8A8;opacity:.22"></div>
+  <div class="h1" style="position:relative"><span class="soft">Bills in November,</span><br>₹15,566</div>
+  <div class="row" style="gap:6px;margin-top:8px;position:relative"><span style="font-size:11px;font-weight:700;color:#FF8A5B;background:#2B1810;padding:3px 8px;border-radius:8px">↑ ₹11,068</span><span class="mu">vs Oct · 9 expenses</span></div>
+  <div class="row" style="align-items:flex-end;gap:5px;height:62px;margin-top:14px;position:relative">
+   <div style="flex:1;height:30%;border-radius:4px;background:#173A35"></div><div style="flex:1;height:85%;border-radius:4px;background:#2FB8A8;box-shadow:0 0 14px rgba(47,184,168,.5)"></div><div style="flex:1;height:22%;border-radius:4px;background:#173A35"></div><div style="flex:1;height:58%;border-radius:4px;background:#173A35"></div><div style="flex:1;height:12%;border-radius:4px;background:#173A35"></div>
+  </div>
+  <div class="row mu" style="justify-content:space-between;font-size:10.5px;margin-top:5px;position:relative"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span></div>
+ </div>
+ <div class="row" style="justify-content:space-between;margin:16px 2px 8px"><b style="font-size:15px">Expenses</b><span class="mu" style="font-weight:600">Newest first ⌄</span></div>
+ <div class="card">
+  <div class="grp">24 NOV</div>
+  <div class="tx"><div class="ic" style="background:#10261F;color:#2FB8A8"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">12:28 PM</div></div><b style="font-size:14px">−₹1,480</b></div>
+  <div class="tx"><div class="ic" style="background:#10261F;color:#2FB8A8"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Phone recharge</div><div class="mu">9:10 AM</div></div><b style="font-size:14px">−₹299</b></div>
+  <div class="grp">12 NOV</div>
+  <div class="tx"><div class="ic" style="background:#10261F;color:#2FB8A8"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">8:02 PM</div></div><b style="font-size:14px">−₹1,764</b></div>
+ </div>
+</div></div>
+</div>
+</body></html>

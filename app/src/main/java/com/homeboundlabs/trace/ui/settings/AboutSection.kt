@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.settings
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import com.homeboundlabs.trace.ui.theme.ButtonPadding
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -75,7 +77,7 @@ fun AboutSection() {
         }
 
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
                 .tap(role = Role.Button, label = "Open the source code on GitHub") { openLink(context, SOURCE_URL) }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

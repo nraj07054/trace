@@ -22,7 +22,12 @@ object Share {
         File(dir, "$name.png").also { f -> f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 
-    fun send(context: Context, file: File, text: String, whatsApp: Boolean) {
+    /**
+     * With [phone] (digits with country code) WhatsApp opens that person's chat directly with the card
+     * attached; the user still presses Send. The "jid" extra isn't documented by WhatsApp, so if it's
+     * refused this falls back to WhatsApp's own chat picker, then to the share sheet.
+     */
+    fun send(context: Context, file: File, text: String, whatsApp: Boolean, phone: String? = null) {
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
         fun intent(pkg: String?) = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
@@ -31,6 +36,15 @@ object Share {
             clipData = ClipData.newRawUri("", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             pkg?.let(::setPackage)
+        }
+        if (whatsApp && phone != null) {
+            for (pkg in WHATSAPP) {
+                try {
+                    context.startActivity(intent(pkg).putExtra("jid", "$phone@s.whatsapp.net").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+                } catch (_: ActivityNotFoundException) {
+                    // Not installed; try the next one.
+                }
+            }
         }
         if (whatsApp) {
             for (pkg in WHATSAPP) {

@@ -21,6 +21,8 @@ data class Person(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val createdAt: Long,
+    /** Optional WhatsApp number with country code, digits only (e.g. "919876543210"). Kept on this phone only. */
+    val phone: String? = null,
 )
 
 /**

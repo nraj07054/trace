@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Glance v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEF;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:36px;padding:44px;width:max-content}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 12px 8px}
+.ph{width:390px;border-radius:44px;padding:22px 18px 26px;box-shadow:0 30px 60px rgba(14,15,18,.12);position:relative;overflow:hidden}
+.L{background:#fff;color:#0E0F12}
+.D{background:#08090B;color:#F4F5F7}
+.D::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;left:-120px;top:120px;border:1px solid rgba(255,255,255,.05)}
+.tile{position:relative;overflow:hidden;border-radius:26px;padding:16px 16px 14px}
+.L .tile{background:linear-gradient(180deg,#FBFBFC,#F5F6F8);border:1px solid #E6E8EC}
+.D .tile{background:linear-gradient(180deg,rgba(38,40,46,.92),rgba(20,21,25,.96));border:1px solid transparent;
+  background-clip:padding-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(255,255,255,.05)}
+.glow{position:absolute;border-radius:50%;filter:blur(30px);pointer-events:none}
+.hd{display:flex;align-items:flex-start;gap:10px;position:relative}
+.hd i{font-size:21px;margin-top:1px}
+.t1{font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap}
+.t2{font-size:11px;font-weight:400;margin-top:2px}
+.L .t2{color:rgba(14,15,18,.48)}.D .t2{color:rgba(244,245,247,.45)}
+.big{font-size:29px;font-weight:500;letter-spacing:-1px;line-height:1}
+.unit{font-size:13px;font-weight:400;letter-spacing:0;margin-left:3px}
+.L .unit{color:rgba(14,15,18,.45)}.D .unit{color:rgba(244,245,247,.45)}
+.delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:3px 7px;border-radius:7px;margin-left:8px;vertical-align:5px}
+.capc{font-size:11.5px;font-weight:500;margin-top:7px;position:relative}
+.go{position:absolute;right:14px;bottom:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.L .go{background:#fff;border:1px solid #E6E8EC;color:#4A4F5C}
+.D .go{background:rgba(255,255,255,.07);color:rgba(244,245,247,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.dots{display:flex;align-items:center;gap:0;margin:18px 0 16px;position:relative}
+.dw{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10px;font-weight:500}
+.L .dw{color:rgba(14,15,18,.4)}.D .dw{color:rgba(244,245,247,.35)}
+.dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;position:relative}
+.sec{font-size:15px;font-weight:700;margin:20px 4px 6px;display:flex;justify-content:space-between}
+.sec span{font-size:12px;font-weight:500}
+.L .sec span{color:#6B7080}.D .sec span{color:#9298A4}
+.fade{height:40px;margin:-4px 2px 12px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px 8px;font-size:11px;font-weight:500}
+.L .fade{color:#A1A6B3}.D .fade{color:#5C616D}
+.note{width:390px;font-size:12.5px;color:#6B7080;line-height:1.6;margin:14px 8px 0}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <linearGradient id="gIn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1D9E66" stop-opacity=".35"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+  <linearGradient id="gOut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A45"/><stop offset="1" stop-color="#FFB089"/></linearGradient>
+  <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2F6BEA" stop-opacity=".35"/><stop offset="1" stop-color="#6FA8FF"/></linearGradient>
+ </defs>
+</svg>
+<div class="wrap">
+<!--TILES-->
+</div>
+<script>
+function build(mode){
+ var D=mode==='D';
+ var ink=D?'#F4F5F7':'#0E0F12';
+ var track=D?'rgba(255,255,255,.07)':'rgba(14,15,18,.07)';
+ var tick=D?'rgba(255,255,255,.16)':'rgba(14,15,18,.14)';
+ var orange=D?'#FF8A5B':'#F26A30', green=D?'#34D399':'#14915A', blue=D?'#6FA8FF':'#2F6BEA';
+ var dotOn='background:radial-gradient(circle at 35% 30%,#FFB089,#FF6A2E);box-shadow:0 0 0 4px '+(D?'rgba(255,122,69,.12)':'rgba(255,122,69,.10)')+',0 0 14px rgba(255,122,69,'+(D?'.75':'.45')+')';
+ var dotOff='background:'+(D?'rgba(255,255,255,.06)':'rgba(14,15,18,.06)');
+ var days=['M','T','W','T','F','S','S'], st=[1,1,1,1,2,0,0];
+ var dots=days.map(function(d,i){
+   var s=st[i], c;
+   if(s===1) c='<div class="dot" style="'+dotOn+'"><i class="ti ti-check" style="font-size:11px"></i></div>';
+   else if(s===2) c='<div class="dot" style="border:1.5px solid '+orange+';box-shadow:0 0 10px rgba(255,122,69,'+(D?'.45':'.25')+')"><div style="width:6px;height:6px;border-radius:50%;background:'+orange+'"></div></div>';
+   else c='<div class="dot" style="'+dotOff+'"></div>';
+   return '<div class="dw" style="'+(s===2?'color:'+ink:'')+'">'+c+d+'</div>';
+ });
+ // connecting line under dots
+ var line='<div style="position:absolute;left:7%;right:7%;top:10px;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(255,122,69,'+(D?'.55':'.35')+') 0%,rgba(255,122,69,'+(D?'.55':'.35')+') 57%,'+track+' 64%)"></div>';
+ // gauge
+ var R=52,cx=70,cy=64;
+ function pt(a){a=Math.PI*(1-a);return [cx+R*Math.cos(a),cy-R*Math.sin(a)];}
+ function arc(a0,a1){var p0=pt(a0),p1=pt(a1);return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+R+' '+R+' 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);}
+ var split=1500/2300, gap=0.03;
+ var ticks='';for(var k=0;k<=20;k++){var a=k/20,o=pt(a),ii=[cx+(R-11)*Math.cos(Math.PI*(1-a)),cy-(R-11)*Math.sin(Math.PI*(1-a))];ticks+='<line x1="'+ii[0].toFixed(1)+'" y1="'+ii[1].toFixed(1)+'" x2="'+(cx+(R-14)*Math.cos(Math.PI*(1-a))).toFixed(1)+'" y2="'+(cy-(R-14)*Math.sin(Math.PI*(1-a))).toFixed(1)+'" stroke="'+tick+'" stroke-width="'+(k%5?1:1.6)+'" stroke-linecap="round"/>';}
+ var knob=pt(split);
+ var gauge='<svg viewBox="0 0 140 72" style="width:100%;height:66px;display:block;margin:10px 0 4px;overflow:visible">'+
+   '<path d="'+arc(0,1)+'" fill="none" stroke="'+track+'" stroke-width="7" stroke-linecap="round"/>'+ticks+
+   '<path d="'+arc(0,split-gap)+'" fill="none" stroke="#2FBF84" stroke-width="12" stroke-linecap="round" opacity="'+(D?.55:.35)+'" filter="url(#soft)"/>'+
+   '<path d="'+arc(split+gap,1)+'" fill="none" stroke="#FF7A45" stroke-width="12" stroke-linecap="round" opacity="'+(D?.55:.3)+'" filter="url(#soft)"/>'+
+   '<path d="'+arc(0,split-gap)+'" fill="none" stroke="url(#gIn)" stroke-width="6" stroke-linecap="round"/>'+
+   '<path d="'+arc(split+gap,1)+'" fill="none" stroke="url(#gOut)" stroke-width="6" stroke-linecap="round"/>'+
+   '<circle cx="'+knob[0].toFixed(1)+'" cy="'+knob[1].toFixed(1)+'" r="7" fill="'+(D?'#1B1D22':'#fff')+'" stroke="'+green+'" stroke-width="2"/>'+
+   '<circle cx="'+knob[0].toFixed(1)+'" cy="'+knob[1].toFixed(1)+'" r="12" fill="#2FBF84" opacity="'+(D?.35:.2)+'" filter="url(#soft)"/>'+
+   '</svg>';
+ // goal bar
+ var bar='<div style="position:relative;height:6px;border-radius:3px;background:'+track+';margin-top:10px">'+
+   '<div style="position:absolute;left:0;top:-3px;height:12px;width:53%;border-radius:6px;background:'+blue+';filter:blur(6px);opacity:'+(D?.6:.35)+'"></div>'+
+   '<div style="position:absolute;left:0;top:0;height:6px;width:53%;border-radius:3px;background:linear-gradient(90deg,rgba(47,107,234,.35),'+blue+')"></div>'+
+   '<div style="position:absolute;left:calc(53% - 5px);top:-2px;width:10px;height:10px;border-radius:50%;background:'+(D?'#1B1D22':'#fff')+';border:2px solid '+blue+'"></div></div>';
+ return '<div><p class="cap">'+(D?'Dark':'Light')+'</p><div class="ph '+mode+'">'+
+ '<div class="fade"><span>M</span><span>T</span><span>W</span><span style="color:'+ink+'">T</span><span>F</span><span>S</span><span>S</span></div>'+
+ // streak tile
+ '<div class="tile">'+
+   '<div class="glow" style="width:220px;height:90px;left:10px;top:40px;background:#FF7A45;opacity:'+(D?.22:.12)+'"></div>'+
+   '<div class="hd"><i class="ti ti-flame" style="color:'+orange+'"></i><div><div class="t1">Logging streak</div><div class="t2">Updated today</div></div></div>'+
+   '<div class="dots">'+line+dots.join('')+'</div>'+
+   '<div style="position:relative"><span class="big">31<span class="unit">days</span></span><span class="delta" style="background:'+(D?'rgba(255,122,69,.14)':'rgba(242,106,48,.10)')+';color:'+orange+'"><i class="ti ti-trending-up" style="font-size:12px"></i>Best yet</span></div>'+
+   '<div class="capc" style="color:'+orange+'">Log today to keep it going</div>'+
+   '<div class="go"><i class="ti ti-arrow-up-right"></i></div>'+
+ '</div>'+
+ '<div style="display:flex;gap:10px;margin-top:10px">'+
+  // lend tile
+  '<div class="tile" style="flex:1;height:206px">'+
+   '<div class="glow" style="width:150px;height:70px;left:0;top:50px;background:#2FBF84;opacity:'+(D?.2:.1)+'"></div>'+
+   '<div class="hd"><i class="ti ti-arrows-exchange" style="color:'+green+'"></i><div><div class="t1">Lend &amp; borrow</div><div class="t2">3 people</div></div></div>'+
+   gauge+
+   '<div style="position:relative"><span class="big" style="font-size:24px">+₹700</span></div>'+
+   '<div class="capc" style="color:'+green+'">₹1.5k in · <span style="color:'+orange+'">₹800 out</span></div>'+
+   '<div class="go" style="width:28px;height:28px;font-size:14px;right:12px;bottom:12px"><i class="ti ti-arrow-up-right"></i></div>'+
+  '</div>'+
+  // goals tile
+  '<div class="tile" style="flex:1;height:206px">'+
+   '<div class="glow" style="width:120px;height:80px;left:30px;top:44px;background:#4F8BFF;opacity:'+(D?.28:.14)+'"></div>'+
+   '<div class="hd"><i class="ti ti-pig-money" style="color:'+blue+'"></i><div><div class="t1">Goals</div><div class="t2">2 saving</div></div></div>'+
+   '<div style="display:flex;justify-content:center;margin:8px 0 6px;position:relative"><div class="pot" data-c="'+(D?'#6FA8FF':'#2F7BFF')+'" data-f="53" data-s="58" data-d="'+(D?1:0)+'"></div></div>'+
+   '<div style="position:relative"><span class="big" style="font-size:24px">₹34.5k</span><span class="unit" style="font-size:12px">/ 65k</span></div>'+
+   bar+
+   '<div class="go" style="width:28px;height:28px;font-size:14px;right:12px;bottom:12px"><i class="ti ti-arrow-up-right"></i></div>'+
+  '</div>'+
+ '</div>'+
+ '<div class="sec">Categories<span>This week</span></div>'+
+ '</div></div>';
+}
+document.querySelector('.wrap').innerHTML=build('L')+build('D');
+var n=0;
+document.querySelectorAll('.pot').forEach(function(el){
+ var c=el.dataset.c,f=+el.dataset.f/100,s=+el.dataset.s,D=el.dataset.d==='1',id='p'+(n++),lo=0,hi=1;
+ for(var k=0;k<30;k++){var m=(lo+hi)/2,t=2*Math.acos(1-2*m);((t-Math.sin(t))/(2*Math.PI)<f)?lo=m:hi=m}
+ var top=(0.98-lo*0.76)*100;
+ var body='M42 20L42 25C18 29 6 45 6 60C6 80 22 93 36 95L38 99L62 99L64 95C78 93 94 80 94 60C94 45 82 29 58 25L58 20Z';
+ el.innerHTML='<svg width="'+s+'" height="'+s+'" viewBox="0 0 100 100" style="overflow:visible"><defs><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity=".95"/></linearGradient></defs>'+
+ '<rect y="'+top+'" width="100" height="100" fill="'+c+'" opacity="'+(D?.55:.3)+'" clip-path="url(#'+id+')" filter="url(#softer)"/>'+
+ '<path d="'+body+'" fill="'+c+'" fill-opacity="'+(D?.10:.08)+'"/>'+
+ '<rect y="'+top+'" width="100" height="100" fill="url(#'+id+'g)" clip-path="url(#'+id+')"/>'+
+ '<line x1="0" y1="'+top+'" x2="100" y2="'+top+'" stroke="#fff" stroke-opacity=".55" stroke-width="2" clip-path="url(#'+id+')"/>'+
+ '<path d="'+body+'" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+ '<rect x="39" y="15.5" width="22" height="5" rx="2.5" fill="'+c+'"/><circle cx="50" cy="11.5" r="5" fill="'+c+'"/>'+
+ '<line x1="43" y1="36" x2="57" y2="36" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'+
+ '<path d="M23 52A27 27 0 0 1 35 41" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/></svg>';
+});
+</script></body></html>

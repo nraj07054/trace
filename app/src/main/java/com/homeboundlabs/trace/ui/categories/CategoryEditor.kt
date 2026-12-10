@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.categories
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import com.homeboundlabs.trace.ui.theme.ButtonPadding
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -65,7 +67,7 @@ import kotlinx.coroutines.launch
 fun NewCategoryChip(onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Row(
-        Modifier.heightIn(min = 40.dp).clip(shape).border(1.dp, TraceColors.Border, shape).background(TraceColors.Field)
+        Modifier.heightIn(min = 40.dp).clip(shape).border(1.5.dp, CardBorder, shape).background(TraceColors.Field)
             .tap(label = "New category", onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -140,7 +142,7 @@ fun CategoryEditor(
                     decorationBox = { inner ->
                         Box(
                             Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(TraceColors.Field)
-                                .border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+                                .border(1.5.dp, CardBorder, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             if (name.isEmpty()) Text("Name, e.g. Fun, Health, Pets", style = ts(16, 600, TraceColors.Ghost))

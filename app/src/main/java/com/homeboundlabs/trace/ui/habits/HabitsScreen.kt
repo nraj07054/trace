@@ -76,6 +76,8 @@ data class HabitsUi(
     val trackedFrom: LocalDate? = null,
     /** Biggest milestone reached and not yet celebrated on Home (null when there's nothing new). */
     val newMilestone: Int? = null,
+    /** This week, Monday first: true logged, false not logged (yet), null still to come. */
+    val week: List<Boolean?> = List(7) { null },
     val loaded: Boolean = false,
 ) {
     val canGoBack: Boolean get() = trackedFrom != null && month > YearMonth.from(trackedFrom)
@@ -100,6 +102,10 @@ class HabitsViewModel(app: Application) : AndroidViewModel(app) {
             days = Streaks.month(m, spent, checkedIn, streak.forgiven, today, trackedFrom),
             trackedFrom = trackedFrom,
             newMilestone = Milestones.reached(streak.current)?.takeIf { it > celebrated },
+            week = (0..6).map { i ->
+                val d = today.minusDays((today.dayOfWeek.value - 1).toLong()).plusDays(i.toLong())
+                if (d.isAfter(today)) null else d in logged
+            },
             loaded = true,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HabitsUi())
