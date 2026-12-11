@@ -246,9 +246,9 @@ let SID=0;
 document.querySelectorAll('[data-stage]').forEach(el=>{
  const S=JSON.parse(el.dataset.stage), id='s'+(SID++), dk=!!S.dark;
  el.style.cssText+=';position:relative;width:'+S.w+'px;height:'+S.h+'px';
- let defs='', goo='', solo='', over='', ink=dk?'#F7F5F2':'#0E0F12';
+ let defs='', goo='', orb='', solo='', over='', ink=dk?'#F7F5F2':'#0E0F12';
  Object.keys(COL).forEach(k=>defs+='<radialGradient id="'+id+k+'" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="'+COL[k][0]+'"/><stop offset=".75" stop-color="'+COL[k][1]+'"/></radialGradient>');
- defs+='<filter id="'+id+'bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+(S.mini?1.8:5)+'"/></filter>';
+ defs+='<filter id="'+id+'bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+(S.mini?2.6:11)+'"/></filter><filter id="'+id+'df" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="'+(S.mini?1:4.5)+'"/></filter>';
  S.c.forEach(c=>{
   const {x,y,r}=c;
   if(c.k==='+'){solo+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(dk?'rgba(255,255,255,.04)':'rgba(255,255,255,.5)')+'" stroke="'+(dk?'#555':'#B9B4C8')+'" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M'+(x-6)+' '+y+'h12M'+x+' '+(y-6)+'v12" stroke="#9A95AA" stroke-width="2" stroke-linecap="round"/>';return}
@@ -256,8 +256,8 @@ document.querySelectorAll('[data-stage]').forEach(el=>{
   const k=c.k, fill='url(#'+id+k+')', blur=c.s==='b';
   if(!S.mini) over='<div class="blob" style="left:'+(x-r*1.1)+'px;top:'+(y-r*1.1)+'px;width:'+r*2.2+'px;height:'+r*2.2+'px;background:'+COL[k][1]+';opacity:'+(blur?.25:.55)+';filter:blur('+r*.45+'px);transform:translateY('+r*.25+'px)"></div>'+over;
   const shape='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+(blur?' filter="url(#'+id+'bl)" opacity=".7"':'')+'/>';
-  if(S.goo&&!blur) goo+=shape; else solo+=shape;
-  if(!blur) solo+='<ellipse cx="'+(x-r*.32)+'" cy="'+(y-r*.42)+'" rx="'+r*.38+'" ry="'+r*.2+'" fill="#fff" opacity=".28" transform="rotate(-25 '+(x-r*.32)+' '+(y-r*.42)+')"/>';
+  if(S.goo&&!blur) goo+=shape; else orb+=shape;
+  if(!blur) orb+='<ellipse cx="'+(x-r*.32)+'" cy="'+(y-r*.42)+'" rx="'+r*.38+'" ry="'+r*.2+'" fill="#fff" opacity=".28" transform="rotate(-25 '+(x-r*.32)+' '+(y-r*.42)+')"/>';
   if(c.s==='p') for(let i=1;i<=2;i++) solo+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+i*9)+'" fill="none" stroke="'+COL[k][1]+'" stroke-width="1.5" opacity="'+(.5/i)+'"/>';
   if(c.s==='$') solo+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+8)+'" fill="none" stroke="#F6B940" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>';
   if(c.s==='c'){const a=x+r*.72,b=y-r*.72;solo+='<circle cx="'+a+'" cy="'+b+'" r="11" fill="#12A35A" stroke="'+(dk?'#0B0C0F':'#F7F5F2')+'" stroke-width="3"/><path d="M'+(a-4.5)+' '+b+'l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'}
@@ -267,7 +267,7 @@ document.querySelectorAll('[data-stage]').forEach(el=>{
   if(c.n) over+='<div class="lab" style="left:'+x+'px;top:'+(y+r+(c.s==='p'||c.s==='$'?22:8))+'px;color:'+ink+'"><div class="n" style="'+(blur?'opacity:.6':'')+'">'+c.n+'</div>'+(c.t?'<div class="t" style="color:'+c.tc+';background:'+(dk?'rgba(255,255,255,.08)':'rgba(255,255,255,.7)')+'">'+c.t+'</div>':'')+'</div>';
  });
  let sp='';(S.sparks||[]).forEach(([x,y])=>{for(let i=-2;i<=2;i++){const a=(-90+i*28)*Math.PI/180;sp+='<path d="M'+(x+Math.cos(a)*14)+' '+(y+Math.sin(a)*14)+'L'+(x+Math.cos(a)*28)+' '+(y+Math.sin(a)*28)+'" stroke="#F6B940" stroke-width="3" stroke-linecap="round"/>'}});
- el.innerHTML='<svg width="'+S.w+'" height="'+S.h+'" style="position:absolute;left:0;top:0;overflow:visible"><defs>'+defs+'</defs><g filter="url(#goo)">'+goo+'</g>'+solo+sp+'</svg>';
+ el.innerHTML='<svg width="'+S.w+'" height="'+S.h+'" style="position:absolute;left:0;top:0;overflow:visible"><defs>'+defs+'</defs><g filter="url(#'+id+'df)"><g filter="url(#goo)">'+goo+'</g>'+orb+'</g>'+solo+sp+'</svg>';
  const tmp=document.createElement('div');tmp.innerHTML=over;
  [...tmp.children].forEach(n=>{if(n.classList.contains('blob'))el.insertBefore(n,el.firstChild);else el.appendChild(n)});
 });
