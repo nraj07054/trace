@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -185,6 +186,10 @@ private fun SpendFilter.color(): Color = if (categoryIds.size == 1) Category.of(
 fun SpendDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit, vm: SpendDetailViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var filtering by rememberSaveable { mutableStateOf(false) }
+    // The day tapped in the rhythm calendar; it narrows the expense list to that day.
+    var picked by remember(ui.filter) { mutableStateOf<LocalDate?>(null) }
+    val listFocus = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(picked) { if (picked != null) listFocus.bringIntoView() }
     val f = ui.filter
     val color = f.color()
     Column(
@@ -207,8 +212,8 @@ fun SpendDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit, vm: SpendDetai
         MonthStrip(ui.months, f.month, vm::setMonth)
         if (ui.loaded) {
             Hero(ui, color)
-            Rhythm(ui, color)
-            ExpenseList(ui, onEdit)
+            Rhythm(ui, color, picked) { picked = if (it == picked) null else it }
+            Box(Modifier.bringIntoViewRequester(listFocus)) { ExpenseList(ui, picked, onClearDay = { picked = null }, onEdit = onEdit) }
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -296,14 +301,13 @@ private fun Hero(ui: SpendDetailUi, color: Color) {
  * empty days are faint rings, and today is outlined. One line under it says what stands out.
  */
 @Composable
-private fun Rhythm(ui: SpendDetailUi, color: Color) {
+private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: (LocalDate?) -> Unit) {
     val m = ui.filter.month
     val today = LocalDate.now()
     val max = ui.byDay.values.maxOrNull()?.coerceAtLeast(1) ?: 1
     val peak = ui.byDay.maxByOrNull { it.value }?.key
     val dark = TraceColors.isDark
     val shape = RoundedCornerShape(22.dp)
-    var picked by remember(m) { mutableStateOf<LocalDate?>(null) }
     // One category: one colour. Several (or all): each day becomes a pie of its categories.
     val single = ui.filter.categoryIds.size == 1
     Column(
@@ -315,7 +319,7 @@ private fun Rhythm(ui: SpendDetailUi, color: Color) {
             Text("Spending rhythm", style = ts(15, 700), modifier = Modifier.weight(1f))
             val d = picked
             Text(
-                if (d != null) "${d.format(dayHeader)} · ${Money.whole(ui.byDay[d] ?: 0, ui.currency)}" else "Tap a day",
+                if (d != null) "${d.format(dayHeader)} · ${Money.whole(ui.byDay[d] ?: 0, ui.currency)}" else "Tap a day to see it",
                 style = ts(12, 600, if (d != null) TraceColors.Ink else TraceColors.Faint),
             )
         }
@@ -346,7 +350,8 @@ private fun Rhythm(ui: SpendDetailUi, color: Color) {
                     val cw = size.width / 7f
                     val ch = size.height / rows.toFloat()
                     val idx = (p.y / ch).toInt() * 7 + (p.x / cw).toInt() - lead
-                    if (idx in 0 until m.lengthOfMonth()) picked = m.atDay(idx + 1).takeIf { it in ui.byDay }
+                    // A day with spending selects (or, tapped again, clears); an empty spot clears.
+                    onPick(if (idx in 0 until m.lengthOfMonth()) m.atDay(idx + 1).takeIf { it in ui.byDay } else null)
                 }
             },
         ) {
@@ -423,9 +428,24 @@ private fun insightLine(ui: SpendDetailUi): String? {
 }
 
 @Composable
-private fun ExpenseList(ui: SpendDetailUi, onEdit: (Long) -> Unit) {
+private fun ExpenseList(ui: SpendDetailUi, day: LocalDate?, onClearDay: () -> Unit, onEdit: (Long) -> Unit) {
+    val zoneId = ZoneId.systemDefault()
+    val shown = if (day == null) ui.expenses else ui.expenses.filter { Instant.ofEpochMilli(it.createdAt).atZone(zoneId).toLocalDate() == day }
     Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Expenses", style = ts(16, 700), modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() })
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Expenses", style = ts(16, 700), modifier = Modifier.weight(1f).semantics { heading() })
+            // "16 Nov ✕": showing one day; tap to see the whole month again.
+            if (day != null) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(16.dp)).background(TraceColors.Ink).tap(label = "Show the whole month", onClick = onClearDay)
+                        .padding(start = 12.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("Showing ${day.format(dayHeader)}", style = ts(12, 700, TraceColors.OnInk))
+                    TIcon(TraceIcons.Close, TraceColors.OnInk, 11.dp)
+                }
+            }
+        }
         if (ui.expenses.isEmpty()) {
             Text("Nothing spent here this month.", style = ts(14, 500, TraceColors.Muted), modifier = Modifier.padding(4.dp))
             return@Column
@@ -433,7 +453,7 @@ private fun ExpenseList(ui: SpendDetailUi, onEdit: (Long) -> Unit) {
         val shape = RoundedCornerShape(22.dp)
         val zone = ZoneId.systemDefault()
         Column(Modifier.fillMaxWidth().clip(shape).background(TraceColors.Surface).border(1.5.dp, CardBorder, shape)) {
-            ui.expenses.groupBy { Instant.ofEpochMilli(it.createdAt).atZone(zone).toLocalDate() }.forEach { (day, list) ->
+            shown.groupBy { Instant.ofEpochMilli(it.createdAt).atZone(zone).toLocalDate() }.forEach { (day, list) ->
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 2.dp)) {
                     Text(day.format(dayHeader).uppercase(), style = ts(11, 700, TraceColors.Faint, letterSpacing = 0.8f), modifier = Modifier.weight(1f))
                     Text(Money.whole(list.sumOf { it.amountMinor }, ui.currency), style = ts(11, 700, TraceColors.Faint))

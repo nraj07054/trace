@@ -305,14 +305,12 @@ private fun TotalCard(ui: InsightsUi) {
     val span = ui.span ?: return
     val name = monthName(ui.month)
     Card {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                if (ui.isCurrentMonth) "Spent so far in $name" else "Spent in $name",
-                style = ts(13, 600, TraceColors.Muted),
-            )
-            Text(Money.whole(ui.totalMinor, ui.currency), style = ts(32, 800, letterSpacing = -0.8f))
-            Text(span.label, style = ts(12, 500, TraceColors.Muted))
-        }
+        // Two-tone, like Home and the spend screens: the grey line, then the amount in ink.
+        com.homeboundlabs.trace.ui.goals.TwoToneHeading(
+            if (ui.isCurrentMonth) "So far in $name," else "Spent in $name,",
+            Money.whole(ui.totalMinor, ui.currency),
+            span.label,
+        )
         val c = ui.comparison
         when {
             c != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
