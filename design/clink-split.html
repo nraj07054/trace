@@ -1,6 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Clink to split</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;color:#0E0F12}
 .wrap{display:flex;flex-wrap:wrap;gap:28px;padding:40px;width:1444px}
@@ -35,9 +36,49 @@ body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;colo
 .li{display:flex;align-items:center;gap:12px;padding:10px 0}
 .note{font-size:11.5px;color:#6B7080;line-height:1.45}
 .confetti{position:absolute;width:8px;height:14px;border-radius:2px}
+.glow::before{content:'';position:absolute;left:-80px;right:-80px;top:110px;height:400px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g,#FF7A45) 16%,transparent),transparent);pointer-events:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 40px 40px;padding:10px 20px 24px;box-shadow:0 -12px 32px rgba(14,15,18,.07);border-top:1.5px solid #ECEEF2}
+.D .sheet,.sheet.D2{background:#17191E;border-color:#262930;box-shadow:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#E1E4EA;margin:0 auto 14px}
+.stack{display:inline-flex}.stack i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;border:2px solid #fff;margin-left:-8px}.stack i:first-child{margin-left:0}
+.prog{height:8px;border-radius:4px;background:#F1F2F5;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#FF7A45,#F6B940);border-radius:4px}
+.ticket .li{text-align:left}
+.ticket{position:relative;border-radius:22px;border:1.5px solid #E1E4EA;background:#fff;text-align:center}
+.tk-top{border-radius:20px 20px 0 0}
+.perf{position:relative;height:0;border-top:2px dashed #E1E4EA;margin:0 18px}
+.perf::before,.perf::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #E1E4EA;box-sizing:border-box}
+.perf::before{left:-30px;clip-path:inset(0 0 0 50%)}.perf::after{right:-30px;clip-path:inset(0 50% 0 0)}
+.seat{position:absolute;width:76px;text-align:center}
+.seat .a{width:50px;height:50px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;position:relative;box-sizing:border-box}
+.seat .n{font-size:11.5px;font-weight:700;margin-top:5px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:2px 7px 2px 3px;border-radius:999px;margin-top:3px;background:#FFF6E3;color:#8A5200}
+.chip b{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE6A3,#F6B940 60%,#E39A1F);border:1px solid #C9831A;display:inline-block;box-sizing:border-box}
+/* Blur & circles: people are soft orbs; waiting = out of focus, cheered = sharp */
+.ph.soft2{background:#F7F5F2}
+.INK{background:#0B0C0F;color:#F7F5F2}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.9}
+.bg{font-family:'Bricolage Grotesque',sans-serif}
+.blob{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none}
+.glass{background:rgba(255,255,255,.58);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(20,16,40,.08)}
+.INK .glass,.glass.dk{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);box-shadow:none}
+.gsheet{position:absolute;left:10px;right:10px;bottom:10px;border-radius:32px;padding:18px 18px 18px}
+.gp{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px}
+.cb{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.cb svg{width:16px;height:16px}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:27px;font-size:15.5px;font-weight:700;box-sizing:border-box}
+.pbtn.k{background:#0E0F12;color:#fff}
+.pbtn.w{background:rgba(255,255,255,.7);color:#0E0F12;border:1px solid rgba(14,15,18,.08)}
+.pbtn.o{background:#FF7A45;color:#fff}
+.pbtn.off{background:rgba(14,15,18,.06);color:rgba(14,15,18,.4)}
+.lab{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
+.lab .n{font-size:12px;font-weight:800}
+.lab .t{font-size:10.5px;font-weight:700;margin-top:2px;padding:2px 8px;border-radius:999px;display:inline-block}
+.ltr{position:absolute;transform:translate(-50%,-50%);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:#fff;text-align:center;line-height:1}
+.mini-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(14,15,18,.07)}
+.mini-row:last-child{border:none}
+.od{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;font-family:'Bricolage Grotesque',sans-serif}
 </style></head><body>
 <div class="wrap">
-
 <!-- 1. Home -->
 <div><p class="cap">1 · <b>Home</b>: Split takes the Goals tile</p>
 <div class="ph" style="padding:16px 14px 20px">
@@ -62,7 +103,7 @@ body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;colo
   </div>
   <div class="card" style="flex:1;border-radius:22px;padding:11px;background:linear-gradient(160deg,#FFF1E8,#fff 70%);border:2px solid #FF7A45">
    <div class="row" style="gap:5px"><span data-glass style="transform:scale(.62);transform-origin:left center;width:14px;height:18px;display:inline-block"></span><b style="font-size:13px">Split</b><span class="pill" style="background:#FF7A45;color:#fff;font-size:9.5px;padding:2px 6px;margin-left:auto">NEW</span></div><div class="mu" style="font-size:11px;margin-left:19px">2 of 4 cheered</div>
-   <div data-receipt="4" data-names="Y|P|R|A" data-amts="|✓|✓|" data-gone="1,2" data-mini style="width:118px;margin:6px auto 0"></div>
+   <div data-stage='{"w":130,"h":46,"mini":1,"c":[{"k":"Y","x":18,"y":23,"r":15,"s":"f"},{"k":"P","x":44,"y":23,"r":15,"s":"f"},{"k":"R","x":70,"y":23,"r":15,"s":"b"},{"k":"A","x":96,"y":23,"r":15,"s":"b"}]}' style="margin:6px 0 6px -4px"></div>
    <div class="row" style="justify-content:space-between;margin-top:2px"><span style="font-size:19px;letter-spacing:-.6px">+₹900</span><span class="cir" style="width:28px;height:28px;background:#fff;border:1.5px solid #E1E4EA;font-size:12px">↗</span></div>
   </div>
  </div>
@@ -72,175 +113,163 @@ body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;colo
  </div>
 </div></div>
 
+
 <!-- 2. Payer starts -->
-<div><p class="cap">2 · <b>Nikhil paid</b>: waiting for clinks</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="x"></div><span class="pill" style="background:#F1F2F5;color:#6B7080;padding:8px 12px">Round 1 · Join</span></div>
- <div style="text-align:center;margin-top:14px"><div class="mu" style="font-weight:600">Dinner · Food</div><div style="font-size:40px;font-weight:800;letter-spacing:-1.5px">₹1,200</div></div>
- <div data-receipt="1" data-names="You" data-amts="₹1,200" style="margin:14px auto 0;width:220px"></div>
- <div style="text-align:center;margin-top:10px;font-size:14px;font-weight:700">Just you so far</div>
- <div style="position:relative;height:150px;margin-top:6px">
-  <div class="ring" style="width:120px;height:120px;left:92px;top:14px"></div>
-  <div class="ring" style="width:84px;height:84px;left:110px;top:32px;opacity:.6"></div>
-  <span data-phones style="position:absolute;left:106px;top:30px"></span>
+<div><p class="cap">2 · <b>Nikhil paid</b>: the bill glows in the middle</p>
+<div class="ph soft2">
+ <div class="blob" style="width:300px;height:300px;left:20px;top:150px;background:#7C4DDB;opacity:.30"></div>
+ <div class="blob" style="width:220px;height:220px;left:-90px;top:-40px;background:#FF7A45;opacity:.28"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="x"></div><span class="gp glass">Round 1 · Join</span></div>
+ <div style="text-align:center;position:relative;margin-top:16px"><div class="mu" style="font-weight:700">Dinner · Food</div><div class="disp" style="font-size:66px;margin-top:6px">₹1,200</div><div class="mu" style="margin-top:6px">paid by you · split by clinks</div></div>
+ <div data-stage='{"w":304,"h":250,"c":[{"k":"Y","x":152,"y":128,"r":56,"s":"f","in":"You"},{"k":"+","x":52,"y":64,"r":26,"s":"g"},{"k":"+","x":256,"y":78,"r":22,"s":"g"},{"k":"+","x":232,"y":212,"r":28,"s":"g"},{"k":"+","x":62,"y":204,"r":20,"s":"g"}]}' style="margin-top:4px"></div>
+ <div class="gsheet glass">
+  <div class="bg" style="font-size:21px;font-weight:800;letter-spacing:-.5px">Clink to add friends</div>
+  <div class="note" style="margin-top:5px">They open Trace → Join and touch phones with you. Each clink brings one more person into the circle.</div>
+  <div class="pbtn off" style="margin-top:14px">Cheers · needs 1 friend</div>
  </div>
- <div style="text-align:center;font-size:15px;font-weight:700">Clink with your friends 🥂</div>
- <div class="mu" style="text-align:center;margin:4px 20px 0;line-height:1.45">They open Trace → Join, then tap phones together. Everyone who clinks is in.</div>
- <div class="bottom"><div class="btn" style="background:#E6E8EE;color:#A1A6B3">Cheers · needs 1 friend</div></div>
 </div></div>
 
 <!-- 3. Friend joins -->
-<div><p class="cap">3 · <b>Priya</b>: Join, then clink</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="x"></div><span class="pill" style="background:#E8F7EE;color:#12804A;padding:8px 12px"><span class="check" style="width:16px;height:16px" data-ic="tick"></span>You're in</span></div>
- <div style="text-align:center;margin-top:26px"><div class="av" style="color:#2F6BFF;background:#E3E8FF;margin:0 auto;width:56px;height:56px;font-size:20px">N</div>
- <div style="font-size:17px;font-weight:800;margin-top:10px">Nikhil's Dinner</div><div class="mu">₹1,200 · 4 people so far</div></div>
- <div class="tag dash" style="margin:26px 18px 0">
+<div><p class="cap">3 · <b>Priya</b>: the clink merges two circles</p>
+<div class="ph soft2">
+ <div class="blob" style="width:260px;height:260px;left:-40px;top:70px;background:#7C4DDB;opacity:.30"></div>
+ <div class="blob" style="width:260px;height:260px;left:120px;top:120px;background:#2F6BFF;opacity:.30"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="x"></div><span class="gp" style="background:#12A35A;color:#fff">✓ You're in</span></div>
+ <div data-stage='{"w":304,"h":240,"goo":1,"sparks":[[152,58]],"c":[{"k":"N","x":110,"y":128,"r":58,"s":"f","n":"Nikhil"},{"k":"P","x":200,"y":134,"r":50,"s":"f","in":"You"}]}' style="margin-top:6px"></div>
+ <div style="text-align:center;position:relative;margin-top:8px"><div class="disp" style="font-size:32px">Nikhil's dinner</div><div class="mu" style="margin-top:6px">₹1,200 · 3 of you so far</div></div>
+ <div class="glass" style="border-radius:26px;padding:16px;margin-top:18px;text-align:center;position:relative">
   <div class="mu" style="font-weight:700">You owe Nikhil</div>
-  <div style="font-size:38px;font-weight:800;letter-spacing:-1.5px;color:#C9CCD4">₹ ···</div>
-  <div class="mu">Your share arrives when Nikhil says Cheers</div>
+  <div class="disp" style="font-size:52px;margin-top:6px;filter:blur(9px);opacity:.7">₹300</div>
+  <div class="note" style="margin-top:8px">Your share comes into focus at the Cheers clink. Nothing is saved before that.</div>
  </div>
- <div style="position:relative;height:120px;margin-top:22px">
-  <div class="ring" style="width:96px;height:96px;left:106px;top:8px;border-color:#12804A"></div>
-  <span data-phones style="position:absolute;left:108px;top:18px"></span>
+ <div class="row glass" style="position:absolute;left:10px;right:10px;bottom:10px;border-radius:999px;padding:8px 16px 8px 8px;gap:10px">
+  <div class="od" style="background:radial-gradient(circle at 35% 30%,#B79BFF,#7C4DDB);width:38px;height:38px;font-size:14px">N</div><div style="flex:1"><b style="font-size:13.5px">Waiting for Cheers</b><div class="mu" style="font-size:11px">clink Nikhil again when he taps it</div></div><span style="font-size:20px">🥂</span>
  </div>
- <div style="text-align:center;font-size:15px;font-weight:700">Wait for Cheers, then clink again</div>
- <div class="mu" style="text-align:center;margin:4px 24px 0;line-height:1.45">Nothing is saved yet, so there's never a wrong amount to fix.</div>
 </div></div>
 
 <!-- 4. Payer with 4 -->
-<div><p class="cap">4 · <b>Nikhil</b>: each clink re-tears the bill</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="x"></div><span class="pill" style="background:#F1F2F5;color:#6B7080;padding:8px 12px">Round 1 · Join</span></div>
- <div style="text-align:center;margin-top:14px"><div class="mu" style="font-weight:600">Dinner · Food · ₹1,200</div><div style="font-size:40px;font-weight:800;letter-spacing:-1.5px">₹300 <span style="font-size:18px;color:#8A8F9C;letter-spacing:0">each</span></div></div>
- <div data-receipt="4" data-names="You|Priya|Rahul|Aman" data-amts="₹300|₹300|₹300|₹300" style="margin:14px auto 0;width:292px"></div>
- <div class="card" style="margin-top:16px;padding:6px 14px">
-  <div class="li"><div class="av" style="color:#C2410C;background:#FFE9DF">A</div><div style="flex:1;font-weight:700;font-size:14px">Aman</div><span class="pill" style="background:#FFE9DF;color:#C2410C">Just joined</span></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#12804A;background:#E8F7EE">R</div><div style="flex:1;font-weight:700;font-size:14px">Rahul</div><span class="mu">Joined</span></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#2F6BFF;background:#E3E8FF">P</div><div style="flex:1;font-weight:700;font-size:14px">Priya</div><span class="mu">Joined</span></div>
+<div><p class="cap">4 · <b>Nikhil</b>: every clink adds a circle</p>
+<div class="ph soft2">
+ <div class="blob" style="width:200px;height:200px;left:-50px;top:220px;background:#2F6BFF;opacity:.26"></div>
+ <div class="blob" style="width:200px;height:200px;left:180px;top:180px;background:#12A35A;opacity:.24"></div>
+ <div class="blob" style="width:200px;height:200px;left:150px;top:330px;background:#FF7A45;opacity:.30"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="x"></div><span class="gp glass">4 of you</span></div>
+ <div style="position:relative;margin-top:14px;padding-left:4px"><div class="disp" style="font-size:80px">₹300</div><div class="mu" style="margin-top:6px;font-weight:600">each · ₹1,200 dinner</div></div>
+ <div data-stage='{"w":304,"h":280,"goo":1,"c":[{"k":"Y","x":150,"y":130,"r":50,"s":"f","in":"You"},{"k":"P","x":66,"y":104,"r":38,"s":"f","n":"Priya"},{"k":"R","x":230,"y":92,"r":40,"s":"f","n":"Rahul"},{"k":"A","x":202,"y":204,"r":36,"s":"p","n":"Aman","t":"just joined","tc":"#FF6A2E"}]}' style="margin-top:0"></div>
+ <div class="gsheet glass">
+  <div class="note" style="text-align:center">Wrong person? Hold their circle to remove them.</div>
+  <div class="pbtn k" style="margin-top:12px">Cheers 🥂 · lock 4 of us</div>
  </div>
- <div class="mu" style="margin:10px 6px 0">Long-press someone to remove them · tap your piece for "Not me"</div>
- <div class="bottom"><div class="btn primary">Cheers 🥂 · 4 of us</div></div>
 </div></div>
 
 <!-- 5. Payer round 2 -->
-<div><p class="cap">5 · <b>Cheers round</b>: clink again to send shares</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="x"></div><span class="pill" style="background:#FFE9DF;color:#C2410C;padding:8px 12px">Round 2 · Cheers</span></div>
- <div style="text-align:center;margin-top:14px"><div class="mu" style="font-weight:600">Locked · 4 people · ₹300 each</div><div style="font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:2px">Clink everyone again</div></div>
- <div style="position:relative;height:190px;margin-top:8px">
-  <div data-receipt="4" data-names="You|Priya|Rahul|Aman" data-amts="₹300|✓|✓|₹300" data-gone="1,2" style="position:absolute;left:6px;top:20px;width:292px"></div>
-  <span class="coin" style="left:120px;top:4px">₹</span><span class="coin" style="left:150px;top:-6px;transform:scale(.85)">₹</span><span class="coin" style="left:182px;top:8px;transform:scale(.7);opacity:.8">₹</span><span class="coin" style="left:212px;top:-2px;transform:scale(.55);opacity:.55">₹</span>
+<div><p class="cap">5 · <b>Cheers round</b>: friends come into focus</p>
+<div class="ph INK">
+ <div class="blob" style="width:220px;height:220px;left:-40px;top:220px;background:#2F6BFF;opacity:.45"></div>
+ <div class="blob" style="width:240px;height:240px;left:90px;top:190px;background:#12A35A;opacity:.40"></div>
+ <div class="blob" style="width:160px;height:160px;left:200px;top:340px;background:#FF7A45;opacity:.22"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="x" data-dark></div><span class="gp" style="background:#FF7A45;color:#fff">Round 2 · Cheers</span></div>
+ <div style="position:relative;margin-top:14px;padding-left:4px"><div class="disp" style="font-size:96px">2<span style="opacity:.35">/3</span></div><div class="mu" style="margin-top:6px;font-weight:600">friends in focus · clink to send each share</div></div>
+ <div data-stage='{"w":304,"h":250,"dark":1,"c":[{"k":"P","x":66,"y":96,"r":44,"s":"c","n":"Priya","t":"₹300 in","tc":"#5BD68C"},{"k":"R","x":172,"y":118,"r":52,"s":"$","n":"Rahul","t":"clinking…","tc":"#F6B940"},{"k":"A","x":256,"y":200,"r":34,"s":"b","n":"Aman","t":"waiting","tc":"#9298A4"}]}'></div>
+ <div class="gsheet glass dk">
+  <div class="row" style="justify-content:space-between"><b class="bg" style="font-size:17px">₹600 of ₹900 back</b><span class="mu">2 of 3</span></div>
+  <div style="height:10px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden"><i style="display:block;width:66%;height:100%;border-radius:5px;background:linear-gradient(90deg,#2F6BFF,#12A35A,#F6B940)"></i></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px;gap:10px"><div class="mu" style="font-size:11px;line-height:1.4">Aman left early?<br>He can clink you later.</div><div class="pbtn" style="background:rgba(255,255,255,.12);color:#fff;padding:0 18px;height:46px">Done for now</div></div>
  </div>
- <div class="card" style="padding:6px 14px">
-  <div class="li"><div class="av" style="color:#2F6BFF;background:#E3E8FF">P</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Priya</div><div class="mu">Owes you ₹300</div></div><span class="check" data-ic="tick"></span></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#12804A;background:#E8F7EE">R</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Rahul</div><div class="mu">Owes you ₹300</div></div><span class="check" data-ic="tick"></span></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#C2410C;background:#FFE9DF">A</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Aman</div><div class="mu" style="color:#C2410C;font-weight:600">Clink to send his share</div></div><span class="pill" style="background:#F1F2F5;color:#6B7080">Waiting</span></div>
- </div>
- <div class="bottom"><div class="mu" style="text-align:center;margin-bottom:10px">Left early? Aman can clink you any time later.</div><div class="btn ghost">Done for now</div></div>
 </div></div>
 
 <!-- 6. Friend result -->
-<div><p class="cap">6 · <b>Priya</b>: coins land on her tag</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <span class="confetti" style="left:44px;top:70px;background:#FF7A45;transform:rotate(20deg)"></span><span class="confetti" style="left:96px;top:110px;background:#5B9BFF;transform:rotate(-30deg)"></span><span class="confetti" style="left:250px;top:78px;background:#12804A;transform:rotate(45deg)"></span><span class="confetti" style="left:292px;top:132px;background:#F6B940;transform:rotate(-15deg)"></span><span class="confetti" style="left:190px;top:56px;background:#8B5CF6;transform:rotate(70deg)"></span><span class="confetti" style="left:30px;top:160px;background:#F6B940;transform:rotate(-60deg)"></span>
- <div style="text-align:center;margin-top:46px;font-size:26px;font-weight:800;letter-spacing:-.6px">Cheers! 🥂</div>
- <div class="mu" style="text-align:center">Nikhil's Dinner · ₹1,200 · 4 people</div>
- <div class="tag" style="margin:28px 14px 0;background:#FFF1EA;padding-top:42px">
-  <div style="position:absolute;left:50%;top:-14px;width:80px;height:44px;margin-left:-40px">
-   <span class="coin" style="left:6px;top:18px">₹</span><span class="coin" style="left:28px;top:18px">₹</span><span class="coin" style="left:50px;top:18px">₹</span><span class="coin" style="left:17px;top:4px">₹</span><span class="coin" style="left:39px;top:4px">₹</span><span class="coin" style="left:28px;top:-10px">₹</span>
-  </div>
-  <div class="mu" style="font-weight:700;color:#C2410C">You owe Nikhil</div>
-  <div style="font-size:44px;font-weight:800;letter-spacing:-1.5px;color:#C2410C">₹300</div>
+<div><p class="cap">6 · <b>Priya</b>: her share snaps into focus</p>
+<div class="ph soft2">
+ <div class="blob" style="width:340px;height:340px;left:0;top:90px;background:#2F6BFF;opacity:.38"></div>
+ <div class="blob" style="width:160px;height:160px;left:-60px;top:420px;background:#7C4DDB;opacity:.26"></div>
+ <div class="blob" style="width:140px;height:140px;left:230px;top:30px;background:#F6B940;opacity:.4"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div style="text-align:center;position:relative;margin-top:8px"><div class="disp" style="font-size:40px">Cheers! 🥂</div><div class="mu" style="margin-top:6px">Nikhil's dinner · ₹1,200 · 4 of you</div></div>
+ <div data-stage='{"w":304,"h":270,"c":[{"k":"P","x":152,"y":138,"r":104,"s":"f","in":"<div style=\"font:700 12.5px Plus Jakarta Sans,sans-serif;opacity:.85\">You owe Nikhil</div><div class=\"disp\" style=\"font-size:62px;margin-top:6px\">₹300</div>"},{"k":"$c","x":56,"y":56,"r":14},{"k":"$c","x":262,"y":92,"r":11},{"k":"$c","x":246,"y":236,"r":16},{"k":"$c","x":40,"y":210,"r":10}]}'></div>
+ <div class="glass" style="border-radius:24px;padding:4px 16px;position:relative;margin-top:2px">
+  <div class="mini-row"><div class="od" style="background:radial-gradient(circle at 35% 30%,#FFE6A3,#F2A93B);color:#7A4A00">₹</div><div style="flex:1"><b style="font-size:13.5px">Food · ₹300</b><div class="mu" style="font-size:11px">your share, added to spending</div></div></div>
+  <div class="mini-row"><div class="od" style="background:radial-gradient(circle at 35% 30%,#B79BFF,#7C4DDB)">N</div><div style="flex:1"><b style="font-size:13.5px">Nikhil · ₹300</b><div class="mu" style="font-size:11px">added to Lend &amp; borrow</div></div></div>
  </div>
- <div class="card" style="margin-top:18px;padding:4px 14px">
-  <div class="li"><div class="av" style="color:#C2410C;background:#FFE9DF;color:#C2410C">₹</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Food · ₹300</div><div class="mu">Your share, added to spending</div></div></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#2F6BFF;background:#E3E8FF">N</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Nikhil · ₹300</div><div class="mu">Added to Lend &amp; borrow</div></div></div>
- </div>
- <div class="bottom row" style="gap:10px"><div class="btn ghost" style="flex:1">Undo</div><div class="btn primary" style="flex:2">Done</div></div>
+ <div class="row" style="position:absolute;left:18px;right:18px;bottom:20px;gap:10px"><div class="pbtn w" style="flex:1">Undo</div><div class="pbtn k" style="flex:2">Done</div></div>
 </div></div>
 
 <!-- 7. Trip -->
-<div><p class="cap">7 · <b>Trip</b>: syncs when phones are near</p>
-<div class="ph">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="back"></div><div class="cir" data-ic="plus"></div></div>
- <div class="h1" style="margin:16px 4px 4px">Goa 🏖️<br><span class="soft">you're owed</span> <span style="color:#12804A">₹1,450</span></div>
- <div class="row" style="gap:6px;margin:8px 4px 0"><span class="pill" style="background:#E8F7EE;color:#12804A"><span style="width:7px;height:7px;border-radius:50%;background:#12804A"></span>Syncing nearby</span><span class="pill" style="background:#F1F2F5;color:#6B7080">4 people · 12–16 Dec</span></div>
- <div class="row" style="margin:14px 4px 4px;gap:0">
-  <div class="av" style="color:#2F6BFF;background:#E3E8FF;border:2px solid #fff">P</div><div class="av" style="color:#12804A;background:#E8F7EE;border:2px solid #fff;margin-left:-8px">R</div><div class="av" style="color:#C2410C;background:#FFE9DF;border:2px solid #fff;margin-left:-8px">A</div>
-  <div class="mu" style="margin-left:10px">Priya and Rahul are close · synced just now</div>
+<div><p class="cap">7 · <b>Trip</b>: nearby friends stay in focus</p>
+<div class="ph soft2">
+ <div class="blob" style="width:240px;height:240px;left:-60px;top:120px;background:#7C4DDB;opacity:.24"></div>
+ <div class="blob" style="width:220px;height:220px;left:160px;top:100px;background:#12A35A;opacity:.22"></div>
+ <div class="blob" style="width:200px;height:200px;left:60px;top:420px;background:#2F6BFF;opacity:.18"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="back"></div><div class="cb glass" data-ic="plus"></div></div>
+ <div style="position:relative;margin-top:12px;padding-left:2px"><div class="row" style="gap:10px"><span class="disp" style="font-size:44px">Goa</span><span class="gp glass">12–16 Dec</span></div><div style="font-size:15px;font-weight:700;color:#12804A;margin-top:4px">you're owed ₹1,450</div></div>
+ <div data-stage='{"w":304,"h":180,"goo":1,"c":[{"k":"Y","x":118,"y":86,"r":46,"s":"f","in":"<div style=\"font-size:15px\">You</div><div style=\"font:800 11px Plus Jakarta Sans,sans-serif;margin-top:3px\">+1,450</div>"},{"k":"P","x":46,"y":110,"r":30,"s":"f","n":"Priya"},{"k":"R","x":192,"y":64,"r":34,"s":"f","n":"Rahul"},{"k":"A","x":262,"y":128,"r":24,"s":"b","n":"Aman","t":"away · syncs later","tc":"#8A8F9C"}]}'></div>
+ <span class="gp" style="background:#E8F7EE;color:#12804A;position:relative;margin-top:10px"><i style="width:7px;height:7px;border-radius:50%;background:#12A35A;box-shadow:0 0 0 4px rgba(18,163,90,.2)"></i>Priya &amp; Rahul nearby · synced now</span>
+ <div class="glass" style="border-radius:24px;padding:2px 14px;margin-top:10px;position:relative">
+  <div class="mini-row"><div class="od" style="background:radial-gradient(circle at 35% 30%,#7EE0A8,#12A35A)">R</div><div style="flex:1"><b style="font-size:13px">Cab to Baga</b><div class="mu" style="font-size:10.5px">Rahul paid ₹2,400</div></div><b style="color:#C2410C;font-size:13px">−₹600</b></div>
+  <div class="mini-row"><div class="od" style="background:radial-gradient(circle at 35% 30%,#B79BFF,#7C4DDB)">Y</div><div style="flex:1"><b style="font-size:13px">Beach shack dinner</b><div class="mu" style="font-size:10.5px">You paid ₹3,200</div></div><b style="color:#12804A;font-size:13px">+₹2,400</b></div>
+  <div class="mini-row"><div class="od" style="background:radial-gradient(circle at 35% 30%,#FFB892,#FF6A2E)">A</div><div style="flex:1"><b style="font-size:13px">Scooter rental</b><div class="mu" style="font-size:10.5px">Aman paid ₹1,400 · 3 people</div></div><b style="color:#C2410C;font-size:13px">−₹466</b></div>
  </div>
- <div class="card" style="margin-top:10px;padding:4px 14px">
-  <div class="li"><div class="av" style="color:#12804A;background:#E8F7EE">R</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Cab to Baga</div><div class="mu">Rahul paid ₹2,400 · came via Priya</div></div><div style="font-weight:800;color:#C2410C">−₹600</div></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#2F6BFF;background:#E3E8FF">N</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Beach shack dinner</div><div class="mu">You paid ₹3,200 · everyone</div></div><div style="font-weight:800;color:#12804A">+₹2,400</div></div>
-  <div class="li" style="border-top:1px solid #F1F2F5"><div class="av" style="color:#C2410C;background:#FFE9DF">A</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Scooter rental</div><div class="mu">Aman paid ₹1,400 · 3 people</div></div><div style="font-weight:800;color:#C2410C">−₹466</div></div>
- </div>
- <div class="mu" style="margin:10px 6px 0;line-height:1.45">Bills hop between phones over Bluetooth, so nobody has to meet everyone. Closes 2 days after the end date if nobody clinks.</div>
- <div class="bottom"><div class="btn primary">Clink Cheers to close 🥂</div></div>
+ <div class="pbtn k" style="position:absolute;left:18px;right:18px;bottom:20px">Clink Cheers to close 🥂</div>
 </div></div>
 
-<!-- 8. Friend join, dark -->
-<div><p class="cap">8 · <b>Dark</b>: Nikhil's Cheers screen</p>
-<div class="ph D">
- <div class="sb">9:41<span>●●● ▮</span></div>
- <div class="row" style="justify-content:space-between"><div class="cir" data-ic="x" data-dark></div><span class="pill" style="background:#2A1A12;color:#FF8A5B;padding:8px 12px">Round 2 · Cheers</span></div>
- <div style="text-align:center;margin-top:30px"><div style="font-size:26px;font-weight:800;letter-spacing:-.6px">All in! 🥂</div><div class="mu">Dinner for 4 · ₹1,200</div></div>
- <div data-receipt="4" data-names="You|Priya|Rahul|Aman" data-amts="₹300|✓|✓|✓" data-gone="1,2,3" data-dark style="margin:30px auto 0;width:292px"></div>
- <div class="card" style="margin-top:26px;text-align:center;padding:20px">
-  <div class="mu" style="font-weight:700">You're owed</div>
-  <div style="font-size:40px;font-weight:800;letter-spacing:-1.5px;color:#5BD68C">₹900</div>
-  <div class="mu">₹300 each from Priya, Rahul and Aman · now in Lend &amp; borrow</div>
+<!-- 8. Dark -->
+<div><p class="cap">8 · <b>Dark</b>: everyone in focus, all merged</p>
+<div class="ph INK">
+ <div class="blob" style="width:200px;height:200px;left:-30px;top:160px;background:#2F6BFF;opacity:.5"></div>
+ <div class="blob" style="width:200px;height:200px;left:170px;top:140px;background:#12A35A;opacity:.45"></div>
+ <div class="blob" style="width:200px;height:200px;left:150px;top:300px;background:#FF7A45;opacity:.45"></div>
+ <div class="blob" style="width:200px;height:200px;left:20px;top:330px;background:#F6B940;opacity:.35"></div>
+ <div class="sb" style="position:relative">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative"><div class="cb glass" data-ic="x" data-dark></div><span class="gp" style="background:#12A35A;color:#fff">All in</span></div>
+ <div data-stage='{"w":304,"h":370,"dark":1,"goo":1,"c":[{"k":"$","x":152,"y":178,"r":74,"s":"f","in":"<div class=\"disp\" style=\"font-size:46px\">₹900</div><div style=\"font:700 11.5px Plus Jakarta Sans,sans-serif;margin-top:5px;opacity:.75\">coming back</div>"},{"k":"P","x":62,"y":102,"r":40,"s":"c","n":"Priya"},{"k":"R","x":246,"y":110,"r":40,"s":"c","n":"Rahul"},{"k":"A","x":160,"y":296,"r":40,"s":"c","n":"Aman"}]}' style="margin-top:10px"></div>
+ <div class="gsheet glass dk">
+  <div class="bg" style="font-size:23px;font-weight:800;letter-spacing:-.5px">All in! 🥂</div>
+  <div class="mu" style="margin-top:4px">₹300 each from Priya, Rahul and Aman, now in Lend &amp; borrow.</div>
+  <div class="row" style="gap:10px;margin-top:14px"><div class="pbtn" style="flex:1;background:rgba(255,255,255,.1);color:#fff">Share card</div><div class="pbtn o" style="flex:1">Done</div></div>
  </div>
- <div class="bottom row" style="gap:10px"><div class="btn" style="flex:1;border:1.5px solid #2B2F37">Share card</div><div class="btn primary" style="flex:1">Done</div></div>
 </div></div>
-
 </div>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>
 <script>
-const IC={
- x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
- tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
-document.querySelectorAll('[data-ic]').forEach(el=>{const k=el.dataset.ic;const c=k==='tick'?'#fff':(el.hasAttribute('data-dark')?'#F4F5F7':'#0E0F12');
- el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="'+(k==='tick'?3:2)+'" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>'});
-// Wine glass
-document.querySelectorAll('[data-glass]').forEach(el=>el.innerHTML='<svg width="22" height="30" viewBox="0 0 22 30"><path d="M3 2h16l-1.5 9a6.5 6.5 0 0 1-13 0z" fill="#FFD9C7" stroke="#C2410C" stroke-width="1.6"/><path d="M4.2 7h13.6" stroke="#C2410C" stroke-width="1.2"/><path d="M11 17.5V26M6 27.5h10" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round"/></svg>');
-// Two phones touching with ting arcs
-document.querySelectorAll('[data-phones]').forEach(el=>el.innerHTML='<svg width="96" height="96" viewBox="0 0 96 96"><g transform="rotate(-14 30 50)"><rect x="12" y="20" width="34" height="60" rx="8" fill="#fff" stroke="#0E0F12" stroke-width="2"/><rect x="18" y="28" width="22" height="40" rx="3" fill="#FFE9DF"/></g><g transform="rotate(14 66 50)"><rect x="50" y="20" width="34" height="60" rx="8" fill="#fff" stroke="#0E0F12" stroke-width="2"/><rect x="56" y="28" width="22" height="40" rx="3" fill="#E8F7EE"/></g><path d="M40 10q8-6 16 0M36 4q12-9 24 0" fill="none" stroke="#FF7A45" stroke-width="2.4" stroke-linecap="round"/></svg>');
-// Receipts: n pieces with zigzag tears; data-gone = pieces already sent (faded)
-const AV=['#F1F2F5','#E3E8FF','#E8F7EE','#FFE9DF'], AVT=['#4A4F5C','#2F6BFF','#12804A','#C2410C'];
-document.querySelectorAll('[data-receipt]').forEach(el=>{
- const n=+el.dataset.receipt, names=el.dataset.names.split('|'), amts=el.dataset.amts.split('|'), gone=(el.dataset.gone||'').split(',').filter(Boolean).map(Number);
- const dark=el.hasAttribute('data-dark');
- const mini=el.hasAttribute('data-mini'); const W=el.offsetWidth||220, gap=n>1?(mini?4:8):0, pw=(W-gap*(n-1))/n, H=mini?54:150, z=mini?4:6;
- const paper=dark?'#1A1D23':'#FFFBF2', edge=dark?'#3A3F49':'#EBDDBF', ink=dark?'#F4F5F7':'#0E0F12', mu=dark?'#9298A4':'#8A8F9C';
- let s='<svg width="'+W+'" height="'+(H+16)+'" viewBox="0 0 '+W+' '+(H+16)+'">';
- for(let i=0;i<n;i++){
-  const x=i*(pw+gap), off=gone.includes(i);
-  // top and bottom zigzag
-  let d='M'+x+' '+z; const steps=Math.max(2,Math.round(pw/12)), sw=pw/steps;
-  for(let k=0;k<steps;k++){d+=' L'+(x+sw*k+sw/2)+' 0 L'+(x+sw*(k+1))+' '+z}
-  d+=' L'+(x+pw)+' '+(H-z);
-  for(let k=steps;k>0;k--){d+=' L'+(x+sw*k-sw/2)+' '+H+' L'+(x+sw*(k-1))+' '+(H-z)}
-  d+='Z';
-  const dy=off?-10:0;
-  s+='<g transform="translate(0 '+(dy+8)+')" opacity="'+(off?(dark?0.55:0.35):1)+'"><path d="'+d+'" fill="'+paper+'" stroke="'+edge+'" stroke-width="1.5"/>';
-  const cx=x+pw/2;
-  if(mini){ if(!off) for(let c=0;c<2;c++) s+='<ellipse cx="'+cx+'" cy="'+(40-c*5)+'" rx="8" ry="3.5" fill="#F6B940" stroke="#C9831A" stroke-width="1"/>'; s+='<text x="'+cx+'" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="'+AVT[i%4]+'">'+(amts[i]==='✓'?'✓':names[i])+'</text></g>'; continue; }
-  s+='<circle cx="'+cx+'" cy="40" r="15" fill="'+(dark?'#262930':AV[i%4])+'"/><text x="'+cx+'" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="'+(dark?'#C9CDD6':AVT[i%4])+'">'+names[i][0]+'</text>';
-  s+='<text x="'+cx+'" y="76" text-anchor="middle" font-size="'+(n>1?12:13)+'" font-weight="700" fill="'+mu+'">'+names[i]+'</text>';
-  s+='<text x="'+cx+'" y="104" text-anchor="middle" font-size="'+(n>1?17:24)+'" font-weight="800" fill="'+(amts[i]==='✓'?'#12804A':ink)+'">'+amts[i]+'</text>';
-  if(!off&&amts[i]!=='✓'){ // a little coin stack on each live piece
-   for(let c=0;c<(n>1?2:4);c++){s+='<ellipse cx="'+(cx-(n>1?0:18)+(n>1?0:c%2*36))+'" cy="'+(130-(n>1?c*5:Math.floor(c/2)*6))+'" rx="11" ry="5" fill="#F6B940" stroke="#C9831A" stroke-width="1.2"/>'}
-  }
-  s+='</g>';
- }
- el.innerHTML=s+'</svg>';
+const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+document.querySelectorAll('[data-ic]').forEach(el=>{const c=el.hasAttribute('data-dark')?'#F4F5F7':'#0E0F12';
+ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[el.dataset.ic]+'</svg>'});
+document.querySelectorAll('[data-glass]').forEach(el=>el.innerHTML='<svg width="22" height="30" viewBox="0 0 22 30"><path d="M3 2h16l-1.5 9a6.5 6.5 0 0 1-13 0z" fill="#FFD9C7" stroke="#C2410C" stroke-width="1.6"/><path d="M11 17.5V26M6 27.5h10" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round"/></svg>');
+const COL={Y:['#C4ADFF','#7C4DDB'],N:['#C4ADFF','#7C4DDB'],P:['#9DBBFF','#2F6BFF'],R:['#8BE6B2','#12A35A'],A:['#FFC2A2','#FF6A2E'],$:['#FFEDB8','#F2A93B']};
+let SID=0;
+document.querySelectorAll('[data-stage]').forEach(el=>{
+ const S=JSON.parse(el.dataset.stage), id='s'+(SID++), dk=!!S.dark;
+ el.style.cssText+=';position:relative;width:'+S.w+'px;height:'+S.h+'px';
+ let defs='', goo='', solo='', over='', ink=dk?'#F7F5F2':'#0E0F12';
+ Object.keys(COL).forEach(k=>defs+='<radialGradient id="'+id+k+'" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="'+COL[k][0]+'"/><stop offset=".75" stop-color="'+COL[k][1]+'"/></radialGradient>');
+ defs+='<filter id="'+id+'bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+(S.mini?1.8:5)+'"/></filter>';
+ S.c.forEach(c=>{
+  const {x,y,r}=c;
+  if(c.k==='+'){solo+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(dk?'rgba(255,255,255,.04)':'rgba(255,255,255,.5)')+'" stroke="'+(dk?'#555':'#B9B4C8')+'" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M'+(x-6)+' '+y+'h12M'+x+' '+(y-6)+'v12" stroke="#9A95AA" stroke-width="2" stroke-linecap="round"/>';return}
+  if(c.k==='$c'){over+='<div style="position:absolute;left:'+(x-r)+'px;top:'+(y-r)+'px;width:'+2*r+'px;height:'+2*r+'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF0C2,#F6B940 60%,#E39A1F);box-shadow:0 4px 12px rgba(227,154,31,.45)"></div>';return}
+  const k=c.k, fill='url(#'+id+k+')', blur=c.s==='b';
+  if(!S.mini) over='<div class="blob" style="left:'+(x-r*1.1)+'px;top:'+(y-r*1.1)+'px;width:'+r*2.2+'px;height:'+r*2.2+'px;background:'+COL[k][1]+';opacity:'+(blur?.25:.55)+';filter:blur('+r*.45+'px);transform:translateY('+r*.25+'px)"></div>'+over;
+  const shape='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+(blur?' filter="url(#'+id+'bl)" opacity=".7"':'')+'/>';
+  if(S.goo&&!blur) goo+=shape; else solo+=shape;
+  if(!blur) solo+='<ellipse cx="'+(x-r*.32)+'" cy="'+(y-r*.42)+'" rx="'+r*.38+'" ry="'+r*.2+'" fill="#fff" opacity=".28" transform="rotate(-25 '+(x-r*.32)+' '+(y-r*.42)+')"/>';
+  if(c.s==='p') for(let i=1;i<=2;i++) solo+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+i*9)+'" fill="none" stroke="'+COL[k][1]+'" stroke-width="1.5" opacity="'+(.5/i)+'"/>';
+  if(c.s==='$') solo+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+8)+'" fill="none" stroke="#F6B940" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>';
+  if(c.s==='c'){const a=x+r*.72,b=y-r*.72;solo+='<circle cx="'+a+'" cy="'+b+'" r="11" fill="#12A35A" stroke="'+(dk?'#0B0C0F':'#F7F5F2')+'" stroke-width="3"/><path d="M'+(a-4.5)+' '+b+'l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'}
+  if(c.s==='$') [[-14,-r-22],[4,-r-38],[18,-r-16]].forEach(([dx,dy],i)=>over+='<div style="position:absolute;left:'+(x+dx-9)+'px;top:'+(y+dy)+'px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF0C2,#F6B940 60%,#E39A1F);box-shadow:0 3px 8px rgba(246,185,64,.5);opacity:'+(1-i*.2)+'"></div>');
+  const txt=c.in||k, fs=c.in?Math.max(13,r*.32):r*.78, col=k==='$'?'#5A3A00':'#fff';
+  if(!S.mini||true) over+='<div class="ltr" style="left:'+x+'px;top:'+y+'px;font-size:'+fs+'px;color:'+col+';'+(blur?'filter:blur(2px);opacity:.8':'')+'">'+txt+'</div>';
+  if(c.n) over+='<div class="lab" style="left:'+x+'px;top:'+(y+r+(c.s==='p'||c.s==='$'?22:8))+'px;color:'+ink+'"><div class="n" style="'+(blur?'opacity:.6':'')+'">'+c.n+'</div>'+(c.t?'<div class="t" style="color:'+c.tc+';background:'+(dk?'rgba(255,255,255,.08)':'rgba(255,255,255,.7)')+'">'+c.t+'</div>':'')+'</div>';
+ });
+ let sp='';(S.sparks||[]).forEach(([x,y])=>{for(let i=-2;i<=2;i++){const a=(-90+i*28)*Math.PI/180;sp+='<path d="M'+(x+Math.cos(a)*14)+' '+(y+Math.sin(a)*14)+'L'+(x+Math.cos(a)*28)+' '+(y+Math.sin(a)*28)+'" stroke="#F6B940" stroke-width="3" stroke-linecap="round"/>'}});
+ el.innerHTML='<svg width="'+S.w+'" height="'+S.h+'" style="position:absolute;left:0;top:0;overflow:visible"><defs>'+defs+'</defs><g filter="url(#goo)">'+goo+'</g>'+solo+sp+'</svg>';
+ const tmp=document.createElement('div');tmp.innerHTML=over;
+ [...tmp.children].forEach(n=>{if(n.classList.contains('blob'))el.insertBefore(n,el.firstChild);else el.appendChild(n)});
 });
 </script>
 </body></html>
