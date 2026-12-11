@@ -202,8 +202,13 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
             popExitTransition = { sheetOut() },
         ) { AddScreen(onClose = { nav.popBackStack() }) }
         composable("settings") {
-            SettingsScreen(onBack = { nav.popBackStack() }, onCategories = { nav.navigate("categories") { launchSingleTop = true } })
+            SettingsScreen(
+                onBack = { nav.popBackStack() },
+                onCategories = { nav.navigate("categories") { launchSingleTop = true } },
+                onClinkLab = { nav.navigate("clink") { launchSingleTop = true } },
+            )
         }
+        composable("clink") { com.homeboundlabs.trace.ui.clink.ClinkLabScreen(onBack = { nav.popBackStack() }) }
         composable("habits") { HabitsScreen(onBack = { nav.popBackStack() }) }
         composable("goals") { GoalsScreen(onBack = { nav.popBackStack() }) }
         composable("people") {

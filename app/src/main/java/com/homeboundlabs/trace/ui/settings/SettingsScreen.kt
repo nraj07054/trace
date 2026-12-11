@@ -65,7 +65,7 @@ import com.homeboundlabs.trace.ui.theme.ts
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit, onClinkLab: () -> Unit = {}) {
     val context = LocalContext.current
     val app = context.traceApp
     val scope = rememberCoroutineScope()
@@ -247,6 +247,21 @@ fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit) {
                 )
             }
             LockScreenExtras()
+        }
+
+        Section("Labs") {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
+                    .tap(label = "Clink lab", onClick = onClinkLab).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Clink lab", style = ts(15, 700))
+                    Text("Try clink-to-split on two phones. A prototype: nothing is saved.", style = ts(13, 400, TraceColors.Muted))
+                }
+                Text("›", style = ts(20, 700, TraceColors.Muted))
+            }
         }
 
         Section("About") { AboutSection() }

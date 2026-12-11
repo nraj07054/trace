@@ -1,0 +1,124 @@
+package com.homeboundlabs.trace.clink
+
+/**
+ * The few things two phones say to each other during a clink, packed into a frame small enough
+ * for a one-second tune: [length][type][body…][crc16]. Money is in minor units (paise).
+ *
+ * Pure Kotlin, so it is unit-tested on the JVM.
+ */
+sealed class ClinkMessage {
+    /** Friend → payer, on a clink before the bill is locked: "seat me". */
+    data class Join(val guestId: Int, val name: String) : ClinkMessage()
+
+    /** Payer → friend: "you're in", with the bill so the friend's screen can show it. */
+    data class Seat(val roundId: Int, val guestId: Int, val total: Long, val hostName: String) : ClinkMessage()
+
+    /** Friend → payer, on a clink after Cheers: "send my share". */
+    data class Ready(val roundId: Int, val guestId: Int) : ClinkMessage()
+
+    /** Payer → friend: the friend's final share and how many people split the bill. */
+    data class Share(val roundId: Int, val guestId: Int, val share: Long, val people: Int, val total: Long) : ClinkMessage()
+
+    /** Friend → payer: "got it", so the payer can mark the seat as done. */
+    data class Ack(val roundId: Int, val guestId: Int) : ClinkMessage()
+
+    fun encode(): ByteArray {
+        val w = Writer()
+        when (this) {
+            is Join -> { w.u8(T_JOIN); w.i32(guestId); w.name(name) }
+            is Seat -> { w.u8(T_SEAT); w.i32(roundId); w.i32(guestId); w.u40(total); w.name(hostName) }
+            is Ready -> { w.u8(T_READY); w.i32(roundId); w.i32(guestId) }
+            is Share -> { w.u8(T_SHARE); w.i32(roundId); w.i32(guestId); w.u40(share); w.u8(people); w.u40(total) }
+            is Ack -> { w.u8(T_ACK); w.i32(roundId); w.i32(guestId) }
+        }
+        return Frame.wrap(w.bytes())
+    }
+
+    companion object {
+        private const val T_JOIN = 1
+        private const val T_SEAT = 2
+        private const val T_READY = 3
+        private const val T_SHARE = 4
+        private const val T_ACK = 5
+
+        /** Longest name sent, in UTF-8 bytes; keeps every frame under [Frame.MAX_BODY]. */
+        const val NAME_BYTES = 10
+
+        /** Decodes a frame body (CRC already checked), or null if it is not a message we know. */
+        fun decode(body: ByteArray): ClinkMessage? = runCatching {
+            val r = Reader(body)
+            val m = when (r.u8()) {
+                T_JOIN -> Join(r.i32(), r.rest())
+                T_SEAT -> Seat(r.i32(), r.i32(), r.u40(), r.rest())
+                T_READY -> Ready(r.i32(), r.i32())
+                T_SHARE -> Share(r.i32(), r.i32(), r.u40(), r.u8(), r.u40())
+                T_ACK -> Ack(r.i32(), r.i32())
+                else -> null
+            }
+            m?.takeIf { r.done() }
+        }.getOrNull()
+
+        /** Trims a name to [NAME_BYTES] of UTF-8 without cutting a character in half. */
+        fun shortName(name: String): String {
+            var out = name.trim()
+            while (out.toByteArray(Charsets.UTF_8).size > NAME_BYTES) out = out.dropLast(1)
+            return out
+        }
+    }
+
+    private class Writer {
+        private val out = java.io.ByteArrayOutputStream()
+        fun u8(v: Int) = out.write(v and 0xFF)
+        fun i32(v: Int) = repeat(4) { u8(v ushr (24 - 8 * it)) }
+        fun u40(v: Long) {
+            require(v in 0 until (1L shl 40)) { "amount out of range" }
+            repeat(5) { u8((v ushr (32 - 8 * it)).toInt()) }
+        }
+        fun name(s: String) = out.write(shortName(s).toByteArray(Charsets.UTF_8))
+        fun bytes(): ByteArray = out.toByteArray()
+    }
+
+    private class Reader(private val b: ByteArray) {
+        private var i = 0
+        fun u8(): Int = b[i++].toInt() and 0xFF
+        fun i32(): Int = (0 until 4).fold(0) { acc, _ -> (acc shl 8) or u8() }
+        fun u40(): Long = (0 until 5).fold(0L) { acc, _ -> (acc shl 8) or u8().toLong() }
+        fun rest(): String = String(b, i, b.size - i, Charsets.UTF_8).also { i = b.size }
+        fun done() = i == b.size
+    }
+}
+
+/** Length prefix and CRC around a message body. */
+object Frame {
+    const val MAX_BODY = 24
+
+    fun wrap(body: ByteArray): ByteArray {
+        require(body.size in 1..MAX_BODY) { "body too long: ${body.size}" }
+        val crc = crc16(body)
+        return byteArrayOf(body.size.toByte()) + body + byteArrayOf((crc ushr 8).toByte(), crc.toByte())
+    }
+
+    /** Total frame length implied by its first byte, or null if the length is impossible. */
+    fun lengthFromHeader(first: Int): Int? = (first and 0xFF).takeIf { it in 1..MAX_BODY }?.let { it + 3 }
+
+    /** The body if the frame is complete and its CRC matches. */
+    fun unwrap(frame: ByteArray): ByteArray? {
+        if (frame.isEmpty()) return null
+        val total = lengthFromHeader(frame[0].toInt()) ?: return null
+        if (frame.size != total) return null
+        val body = frame.copyOfRange(1, total - 2)
+        val crc = ((frame[total - 2].toInt() and 0xFF) shl 8) or (frame[total - 1].toInt() and 0xFF)
+        return body.takeIf { crc16(it) == crc }
+    }
+
+    /** CRC-16/CCITT-FALSE. */
+    fun crc16(data: ByteArray): Int {
+        var crc = 0xFFFF
+        for (b in data) {
+            crc = crc xor ((b.toInt() and 0xFF) shl 8)
+            repeat(8) { crc = if (crc and 0x8000 != 0) (crc shl 1) xor 0x1021 else crc shl 1 }
+            crc = crc and 0xFFFF
+        }
+        return crc
+    }
+}
