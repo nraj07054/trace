@@ -7,11 +7,11 @@
 **Every rupee leaves a trace.**<br>
 A small, private expense tracker for Android. Log a spend from your lock screen in about three taps.
 
-<a href="https://github.com/nraj07054/trace/releases/latest/download/Trace.apk"><img src=".github/readme/download.svg" height="44" alt="Download APK"></a>&nbsp;
+<a href="https://play.google.com/store/apps/details?id=com.homeboundlabs.trace"><img src=".github/readme/play.svg" height="44" alt="Get it on Google Play"></a>&nbsp;
 <a href="https://nraj07054.github.io/trace/"><img src=".github/readme/website.svg" height="44" alt="Website"></a>&nbsp;
 <a href="https://ko-fi.com/hey_nikhilraj"><img src=".github/readme/coffee.svg" height="44" alt="Buy me a coffee on Ko-fi"></a>
 
-<img src="website/img/home.jpg" width="200" alt="Home: the week as a chart, with recent expenses">&nbsp;&nbsp;
+<img src="website/img/home-v2.jpg" width="200" alt="Home: the week as a chart, with your streak, lend &amp; borrow and goals">&nbsp;&nbsp;
 <img src="website/img/add.jpg" width="200" alt="Adding an expense with the keypad">&nbsp;&nbsp;
 <img src="website/img/categories.jpg" width="200" alt="Categories, including your own">
 
