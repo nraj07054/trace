@@ -393,7 +393,8 @@ private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: 
                             cv.nativeCanvas.drawCircle(c.x, c.y, r, p)
                         }
                     }
-                    val alpha = if (date == peak) 1f else 0.45f + 0.45f * (amt.toFloat() / max)
+                    // Kept fairly solid so the white date stays readable even on the smallest days.
+                    val alpha = if (date == peak) 1f else 0.78f + 0.2f * (amt.toFloat() / max)
                     val parts = ui.byDayCat[date].orEmpty()
                     if (single || parts.size <= 1) {
                         val dc = if (single) color else Category.of(parts.firstOrNull()?.first ?: "").color
