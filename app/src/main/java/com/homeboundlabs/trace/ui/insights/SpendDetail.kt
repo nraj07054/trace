@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -342,6 +343,11 @@ private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: 
             Row { DayOfWeek.entries.forEach { Text(it.getDisplayName(TextStyle.NARROW, Locale.US), style = ts(10, 600, TraceColors.Faint), modifier = Modifier.weight(1f), textAlign = TextAlign.Center) } }
         }
         val lead = m.atDay(1).dayOfWeek.value - 1
+        // Each day's date is drawn on the canvas: white on a dot, grey on a quiet day, faint ahead.
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val numStyle = ts(12, 700)
+        val quiet = TraceColors.Muted
+        val ahead = TraceColors.Faint.copy(alpha = 0.6f)
         val cells = lead + m.lengthOfMonth()
         val rows = (cells + 6) / 7
         Canvas(
@@ -363,15 +369,20 @@ private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: 
                 val c = Offset(cw * (i % 7 + 0.5f), ch * (i / 7 + 0.5f))
                 val date = m.atDay(d)
                 val amt = ui.byDay[date] ?: 0L
+                fun number(col: Color, shadow: Boolean) {
+                    val t = measurer.measure(d.toString(), numStyle.copy(color = col,
+                        shadow = if (shadow) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.25f), Offset(0f, 1.dp.toPx()), 2.dp.toPx()) else null))
+                    drawText(t, topLeft = Offset(c.x - t.size.width / 2f, c.y - t.size.height / 2f))
+                }
                 if (date.isAfter(today)) {
-                    drawCircle(if (dark) Color.White.copy(alpha = 0.04f) else Color(0x0A0E0F12), 3.dp.toPx(), c)
+                    number(ahead, false)
                     continue
                 }
                 if (amt == 0L) {
-                    drawCircle(if (dark) Color.White.copy(alpha = 0.10f) else Color(0x1A0E0F12), 4.dp.toPx(), c, style = Stroke(1.dp.toPx()))
+                    number(quiet, false)
                 } else {
-                    // Area grows with spend, so a day twice as big looks twice as big.
-                    val r = (maxR * sqrt(amt.toFloat() / max)).coerceAtLeast(4.dp.toPx())
+                    // Area grows with spend, so a day twice as big looks twice as big; never too small for its date.
+                    val r = (maxR * sqrt(amt.toFloat() / max)).coerceAtLeast(minOf(13.dp.toPx(), maxR))
                     if (date == peak) {
                         val glowColor = if (single) color else Category.of(ui.byDayCat[date]?.firstOrNull()?.first ?: "").color
                         drawIntoCanvas { cv ->
@@ -382,7 +393,8 @@ private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: 
                             cv.nativeCanvas.drawCircle(c.x, c.y, r, p)
                         }
                     }
-                    val alpha = if (date == peak) 1f else 0.45f + 0.45f * (amt.toFloat() / max)
+                    // Kept fairly solid so the white date stays readable even on the smallest days.
+                    val alpha = if (date == peak) 1f else 0.78f + 0.2f * (amt.toFloat() / max)
                     val parts = ui.byDayCat[date].orEmpty()
                     if (single || parts.size <= 1) {
                         val dc = if (single) color else Category.of(parts.firstOrNull()?.first ?: "").color
@@ -407,6 +419,7 @@ private fun Rhythm(ui: SpendDetailUi, color: Color, picked: LocalDate?, onPick: 
                         // A soft highlight so the orb looks round and glossy, like the single-colour dots.
                         drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent), Offset(c.x - r * 0.35f, c.y - r * 0.4f), r), r, c)
                     }
+                    number(Color.White, true)
                 }
                 if (date == today) drawCircle(if (dark) Color.White else Color(0xFF0E0F12), maxR + 2.dp.toPx(), c, style = Stroke(1.5.dp.toPx()))
                 if (date == picked) drawCircle(color, maxR + 3.dp.toPx(), c, style = Stroke(2.dp.toPx()))
