@@ -1,5 +1,9 @@
 package com.homeboundlabs.trace.ui.insights
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
+import com.homeboundlabs.trace.traceApp
+
 import com.homeboundlabs.trace.ui.theme.ButtonPadding
 import androidx.compose.animation.core.Animatable
 import com.homeboundlabs.trace.ui.theme.EmphasizedEasing
@@ -83,18 +87,19 @@ private sealed interface Editing {
 }
 
 @Composable
-fun InsightsScreen(vm: InsightsViewModel = viewModel()) {
+fun InsightsScreen(onSpend: (SpendFilter) -> Unit = {}, vm: InsightsViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val reduceMotion = rememberReduceMotion()
     var editing by remember { mutableStateOf<Editing?>(null) }
     var recap by remember { mutableStateOf(false) }
+    var filtering by remember { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxSize().background(TraceColors.Surface).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 120.dp), // room for the tab bar
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        MonthSwitcher(ui, vm::previousMonth, vm::nextMonth)
+        MonthSwitcher(ui, vm::previousMonth, vm::nextMonth, onFilter = { filtering = true })
         Spacer(Modifier.height(2.dp))
         // Months slide along a shared axis: back from the left, forward from the right.
         AnimatedContent(
@@ -122,11 +127,16 @@ fun InsightsScreen(vm: InsightsViewModel = viewModel()) {
                 onDismissTip = vm::dismissTip,
                 onBudgets = { editing = Editing.List },
                 onRecap = { recap = true },
+                onCategory = { id -> onSpend(SpendFilter(shown.month, setOf(id))) },
             )
         }
     }
 
     if (recap) RecapSheet(ui.month, onDismiss = { recap = false })
+    if (filtering) {
+        val all by androidx.compose.ui.platform.LocalContext.current.traceAppAllExpenses()
+        FilterSheet(all, SpendFilter(ui.month, emptySet()), ui.currency, onApply = { filtering = false; onSpend(it) }, onDismiss = { filtering = false })
+    }
 
     when (val e = editing) {
         Editing.List -> BudgetsSheet(ui, onPick = { editing = Editing.One(it.id, null) }, onDismiss = { editing = null })
@@ -158,6 +168,7 @@ private fun MonthBody(
     onDismissTip: (Tip) -> Unit,
     onBudgets: () -> Unit,
     onRecap: () -> Unit,
+    onCategory: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (ui.loaded && !ui.hasAnyData) {
@@ -171,7 +182,7 @@ private fun MonthBody(
             if (ui.totalMinor == 0L) Note("Nothing spent yet in ${monthName(ui.month)}.")
             else TotalCard(ui)
         }
-        if (ui.slices.any { it.nowMinor > 0 }) CategoryCard(ui)
+        if (ui.slices.any { it.nowMinor > 0 }) CategoryCard(ui, onCategory)
         ui.warning?.let { WarningCard(it) }
         if (ui.allGood) AllGoodCard()
         // Hidden for a past month that was only partly tracked: it has budgets, but no fair result.
@@ -187,10 +198,15 @@ private fun monthName(m: YearMonth) = m.month.getDisplayName(TextStyle.FULL, Loc
 private fun shortMonth(m: YearMonth) = m.month.getDisplayName(TextStyle.SHORT, Locale.US)
 
 @Composable
-private fun MonthSwitcher(ui: InsightsUi, onPrev: () -> Unit, onNext: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun MonthSwitcher(ui: InsightsUi, onPrev: () -> Unit, onNext: () -> Unit, onFilter: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Arrow("Previous month", ui.canGoBack, flip = false, onPrev)
         Text(ui.month.format(monthFmt), style = ts(18, 800), textAlign = TextAlign.Center, modifier = Modifier.weight(1f).semantics { heading() })
+        // Opens the month and category filter.
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(TraceColors.RoundButton).tap(label = "Pick month and categories", onClick = onFilter),
+            contentAlignment = Alignment.Center,
+        ) { TIcon(TraceIcons.Calendar, TraceColors.Ink, 18.dp, contentDescription = "Pick month and categories") }
         Arrow("Next month", ui.canGoForward, flip = true, onNext)
     }
 }
@@ -213,10 +229,10 @@ private fun Arrow(label: String, enabled: Boolean, flip: Boolean, onClick: () ->
 /* ---------- building blocks ---------- */
 
 @Composable
-private fun Card(modifier: Modifier = Modifier, bg: Color = TraceColors.Surface, border: Color = TraceColors.Border, content: @Composable () -> Unit) {
+private fun Card(modifier: Modifier = Modifier, bg: Color = TraceColors.Surface, border: Color = CardBorder, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(bg).border(1.dp, border, shape).padding(16.dp),
+        modifier.fillMaxWidth().clip(shape).background(bg).border(1.5.dp, border, shape).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
 }
@@ -289,14 +305,12 @@ private fun TotalCard(ui: InsightsUi) {
     val span = ui.span ?: return
     val name = monthName(ui.month)
     Card {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                if (ui.isCurrentMonth) "Spent so far in $name" else "Spent in $name",
-                style = ts(13, 600, TraceColors.Muted),
-            )
-            Text(Money.whole(ui.totalMinor, ui.currency), style = ts(32, 800, letterSpacing = -0.8f))
-            Text(span.label, style = ts(12, 500, TraceColors.Muted))
-        }
+        // Two-tone, like Home and the spend screens: the grey line, then the amount in ink.
+        com.homeboundlabs.trace.ui.goals.TwoToneHeading(
+            if (ui.isCurrentMonth) "So far in $name," else "Spent in $name,",
+            Money.whole(ui.totalMinor, ui.currency),
+            span.label,
+        )
         val c = ui.comparison
         when {
             c != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -345,7 +359,7 @@ private fun SoFarLine(f: SoFar, ui: InsightsUi, onOpen: () -> Unit) {
 /* ---------- 3. by category ---------- */
 
 @Composable
-private fun CategoryCard(ui: InsightsUi) {
+private fun CategoryCard(ui: InsightsUi, onCategory: (String) -> Unit) {
     val span = ui.span ?: return
     val c = ui.comparison
     // One scale for every bar on the card, so lengths compare across rows.
@@ -353,12 +367,17 @@ private fun CategoryCard(ui: InsightsUi) {
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("By category", style = ts(15, 800), modifier = Modifier.semantics { heading() })
-            Text(if (c != null) "${span.label} vs ${c.span.label}" else span.label, style = ts(12, 500, TraceColors.Muted))
+            Text((if (c != null) "${span.label} vs ${c.span.label}" else span.label) + " · tap one to see its expenses", style = ts(12, 500, TraceColors.Muted))
         }
         ui.slices.forEach { s ->
-            Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                Modifier.clip(RoundedCornerShape(12.dp)).tap(label = "See ${s.category.name} expenses") { onCategory(s.category.id) }.padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(9.dp).clip(CircleShape).background(s.category.color))
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(s.category.color.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
+                        TIcon(TraceIcons.category(s.category), s.category.color, 15.dp)
+                    }
                     Text(s.category.name, style = ts(14, 700))
                     if (s.nowMinor > 0) Text("${s.sharePct}%", style = ts(12, 500, TraceColors.Muted))
                     Spacer(Modifier.weight(1f))
@@ -371,6 +390,7 @@ private fun CategoryCard(ui: InsightsUi) {
                             style = ts(13, 700, when { d > 0 -> TraceColors.Negative; d < 0 -> TraceColors.Positive; else -> TraceColors.Muted }),
                         )
                     }
+                    TIcon(TraceIcons.Back, TraceColors.Faint, 12.dp, Modifier.graphicsLayer { scaleX = -1f })
                 }
                 val b = s.beforeMinor
                 if (b == null) Bar(s.nowMinor.toFloat() / top, s.category.color)
@@ -532,7 +552,7 @@ private fun BudgetsSheet(ui: InsightsUi, onPick: (Category) -> Unit, onDismiss: 
                     unset.forEach { r ->
                         val shape = RoundedCornerShape(18.dp)
                         Row(
-                            Modifier.heightIn(min = 40.dp).clip(shape).border(1.dp, TraceColors.Border, shape)
+                            Modifier.heightIn(min = 40.dp).clip(shape).border(1.5.dp, CardBorder, shape)
                                 .tap(role = Role.Button, label = "Set a ${r.category.name} budget") { onPick(r.category) }.padding(horizontal = 14.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -631,3 +651,8 @@ private fun RecapButton(month: String, onClick: () -> Unit) {
         Text("›", style = ts(20, 700, TraceColors.Info))
     }
 }
+
+/** All expenses, for the filter sheet's live preview. */
+@Composable
+private fun android.content.Context.traceAppAllExpenses() =
+    androidx.compose.runtime.remember(this) { traceApp.repo.observeAll() }.collectAsStateWithLifecycle(emptyList())

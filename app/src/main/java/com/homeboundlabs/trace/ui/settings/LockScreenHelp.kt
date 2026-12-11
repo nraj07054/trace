@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.settings
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -108,7 +110,7 @@ private fun brandHelp(): BrandHelp {
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) { content() }
 }

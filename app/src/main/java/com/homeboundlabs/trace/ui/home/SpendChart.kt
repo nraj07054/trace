@@ -53,8 +53,8 @@ import com.homeboundlabs.trace.ui.theme.ts
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private const val CHART_H = 214
-private const val BAR_MAX = 168f
+private const val CHART_H = 160
+private const val BAR_MAX = 118f
 private const val BAR_MIN = 12f
 private const val FADED = 0.3f
 

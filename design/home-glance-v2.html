@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Glance v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEF;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:36px;padding:44px;width:max-content}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 12px 8px}
+.ph{width:390px;border-radius:44px;padding:22px 20px 26px;box-shadow:0 30px 60px rgba(14,15,18,.12)}
+.L{background:#fff;color:#0E0F12}.D{background:#0B0C0F;color:#F4F5F7}
+.fade{height:54px;border-radius:0 0 24px 24px;margin-bottom:12px;position:relative;overflow:hidden}
+.L .fade{border:1.5px solid #E6E8ED;border-top:none;background:linear-gradient(#fff,#fff)}
+.D .fade{border:1.5px solid #24272E;border-top:none;background:#111317}
+.fade span{position:absolute;bottom:10px;font-size:11px;font-weight:600}
+.L .fade span{color:#A1A6B3}.D .fade span{color:#5C616D}
+.tile{position:relative;overflow:hidden;border-radius:26px;padding:16px}
+.L .tile{border:1px solid rgba(14,15,18,.06)}
+.D .tile{border:1px solid rgba(255,255,255,.07)}
+.hd{display:flex;align-items:center;gap:9px;position:relative}
+.ico{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.t1{font-size:13.5px;font-weight:700;line-height:1.15;white-space:nowrap}
+.t2{font-size:11px;font-weight:500;margin-top:2px}
+.L .t2{color:rgba(14,15,18,.5)}.D .t2{color:rgba(244,245,247,.45)}
+.big{font-size:30px;font-weight:800;letter-spacing:-1.2px;line-height:1}
+.unit{font-size:14px;font-weight:600;letter-spacing:0;margin-left:3px}
+.L .unit{color:rgba(14,15,18,.45)}.D .unit{color:rgba(244,245,247,.45)}
+.delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:8px;margin-left:8px;vertical-align:6px}
+.capc{font-size:12px;font-weight:600;margin-top:7px}
+.go{position:absolute;right:14px;bottom:14px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+.L .go{background:rgba(255,255,255,.75);color:#0E0F12;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.D .go{background:rgba(255,255,255,.08);color:#F4F5F7}
+.days{display:flex;justify-content:space-between;margin:16px 2px 14px;position:relative}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;font-weight:700}
+.L .day{color:rgba(14,15,18,.45)}.D .day{color:rgba(244,245,247,.4)}
+.c{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
+.sec{font-size:15px;font-weight:700;margin:20px 4px 10px;display:flex;justify-content:space-between}
+.sec span{font-size:12px;font-weight:600}
+.L .sec span{color:#6B7080}.D .sec span{color:#9298A4}
+.note{width:390px;font-size:12.5px;color:#6B7080;line-height:1.6;margin:14px 8px 0}
+</style></head><body>
+<div class="wrap">
+
+<!-- ================= LIGHT ================= -->
+<div><p class="cap">Light</p>
+<div class="ph L">
+ <div class="fade"><span style="left:16px">M</span><span style="left:62px">T</span><span style="left:108px">W</span><span style="left:154px;color:#0E0F12">T</span><span style="left:200px">F</span><span style="left:246px">S</span><span style="left:292px">S</span></div>
+
+ <!-- Streak: wide tile -->
+ <div class="tile" style="background:
+   radial-gradient(120% 90% at 0% 0%, #FFD9C2 0%, rgba(255,217,194,0) 60%),
+   radial-gradient(90% 80% at 100% 10%, #FFE9C7 0%, rgba(255,233,199,0) 55%),
+   radial-gradient(90% 90% at 70% 110%, #FFD1DF 0%, rgba(255,209,223,0) 60%), #FFF6F0">
+  <div class="hd">
+   <div class="ico" style="background:#fff;color:#FF6A2E;box-shadow:0 2px 6px rgba(255,106,46,.18)"><i class="ti ti-flame"></i></div>
+   <div><div class="t1">Logging streak</div><div class="t2">Updated today</div></div>
+  </div>
+  <div class="days">
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,.18),0 4px 10px rgba(255,122,69,.35)"><i class="ti ti-check"></i></div>M</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,.18),0 4px 10px rgba(255,122,69,.35)"><i class="ti ti-check"></i></div>T</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,.18),0 4px 10px rgba(255,122,69,.35)"><i class="ti ti-check"></i></div>W</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,.18),0 4px 10px rgba(255,122,69,.35)"><i class="ti ti-check"></i></div>T</div>
+   <div class="day" style="color:#0E0F12"><div class="c" style="background:#fff;border:2px dashed #FF7A45;color:#FF7A45;font-size:13px"><i class="ti ti-plus"></i></div>F</div>
+   <div class="day"><div class="c" style="background:rgba(255,255,255,.6)"></div>S</div>
+   <div class="day"><div class="c" style="background:rgba(255,255,255,.6)"></div>S</div>
+  </div>
+  <div style="position:relative">
+   <span class="big">31<span class="unit">days</span></span><span class="delta" style="background:#fff;color:#C2410C"><i class="ti ti-trophy"></i>Best yet</span>
+   <div class="capc" style="color:#C2410C">Log today to keep it going</div>
+  </div>
+  <div class="go"><i class="ti ti-arrow-up-right"></i></div>
+ </div>
+
+ <div style="display:flex;gap:10px;margin-top:10px">
+  <!-- Lend & borrow -->
+  <div class="tile" style="flex:1;height:198px;background:
+    radial-gradient(110% 80% at 0% 0%, #CFF3DF 0%, rgba(207,243,223,0) 60%),
+    radial-gradient(90% 80% at 100% 100%, #E3F7D6 0%, rgba(227,247,214,0) 60%), #F3FBF6">
+   <div class="hd"><div class="ico" style="background:#fff;color:#159A5F;box-shadow:0 2px 6px rgba(21,154,95,.16)"><i class="ti ti-arrows-exchange"></i></div><div><div class="t1">Lend &amp; borrow</div><div class="t2">3 people</div></div></div>
+   <svg viewBox="0 0 140 70" style="width:100%;height:56px;margin:12px 0 6px;display:block;position:relative">
+    <path d="M14 66 A56 56 0 0 1 126 66" fill="none" stroke="rgba(14,15,18,.07)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M14 66 A56 56 0 0 1 91.6 13.4" fill="none" stroke="#22A06B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M101 17 A56 56 0 0 1 126 66" fill="none" stroke="#FF7A45" stroke-width="10" stroke-linecap="round"/>
+   </svg>
+   <div style="position:relative"><span class="big" style="font-size:24px;color:#12804A">+₹700</span></div>
+   <div class="capc" style="color:rgba(14,15,18,.55);font-weight:500;font-size:11px;position:relative"><b style="color:#12804A">₹1.5k</b> in · <b style="color:#C2410C">₹800</b> out</div>
+  </div>
+
+  <!-- Goals -->
+  <div class="tile" style="flex:1;height:198px;background:
+    radial-gradient(110% 80% at 100% 0%, #CFE0FF 0%, rgba(207,224,255,0) 60%),
+    radial-gradient(90% 80% at 0% 100%, #E4DBFF 0%, rgba(228,219,255,0) 60%), #F4F7FF">
+   <div class="hd"><div class="ico" style="background:#fff;color:#2F6BEA;box-shadow:0 2px 6px rgba(47,107,234,.16)"><i class="ti ti-pig-money"></i></div><div><div class="t1">Goals</div><div class="t2">2 saving</div></div></div>
+   <div style="display:flex;justify-content:center;margin:8px 0 2px;position:relative"><div class="pot" data-c="#2F7BFF" data-f="53" data-s="64"></div></div>
+   <div style="position:relative"><span class="big" style="font-size:24px">₹34.5k</span><span class="unit" style="font-size:12px">/65k</span></div>
+   <div class="capc" style="color:#1E5FD6;font-size:11px;position:relative">53% of the way</div>
+  </div>
+ </div>
+ <div class="sec">Categories<span>This week</span></div>
+</div>
+<p class="note">One strong visual per tile: glowing check circles for the week, a split gauge for money in and out, the gullak for goals. Soft gradient surfaces instead of flat tints; big number with a small unit; one coloured caption.</p>
+</div>
+
+<!-- ================= DARK ================= -->
+<div><p class="cap">Dark</p>
+<div class="ph D">
+ <div class="fade"><span style="left:16px">M</span><span style="left:62px">T</span><span style="left:108px">W</span><span style="left:154px;color:#F4F5F7">T</span><span style="left:200px">F</span><span style="left:246px">S</span><span style="left:292px">S</span></div>
+
+ <div class="tile" style="background:
+   radial-gradient(110% 100% at 0% 0%, rgba(255,122,69,.32) 0%, rgba(255,122,69,0) 60%),
+   radial-gradient(80% 80% at 100% 120%, rgba(236,72,153,.18) 0%, rgba(236,72,153,0) 60%), #15161B">
+  <div class="hd">
+   <div class="ico" style="background:rgba(255,122,69,.16);color:#FF8A5B"><i class="ti ti-flame"></i></div>
+   <div><div class="t1">Logging streak</div><div class="t2">Updated today</div></div>
+  </div>
+  <div class="days">
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 14px rgba(255,122,69,.55)"><i class="ti ti-check"></i></div>M</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 14px rgba(255,122,69,.55)"><i class="ti ti-check"></i></div>T</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 14px rgba(255,122,69,.55)"><i class="ti ti-check"></i></div>W</div>
+   <div class="day"><div class="c" style="background:#FF7A45;box-shadow:0 0 14px rgba(255,122,69,.55)"><i class="ti ti-check"></i></div>T</div>
+   <div class="day" style="color:#F4F5F7"><div class="c" style="border:2px dashed #FF8A5B;color:#FF8A5B;font-size:13px"><i class="ti ti-plus"></i></div>F</div>
+   <div class="day"><div class="c" style="background:rgba(255,255,255,.06)"></div>S</div>
+   <div class="day"><div class="c" style="background:rgba(255,255,255,.06)"></div>S</div>
+  </div>
+  <div style="position:relative">
+   <span class="big">31<span class="unit">days</span></span><span class="delta" style="background:rgba(255,122,69,.16);color:#FF9A6B"><i class="ti ti-trophy"></i>Best yet</span>
+   <div class="capc" style="color:#FF9A6B">Log today to keep it going</div>
+  </div>
+  <div class="go"><i class="ti ti-arrow-up-right"></i></div>
+ </div>
+
+ <div style="display:flex;gap:10px;margin-top:10px">
+  <div class="tile" style="flex:1;height:198px;background:radial-gradient(110% 90% at 0% 0%, rgba(34,160,107,.30) 0%, rgba(34,160,107,0) 60%), #14171A">
+   <div class="hd"><div class="ico" style="background:rgba(47,184,121,.16);color:#5BD68C"><i class="ti ti-arrows-exchange"></i></div><div><div class="t1">Lend &amp; borrow</div><div class="t2">3 people</div></div></div>
+   <svg viewBox="0 0 140 70" style="width:100%;height:56px;margin:12px 0 6px;display:block;position:relative">
+    <path d="M14 66 A56 56 0 0 1 126 66" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M14 66 A56 56 0 0 1 91.6 13.4" fill="none" stroke="#2FB879" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(47,184,121,.6))"/>
+    <path d="M101 17 A56 56 0 0 1 126 66" fill="none" stroke="#FF8A5B" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,138,91,.6))"/>
+   </svg>
+   <div style="position:relative"><span class="big" style="font-size:24px;color:#5BD68C">+₹700</span></div>
+   <div class="capc" style="color:rgba(244,245,247,.5);font-weight:500;font-size:11px;position:relative"><b style="color:#5BD68C">₹1.5k</b> in · <b style="color:#FF8A5B">₹800</b> out</div>
+  </div>
+  <div class="tile" style="flex:1;height:198px;background:radial-gradient(110% 90% at 100% 0%, rgba(91,155,255,.30) 0%, rgba(91,155,255,0) 60%), radial-gradient(80% 70% at 0% 100%, rgba(139,92,246,.18) 0%, rgba(139,92,246,0) 60%), #14161C">
+   <div class="hd"><div class="ico" style="background:rgba(91,155,255,.16);color:#7FB0FF"><i class="ti ti-pig-money"></i></div><div><div class="t1">Goals</div><div class="t2">2 saving</div></div></div>
+   <div style="display:flex;justify-content:center;margin:8px 0 2px;position:relative"><div class="pot" data-c="#5B9BFF" data-f="53" data-s="64"></div></div>
+   <div style="position:relative"><span class="big" style="font-size:24px">₹34.5k</span><span class="unit" style="font-size:12px">/65k</span></div>
+   <div class="capc" style="color:#7FB0FF;font-size:11px;position:relative">53% of the way</div>
+  </div>
+ </div>
+ <div class="sec">Categories<span>This week</span></div>
+</div></div>
+</div>
+<script>
+var n=0;
+document.querySelectorAll('.pot').forEach(function(el){
+ var c=el.dataset.c,f=+el.dataset.f/100,s=+el.dataset.s,id='p'+(n++),lo=0,hi=1;
+ for(var k=0;k<30;k++){var m=(lo+hi)/2,t=2*Math.acos(1-2*m);((t-Math.sin(t))/(2*Math.PI)<f)?lo=m:hi=m}
+ var top=(0.98-lo*0.76)*100;
+ var body='M42 20L42 25C18 29 6 45 6 60C6 80 22 93 36 95L38 99L62 99L64 95C78 93 94 80 94 60C94 45 82 29 58 25L58 20Z';
+ el.innerHTML='<svg width="'+s+'" height="'+s+'" viewBox="0 0 100 100" style="filter:drop-shadow(0 6px 10px '+c+'40)"><defs><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="'+c+'" stop-opacity=".9"/></linearGradient></defs><path d="'+body+'" fill="'+(el.closest('.D')?c:'#fff')+'" fill-opacity="'+(el.closest('.D')?'.14':'.5')+'"/><rect y="'+top+'" width="100" height="100" fill="url(#'+id+'g)" clip-path="url(#'+id+')"/><path d="'+body+'" fill="none" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="15.5" width="24" height="5.5" rx="3" fill="'+c+'"/><circle cx="50" cy="11.5" r="5.5" fill="'+c+'"/><line x1="42" y1="36" x2="58" y2="36" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/><path d="M24 52A26 26 0 0 1 36 42" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/></svg>';
+});
+</script></body></html>

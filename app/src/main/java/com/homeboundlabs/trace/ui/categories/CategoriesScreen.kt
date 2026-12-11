@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.categories
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import com.homeboundlabs.trace.ui.theme.ButtonPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,7 +80,7 @@ fun CategoriesScreen(onBack: () -> Unit) {
         ) {
             items(categories, key = { it.id }) { c ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
                         .tap(label = "Edit ${c.name}") { editingId = c.id }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

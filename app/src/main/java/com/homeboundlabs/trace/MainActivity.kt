@@ -188,7 +188,8 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
         ) {
             HomeScreen(
                 onSettings = { goTo(Tab.Settings) },
-                onSeeAll = { nav.navigate("all") { launchSingleTop = true } },
+                // "See all" opens the filterable spending view for this month, all categories.
+                onSeeAll = { nav.navigate(com.homeboundlabs.trace.ui.insights.SpendFilter(java.time.YearMonth.now(), emptySet()).route()) { launchSingleTop = true } },
                 onEdit = { id -> nav.navigate("edit/$id") { launchSingleTop = true } },
                 onHabits = { nav.navigate("habits") { launchSingleTop = true } },
                 onPeople = { nav.navigate("people") { launchSingleTop = true } },
@@ -213,7 +214,13 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
         }
         composable("permissions") { PermissionsScreen(onDone = { nav.popBackStack() }) }
         composable("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
-        composable("insights") { InsightsScreen() }
+        composable("insights") { InsightsScreen(onSpend = { f -> nav.navigate(f.route()) { launchSingleTop = true } }) }
+        composable(
+            "spend/{cats}/{ym}",
+            arguments = listOf(navArgument("cats") { type = NavType.StringType }, navArgument("ym") { type = NavType.StringType }),
+        ) {
+            com.homeboundlabs.trace.ui.insights.SpendDetailScreen(onBack = { nav.popBackStack() }, onEdit = { id -> nav.navigate("edit/$id") { launchSingleTop = true } })
+        }
         composable("all") {
             AllExpensesScreen(onBack = { nav.popBackStack() }, onEdit = { id -> nav.navigate("edit/$id") { launchSingleTop = true } })
         }

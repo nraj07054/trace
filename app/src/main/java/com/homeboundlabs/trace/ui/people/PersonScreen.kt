@@ -89,7 +89,7 @@ class PersonViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
     fun add(amount: Long, gave: Boolean, note: String, dueAt: Long?) = a.ledger.add(id, amount, gave, note, System.currentTimeMillis(), dueAt)
     fun delete(entry: LedgerEntry) = a.ledger.deleteEntry(entry.id)
     fun settle(note: String) = a.ledger.settle(id, note)
-    fun rename(p: Person, name: String) = a.ledger.rename(p, name)
+    fun update(p: Person, name: String, phone: String?) = a.ledger.update(p, name, phone)
     fun deletePerson() = a.ledger.deletePerson(id)
     fun setUpiId(v: String) = a.prefs.setUpiId(v)
     var tone: String
@@ -128,9 +128,15 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
 
         // Balance
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.clip(RoundedCornerShape(30.dp)).tap(label = "Rename") { sheet = Sheet.Rename }) {
+            Box(Modifier.clip(RoundedCornerShape(30.dp)).tap(label = "Edit") { sheet = Sheet.Rename }) {
                 Avatar(person?.name ?: "", size = 64.dp, color = personColor(vm.id))
             }
+            // Their WhatsApp number, or a quiet prompt to add one.
+            Text(
+                person?.phone?.let { "WhatsApp · " + com.homeboundlabs.trace.data.Phone.pretty(it) } ?: "+ Add WhatsApp number",
+                style = ts(12, 600, if (person?.phone != null) TraceColors.Muted else TraceColors.Positive),
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).tap(label = "Edit WhatsApp number") { sheet = Sheet.Rename }.padding(horizontal = 6.dp, vertical = 4.dp),
+            )
             Text(
                 when {
                     bal > 0 -> "${person?.name} owes you"
@@ -190,9 +196,9 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
             RequestSheet(ui, it, initialTone = vm.tone, onTone = { t -> vm.tone = t }, onSaveUpi = vm::setUpiId, onDismiss = { sheet = null })
         }
         Sheet.Qr -> person?.let { QrDialog(ui, it, onSaveUpi = vm::setUpiId, onDismiss = { sheet = null }) }
-        is Sheet.PaidBack -> person?.let { PaidBackSheet(it.name, s.amount, ui.currency, onDismiss = { sheet = null }) }
+        is Sheet.PaidBack -> person?.let { PaidBackSheet(it.name, s.amount, ui.currency, it.phone, onDismiss = { sheet = null }) }
         Sheet.Rename -> person?.let { p ->
-            NameSheet("Rename", p.name, "Save", onSave = { vm.rename(p, it); sheet = null }, onDismiss = { sheet = null })
+            PersonSheet("Edit ${p.name}", p.name, p.phone, "Save", onSave = { n, ph -> vm.update(p, n, ph); sheet = null }, onDismiss = { sheet = null })
         }
         null -> {}
     }

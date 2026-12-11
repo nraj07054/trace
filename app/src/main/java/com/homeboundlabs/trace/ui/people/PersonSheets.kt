@@ -2,6 +2,8 @@
 
 package com.homeboundlabs.trace.ui.people
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.compose.foundation.Image
@@ -203,7 +205,7 @@ internal fun RequestSheet(
         onTone(tone.id)
         scope.launch {
             val file = Share.save(context, image, "trace-request")
-            Share.send(context, file, tone.message(person.name, Money.compact(amount, ui.currency), note, upi), whatsApp)
+            Share.send(context, file, tone.message(person.name, Money.compact(amount, ui.currency), note, upi), whatsApp, person.phone)
         }
     }
 
@@ -234,7 +236,7 @@ internal fun RequestSheet(
             if (canQr) {
                 if (Upi.isValidId(ui.upiId)) {
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(16.dp))
                             .tap(label = "Include pay QR") { withQr = !withQr }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -267,7 +269,7 @@ private val WhatsAppGreen = Color(0xFF1FA855)
 private fun CardPreview(bmp: Bitmap?, fallbackRatio: Float) {
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 24.dp).aspectRatio(bmp?.let { it.width.toFloat() / it.height } ?: fallbackRatio).clip(RoundedCornerShape(22.dp))
-            .border(1.dp, TraceColors.Border, RoundedCornerShape(22.dp)).background(TraceColors.Field),
+            .border(1.5.dp, CardBorder, RoundedCornerShape(22.dp)).background(TraceColors.Field),
         contentAlignment = Alignment.Center,
     ) {
         bmp?.let { Image(it.asImageBitmap(), contentDescription = "Card preview", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
@@ -322,7 +324,7 @@ internal fun QrDialog(ui: PersonUi, person: Person, onSaveUpi: (String) -> Unit,
 
 /** After paying someone back: a cheerful "paid you back" card to send them. */
 @Composable
-internal fun PaidBackSheet(name: String, amount: Long, currency: String, onDismiss: () -> Unit) {
+internal fun PaidBackSheet(name: String, amount: Long, currency: String, phone: String?, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var note by rememberSaveable { mutableStateOf("") }
@@ -334,7 +336,7 @@ internal fun PaidBackSheet(name: String, amount: Long, currency: String, onDismi
         val image = bmp ?: return
         scope.launch {
             val file = Share.save(context, image, "trace-paid-back")
-            Share.send(context, file, "Hey $name, paid you back ${Money.compact(amount, currency)} ✅ Thanks!", whatsApp)
+            Share.send(context, file, "Hey $name, paid you back ${Money.compact(amount, currency)} ✅ Thanks!", whatsApp, phone)
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = TraceColors.Sheet) {

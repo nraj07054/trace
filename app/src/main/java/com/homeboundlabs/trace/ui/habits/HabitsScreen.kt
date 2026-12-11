@@ -76,6 +76,8 @@ data class HabitsUi(
     val trackedFrom: LocalDate? = null,
     /** Biggest milestone reached and not yet celebrated on Home (null when there's nothing new). */
     val newMilestone: Int? = null,
+    /** This week, Monday first: true logged, false not logged (yet), null still to come. */
+    val week: List<Boolean?> = List(7) { null },
     val loaded: Boolean = false,
 ) {
     val canGoBack: Boolean get() = trackedFrom != null && month > YearMonth.from(trackedFrom)
@@ -100,6 +102,10 @@ class HabitsViewModel(app: Application) : AndroidViewModel(app) {
             days = Streaks.month(m, spent, checkedIn, streak.forgiven, today, trackedFrom),
             trackedFrom = trackedFrom,
             newMilestone = Milestones.reached(streak.current)?.takeIf { it > celebrated },
+            week = (0..6).map { i ->
+                val d = today.minusDays((today.dayOfWeek.value - 1).toLong()).plusDays(i.toLong())
+                if (d.isAfter(today)) null else d in logged
+            },
             loaded = true,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HabitsUi())
@@ -141,29 +147,24 @@ fun HabitsScreen(onBack: () -> Unit, vm: HabitsViewModel = viewModel()) {
     }
 }
 
+/** Two-tone, like the rest of the app: "Logging streak," in grey, the days in ink, then one quiet line. */
 @Composable
 private fun StreakHero(ui: HabitsUi) {
-    val reduceMotion = rememberReduceMotion()
-    val pop by animateFloatAsState(if (ui.loaded) 1f else 0.6f, if (reduceMotion) tween(0) else tween(Motion.STANDARD, easing = SpringEasing), label = "pop")
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val s = ui.streak
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(
-            Modifier.size(96.dp).graphicsLayer { scaleX = pop; scaleY = pop }.clip(CircleShape)
-                .background(if (ui.streak.current > 0) TraceColors.AccentBg else TraceColors.Fill),
+            Modifier.size(56.dp).clip(CircleShape).background(if (s.current > 0) TraceColors.AccentBg else TraceColors.Fill),
             contentAlignment = Alignment.Center,
-        ) { CapTextScale { Text(if (ui.streak.current > 0) "🔥" else "🌱", style = ts(44, 400)) } }
-        Text(
-            if (ui.streak.current == 1) "1-day streak" else "${ui.streak.current}-day streak",
-            style = ts(30, 800, letterSpacing = -0.8f),
-        )
-        Text(
+        ) { TIcon(TraceIcons.Flame, TraceColors.Accent, 26.dp) }
+        com.homeboundlabs.trace.ui.goals.TwoToneHeading(
+            "Logging streak,",
+            if (s.current == 1) "1 day" else "${s.current} days",
             when {
-                // No guilt when a streak ends: just an easy restart.
-                ui.streak.current == 0 && ui.streak.best > 0 -> "Start a new one today"
-                ui.streak.current == 0 -> "Log something today to start one"
-                ui.streak.todayOpen -> "Log something today to keep it going"
-                else -> "Today's logged"
-            } + if (ui.streak.best > 0) "  ·  Best ${ui.streak.best}" else "",
-            style = ts(13, 600, TraceColors.Muted), textAlign = TextAlign.Center,
+                s.current == 0 && s.best > 0 -> "Start a new one today · best ${s.best}"
+                s.current == 0 -> "Log something today to start one"
+                s.todayOpen -> "Log today to keep it going" + if (s.best > 0) " · best ${s.best}" else ""
+                else -> "Today's logged" + if (s.best > 0) " · best ${s.best}" else ""
+            },
         )
     }
 }
@@ -215,7 +216,8 @@ private fun Calendar(ui: HabitsUi) {
 private fun RowScope.DayCell(cell: Pair<LocalDate, DayKind>?, ui: HabitsUi) {
     if (cell == null) { Spacer(Modifier.weight(1f)); return }
     val (date, kind) = cell
-    val shape = RoundedCornerShape(10.dp)
+    // Round, like the streak dots on Home and the spending rhythm.
+    val shape = CircleShape
     val (bg, fg) = when (kind) {
         DayKind.Logged -> TraceColors.Accent to Color.White
         // A "nothing to log" check-in is a kept day, so it looks like any logged day.

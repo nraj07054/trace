@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Home redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif}
+.wrap{display:flex;gap:28px;padding:40px;width:max-content;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 10px 6px}
+.ph{width:340px;border-radius:40px;padding:14px 18px 22px;position:relative;overflow:hidden;box-sizing:border-box;box-shadow:0 20px 50px rgba(14,15,18,.10)}
+.L{background:#fff;color:#0E0F12}.D{background:#0C0D10;color:#F4F5F7}
+.card{position:relative;overflow:hidden;border-radius:22px}
+.L .card{background:#fff;border:1.5px solid #E1E4EA}.D .card{background:#121418;border:1.5px solid #2B2F37}
+.wash{position:absolute;border-radius:50%;filter:blur(28px);pointer-events:none}
+.mu{font-size:12px}.L .mu{color:#6B7080}.D .mu{color:#9298A4}
+.row{display:flex;align-items:center}
+.L .soft{color:#8A8F9C}.D .soft{color:#6E7480}
+.sec{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;margin:20px 2px 10px}
+.sec span{font-size:12.5px;font-weight:600}
+.L .sec span{color:#6B7080}.D .sec span{color:#9298A4}
+.badge{border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.badge::after{content:"";position:absolute;left:22%;top:12%;width:40%;height:22%;border-radius:50%;background:rgba(255,255,255,.38)}
+.cir{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.L .cir{background:#F1F2F5;color:#4A4F5C}.D .cir{background:#1D2026;color:#C9CDD6}
+.seg{display:flex;border-radius:14px;padding:3px;gap:2px}
+.L .seg{background:#F1F2F5}.D .seg{background:#1D2026}
+.seg b{font-size:11.5px;padding:5px 9px;border-radius:11px}
+.L .seg b{color:#8A8F9C}.D .seg b{color:#7A808C}
+.L .seg b.on{background:#fff;color:#0E0F12;box-shadow:0 1px 3px rgba(0,0,0,.08)}.D .seg b.on{background:#2A2D35;color:#F4F5F7}
+.glance{flex:1;padding:12px;min-width:0}
+.cat{min-width:118px;padding:12px;border-radius:18px;box-sizing:border-box}
+.L .cat{border:1.5px solid #E1E4EA}.D .cat{border:1.5px solid #2B2F37;background:#121418}
+.L .cat.on{border-color:#0E0F12}.D .cat.on{border-color:#F4F5F7}
+.ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tx{display:flex;align-items:center;gap:12px;padding:11px 14px}
+.L .tx+.tx{border-top:1px solid #EEF0F3}.D .tx+.tx{border-top:1px solid #1F2228}
+.grp{font-size:11px;font-weight:700;letter-spacing:.8px;padding:12px 14px 2px}
+.L .grp{color:#8A8F9C}.D .grp{color:#6E7480}
+.tab{display:flex;gap:10px;align-items:center;margin-top:18px}
+.pill{flex:1;height:58px;border-radius:29px;display:flex;justify-content:space-around;align-items:center;font-size:21px}
+.L .pill{background:#F1F2F5;color:#A1A6B3}.D .pill{background:#1A1C21;color:#6E7480}
+.lit{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.L .lit{background:#fff;color:#0E0F12}.D .lit{background:#2A2D35;color:#F4F5F7}
+.fab{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
+.L .fab{background:#0E0F12;color:#fff}.D .fab{background:#FF7A45;color:#fff}
+.before img{width:340px;border-radius:40px;box-shadow:0 20px 50px rgba(14,15,18,.10);display:block}
+.note{width:340px;font-size:12.5px;color:#6B7080;line-height:1.6;margin-top:14px}
+</style></head><body>
+<div class="wrap">
+
+<div class="before"><p class="cap">Now</p><img src="../website/img/home.jpg"><p class="note">The total and chart fill the first screen; the sections below each use their own style.</p></div>
+
+<!-- NEW LIGHT -->
+<div><p class="cap">New · light</p>
+<div class="ph L">
+ <div class="row" style="justify-content:space-between;font-size:12px;font-weight:700;padding:0 6px 12px">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between">
+  <div style="font-size:21px;font-weight:800;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></div>
+  <div class="row" style="gap:8px"><div class="cir"><i class="ti ti-sun" style="color:#FF7A45"></i></div><div class="cir">N</div></div>
+ </div>
+
+ <div class="card" style="margin-top:16px;padding:16px 16px 12px">
+  <div class="wash" style="width:200px;height:120px;left:-50px;top:-50px;background:#FF7A45;opacity:.16"></div>
+  <div style="font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1.25;position:relative"><span class="soft">Spent this week,</span><br>₹3,827</div>
+  <div class="row" style="justify-content:space-between;margin-top:8px;position:relative">
+   <div class="row" style="gap:6px"><span style="font-size:11.5px;font-weight:700;color:#12804A;background:#E8F7EE;padding:3px 8px;border-radius:9px">↓ 12%</span><span class="mu">vs last week</span></div>
+   <div class="seg"><b class="on">1W</b><b>1M</b><b>6M</b><b>1Y</b></div>
+  </div>
+  <div class="row" style="align-items:flex-end;justify-content:space-between;height:118px;margin-top:14px;padding:0 4px;position:relative">
+   <div style="width:26px;height:58%;border-radius:13px;background:linear-gradient(#F5CEC0 55%,#D4CCF5 55% 80%,#B7DED8 80%)"></div>
+   <div style="width:26px;height:74%;border-radius:13px;background:linear-gradient(#F5CEC0 45%,#D4CCF5 45% 75%,#F3C4D9 75%)"></div>
+   <div style="width:26px;height:40%;border-radius:13px;background:linear-gradient(#F5CEC0 60%,#B7DED8 60%)"></div>
+   <div style="width:26px;height:92%;border-radius:13px;background:linear-gradient(#FF7A45 50%,#8B5CF6 50% 78%,#0F9F8F 78%);position:relative"><span style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#0E0F12;color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:8px;white-space:nowrap">₹1,923</span></div>
+   <div style="width:26px;height:6px;border-radius:3px;background:#E6E8EE"></div><div style="width:26px;height:6px;border-radius:3px;background:#E6E8EE"></div><div style="width:26px;height:6px;border-radius:3px;background:#E6E8EE"></div>
+  </div>
+  <div class="row mu" style="justify-content:space-between;padding:6px 4px 0;font-size:11px;position:relative"><span>M</span><span>T</span><span>W</span><b style="color:#0E0F12">T</b><span>F</span><span>S</span><span>S</span></div>
+ </div>
+
+ <div class="row" style="gap:8px;margin-top:10px;align-items:stretch">
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#FF7A45;opacity:.22"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#FF9A6B,#FF6A2E);position:relative"><i class="ti ti-flame" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;position:relative">31 days</div><div class="mu" style="position:relative">streak</div></div>
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#22A06B;opacity:.20"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#3FC08A,#159A5F)"><i class="ti ti-arrows-exchange" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;color:#12804A;position:relative">₹1,500</div><div class="mu" style="position:relative">to get · <b style="color:#C2410C">₹800</b> owe</div></div>
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#2F7BFF;opacity:.20"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#5B9BFF,#2F6BEA)"><i class="ti ti-pig-money" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;position:relative">38%</div><div class="mu" style="position:relative">Goa trip</div></div>
+ </div>
+
+ <div class="sec">Categories<span>This week</span></div>
+ <div class="row" style="gap:8px;overflow:hidden">
+  <div class="cat on"><div class="row" style="gap:8px"><div class="ic" style="background:#F1F2F5"><i class="ti ti-wallet"></i></div><b style="font-size:12.5px">All</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹3,827</div></div>
+  <div class="cat"><div class="row" style="gap:8px"><div class="ic" style="background:#FFEDE5;color:#FF7A45"><i class="ti ti-tools-kitchen-2"></i></div><b style="font-size:12.5px">Food</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹1,240 <span class="mu" style="font-weight:600">/ 3k</span></div><div style="height:4px;border-radius:2px;background:#FFEDE5;margin-top:6px"><div style="width:41%;height:4px;border-radius:2px;background:#FF7A45"></div></div></div>
+  <div class="cat"><div class="row" style="gap:8px"><div class="ic" style="background:#E8F0FF;color:#2F7BFF"><i class="ti ti-car"></i></div><b style="font-size:12.5px">Travel</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹614</div></div>
+ </div>
+
+ <div class="sec">Recent<span>See all</span></div>
+ <div class="card">
+  <div class="grp">TODAY</div>
+  <div class="tx"><div class="ic" style="background:#FDEAF3;color:#EC4899"><i class="ti ti-ticket"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Movie</div><div class="mu">7:18 PM · Fun</div></div><b style="font-size:14px">−₹424</b></div>
+  <div class="tx"><div class="ic" style="background:#E3F5F2;color:#0F9F8F"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">12:28 PM · Bills</div></div><b style="font-size:14px">−₹1,480</b></div>
+  <div class="grp">YESTERDAY</div>
+  <div class="tx"><div class="ic" style="background:#FFEDE5;color:#FF7A45"><i class="ti ti-tools-kitchen-2"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Lunch</div><div class="mu">1:15 PM · Food</div></div><b style="font-size:14px">−₹340</b></div>
+ </div>
+ <div class="tab"><div class="pill"><div class="lit"><i class="ti ti-home"></i></div><i class="ti ti-chart-bar"></i><i class="ti ti-settings"></i></div><div class="fab"><i class="ti ti-plus"></i></div></div>
+</div></div>
+
+<!-- NEW DARK -->
+<div><p class="cap">New · dark</p>
+<div class="ph D">
+ <div class="row" style="justify-content:space-between;font-size:12px;font-weight:700;padding:0 6px 12px">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between">
+  <div style="font-size:21px;font-weight:800;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></div>
+  <div class="row" style="gap:8px"><div class="cir"><i class="ti ti-moon"></i></div><div class="cir">N</div></div>
+ </div>
+
+ <div class="card" style="margin-top:16px;padding:16px 16px 12px">
+  <div class="wash" style="width:200px;height:120px;left:-50px;top:-50px;background:#FF7A45;opacity:.18"></div>
+  <div style="font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1.25;position:relative"><span class="soft">Spent this week,</span><br>₹3,827</div>
+  <div class="row" style="justify-content:space-between;margin-top:8px;position:relative">
+   <div class="row" style="gap:6px"><span style="font-size:11.5px;font-weight:700;color:#5BD68C;background:#10261A;padding:3px 8px;border-radius:9px">↓ 12%</span><span class="mu">vs last week</span></div>
+   <div class="seg"><b class="on">1W</b><b>1M</b><b>6M</b><b>1Y</b></div>
+  </div>
+  <svg viewBox="0 0 300 118" style="width:100%;height:118px;margin-top:14px;display:block;position:relative"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A45" stop-opacity=".35"/><stop offset="1" stop-color="#FF7A45" stop-opacity="0"/></linearGradient></defs><path d="M8 60C40 52 52 34 92 36S140 80 176 70S220 10 236 12L236 118L8 118Z" fill="url(#g)"/><path d="M8 60C40 52 52 34 92 36S140 80 176 70S220 10 236 12" fill="none" stroke="#FF7A45" stroke-width="3" stroke-linecap="round"/><circle cx="236" cy="12" r="6" fill="#0C0D10" stroke="#FF7A45" stroke-width="3"/><line x1="236" y1="20" x2="236" y2="118" stroke="#FF7A45" stroke-dasharray="3 4" stroke-opacity=".5"/></svg>
+  <div class="row mu" style="justify-content:space-between;padding:6px 4px 0;font-size:11px;position:relative"><span>M</span><span>T</span><span>W</span><b style="color:#F4F5F7">T</b><span>F</span><span>S</span><span>S</span></div>
+ </div>
+
+ <div class="row" style="gap:8px;margin-top:10px;align-items:stretch">
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#FF7A45;opacity:.20"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#FF9A6B,#FF6A2E)"><i class="ti ti-flame" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;position:relative">31 days</div><div class="mu" style="position:relative">streak</div></div>
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#22A06B;opacity:.18"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#3FC08A,#159A5F)"><i class="ti ti-arrows-exchange" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;color:#5BD68C;position:relative">₹1,500</div><div class="mu" style="position:relative">to get · <b style="color:#FF8A5B">₹800</b> owe</div></div>
+  <div class="card glance"><div class="wash" style="width:90px;height:70px;left:-30px;top:-20px;background:#5B9BFF;opacity:.18"></div>
+   <div class="badge" style="width:28px;height:28px;background:linear-gradient(#5B9BFF,#2F6BEA)"><i class="ti ti-pig-money" style="color:#fff;font-size:15px"></i></div>
+   <div style="font-size:16px;font-weight:800;margin-top:8px;position:relative">38%</div><div class="mu" style="position:relative">Goa trip</div></div>
+ </div>
+
+ <div class="sec">Categories<span>This week</span></div>
+ <div class="row" style="gap:8px;overflow:hidden">
+  <div class="cat on"><div class="row" style="gap:8px"><div class="ic" style="background:#2A2D35"><i class="ti ti-wallet"></i></div><b style="font-size:12.5px">All</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹3,827</div></div>
+  <div class="cat"><div class="row" style="gap:8px"><div class="ic" style="background:#2B1810;color:#FF8A5B"><i class="ti ti-tools-kitchen-2"></i></div><b style="font-size:12.5px">Food</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹1,240 <span class="mu" style="font-weight:600">/ 3k</span></div><div style="height:4px;border-radius:2px;background:#2B1810;margin-top:6px"><div style="width:41%;height:4px;border-radius:2px;background:#FF8A5B"></div></div></div>
+  <div class="cat"><div class="row" style="gap:8px"><div class="ic" style="background:#152238;color:#5B9BFF"><i class="ti ti-car"></i></div><b style="font-size:12.5px">Travel</b></div><div style="font-size:15px;font-weight:800;margin-top:9px">₹614</div></div>
+ </div>
+
+ <div class="sec">Recent<span>See all</span></div>
+ <div class="card">
+  <div class="grp">TODAY</div>
+  <div class="tx"><div class="ic" style="background:#2A1220;color:#F06AAE"><i class="ti ti-ticket"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Movie</div><div class="mu">7:18 PM · Fun</div></div><b style="font-size:14px">−₹424</b></div>
+  <div class="tx"><div class="ic" style="background:#10261F;color:#2FB8A8"><i class="ti ti-bolt"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Electricity</div><div class="mu">12:28 PM · Bills</div></div><b style="font-size:14px">−₹1,480</b></div>
+  <div class="grp">YESTERDAY</div>
+  <div class="tx"><div class="ic" style="background:#2B1810;color:#FF8A5B"><i class="ti ti-tools-kitchen-2"></i></div><div style="flex:1"><div style="font-size:14px;font-weight:600">Lunch</div><div class="mu">1:15 PM · Food</div></div><b style="font-size:14px">−₹340</b></div>
+ </div>
+ <div class="tab"><div class="pill"><div class="lit"><i class="ti ti-home"></i></div><i class="ti ti-chart-bar"></i><i class="ti ti-settings"></i></div><div class="fab"><i class="ti ti-plus"></i></div></div>
+</div></div>
+</div>
+</body></html>

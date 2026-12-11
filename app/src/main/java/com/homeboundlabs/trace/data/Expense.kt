@@ -73,7 +73,7 @@ interface ExpenseDao {
 
 @Database(
     entities = [Expense::class, Category::class, Person::class, LedgerEntry::class, NoSpendDay::class, Goal::class],
-    version = 6, exportSchema = true,
+    version = 7, exportSchema = true,
 )
 abstract class TraceDatabase : RoomDatabase() {
     abstract fun expenses(): ExpenseDao
@@ -156,5 +156,12 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
 val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `goals` ADD COLUMN `doneAt` INTEGER")
+    }
+}
+
+/** v6 → v7: a person can have a WhatsApp number, so payment requests open their chat directly. */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `people` ADD COLUMN `phone` TEXT")
     }
 }

@@ -13,9 +13,11 @@ class LedgerRepository(private val context: Context, private val dao: LedgerDao,
     fun observePerson(id: Long) = dao.observePerson(id)
     fun observeEntries(personId: Long) = dao.observeEntries(personId)
 
-    suspend fun addPerson(name: String): Long = dao.insertPerson(Person(name = name.trim(), createdAt = System.currentTimeMillis()))
+    suspend fun addPerson(name: String, phone: String? = null): Long =
+        dao.insertPerson(Person(name = name.trim(), createdAt = System.currentTimeMillis(), phone = phone))
 
-    fun rename(person: Person, name: String) = scope.launch { dao.updatePerson(person.copy(name = name.trim())) }
+    /** Saves a new name and WhatsApp number (null clears the number). */
+    fun update(person: Person, name: String, phone: String?) = scope.launch { dao.updatePerson(person.copy(name = name.trim(), phone = phone)) }
 
     fun deletePerson(id: Long) = scope.launch {
         dao.deletePerson(id)

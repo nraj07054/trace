@@ -2,8 +2,12 @@
 
 package com.homeboundlabs.trace.ui.people
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+import com.homeboundlabs.trace.ui.goals.colorWash
+
 import android.app.Application
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,7 +73,7 @@ class PeopleViewModel(app: Application) : AndroidViewModel(app) {
     val ui: StateFlow<PeopleUi> = combine(a.ledger.observeBalances(), a.prefs.currency) { list, cur -> PeopleUi(list, cur, true) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PeopleUi())
 
-    suspend fun addPerson(name: String) = a.ledger.addPerson(name)
+    suspend fun addPerson(name: String, phone: String?) = a.ledger.addPerson(name, phone)
 }
 
 @Composable
@@ -104,19 +108,19 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
 
         val (open, settled) = ui.people.partition { it.balanceMinor != 0L }
         if (open.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { open.forEach { PersonRow(it, ui.currency) { onPerson(it.id) } } }
+            PeopleCard(open, ui.currency, onPerson)
         }
         if (settled.isNotEmpty()) {
             Text("Settled", style = ts(13, 600, TraceColors.Muted))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { settled.forEach { PersonRow(it, ui.currency) { onPerson(it.id) } } }
+            PeopleCard(settled, ui.currency, onPerson)
         }
         Spacer(Modifier.height(24.dp))
     }
 
     if (adding) {
-        NameSheet(
-            title = "Add a person", initial = "", button = "Add",
-            onSave = { name -> scope.launch { val id = vm.addPerson(name); adding = false; onPerson(id) } },
+        PersonSheet(
+            title = "Add a person", initialName = "", initialPhone = null, button = "Add",
+            onSave = { name, phone -> scope.launch { val id = vm.addPerson(name, phone); adding = false; onPerson(id) } },
             onDismiss = { adding = false },
         )
     }
@@ -124,8 +128,11 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
 
 @Composable
 private fun Summary(label: String, amount: Long, currency: String, fg: androidx.compose.ui.graphics.Color, bg: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+    val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(bg).padding(16.dp),
+        modifier.clip(shape).background(TraceColors.Surface)
+            .colorWash(fg, if (TraceColors.isDark) 0.22f else 0.14f)
+            .border(1.5.dp, CardBorder, shape).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(label, style = ts(13, 600, fg))
@@ -159,19 +166,83 @@ internal fun PersonRow(p: PersonBalance, currency: String, onClick: () -> Unit) 
     }
 }
 
-/** Sheet with one name field, for adding or renaming a person. */
+/**
+ * Adding or editing a person: a name and an optional WhatsApp number. "Pick from contacts" uses
+ * Android's own picker, which hands Trace only the one contact chosen, so no contacts permission is
+ * needed and nothing else in the address book is visible. The number stays on this phone.
+ */
 @Composable
-internal fun NameSheet(title: String, initial: String, button: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(initial) }
+internal fun PersonSheet(
+    title: String,
+    initialName: String,
+    initialPhone: String?,
+    button: String,
+    onSave: (name: String, phone: String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var number by rememberSaveable { mutableStateOf(initialPhone?.let { com.homeboundlabs.trace.data.Phone.pretty(it) } ?: "") }
+    val normalized = com.homeboundlabs.trace.data.Phone.normalize(number)
+    val badNumber = number.isNotBlank() && normalized == null
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { res ->
+        val uri = res.data?.data ?: return@rememberLauncherForActivityResult
+        val cols = arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER, android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+        try {
+            context.contentResolver.query(uri, cols, null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    number = c.getString(0) ?: number
+                    if (name.isBlank()) name = (c.getString(1) ?: "").take(30)
+                }
+            }
+        } catch (_: SecurityException) {
+            // The picker's one-time grant was refused; the user can still type the number.
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = TraceColors.Sheet) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(title, style = ts(18, 800))
             TextInput(name, { name = it.take(30) }, "Name, e.g. Rahul", capitalization = KeyboardCapitalization.Words)
-            PrimaryButton(button, enabled = name.isNotBlank()) { onSave(name) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("WhatsApp number (optional)", style = ts(13, 600, TraceColors.Muted), modifier = Modifier.weight(1f))
+                    Text(
+                        "Pick from contacts", style = ts(13, 700, TraceColors.Positive),
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).tap(label = "Pick from contacts") {
+                            try {
+                                picker.launch(android.content.Intent(android.content.Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                // No contacts app; typing still works.
+                            }
+                        }.padding(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                }
+                TextInput(
+                    number, { number = it.take(20) }, "98765 43210",
+                    capitalization = KeyboardCapitalization.None, keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone, error = badNumber,
+                )
+                Text(
+                    if (badNumber) "That doesn't look like a phone number yet."
+                    else "Saved only on this phone. Used to open their WhatsApp chat when you send a request.",
+                    style = ts(12, 500, if (badNumber) TraceColors.Negative else TraceColors.Faint),
+                )
+            }
+            PrimaryButton(button, enabled = name.isNotBlank() && !badNumber) { onSave(name, normalized) }
         }
     }
 }
 
+/** People in one bordered card with dividers, the same list style as Recent on Home. */
+@Composable
+private fun PeopleCard(people: List<PersonBalance>, currency: String, onPerson: (Long) -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(TraceColors.Surface).border(1.5.dp, CardBorder, shape).padding(horizontal = 14.dp, vertical = 4.dp)) {
+        people.forEachIndexed { i, p ->
+            if (i > 0) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(if (TraceColors.isDark) androidx.compose.ui.graphics.Color(0xFF1F2228) else androidx.compose.ui.graphics.Color(0xFFEEF0F3)))
+            PersonRow(p, currency) { onPerson(p.id) }
+        }
+    }
+}

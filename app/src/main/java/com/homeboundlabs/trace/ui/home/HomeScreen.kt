@@ -102,28 +102,26 @@ fun HomeScreen(
             Modifier.fillMaxSize()
                 .verticalScroll(scroll).statusBarsPadding()
                 .navigationBarsPadding().padding(top = 16.dp, bottom = 108.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Header(ui.name, onSettings, Modifier.padding(horizontal = 22.dp))
-            Total(ui, Modifier.padding(horizontal = 22.dp))
-            if (ui.loaded) {
-                CapTextScale {
-                    SpendChart(
-                        buckets = ui.buckets, categories = ui.categories, selected = ui.selected, filter = ui.filter, currency = ui.currency,
-                        reduceMotion = reduceMotion, onSelect = vm::selectBar,
-                        modifier = Modifier.padding(horizontal = 22.dp),
-                    )
+            Box(Modifier.padding(horizontal = 18.dp)) {
+                SpendCard(ui, vm::selectPeriod) {
+                    if (ui.loaded) {
+                        CapTextScale {
+                            SpendChart(
+                                buckets = ui.buckets, categories = ui.categories, selected = ui.selected, filter = ui.filter, currency = ui.currency,
+                                reduceMotion = reduceMotion, onSelect = vm::selectBar,
+                            )
+                        }
+                    } else {
+                        Spacer(Modifier.height(190.dp))
+                    }
                 }
-            } else {
-                Spacer(Modifier.height(244.dp))
             }
-            PeriodPills(ui.period, vm::selectPeriod)
-            if (TraceColors.isDark) BudgetRings(ui, vm::selectFilter, setBudget) else CategoryChips(ui, vm::selectFilter, setBudget)
-            Column(Modifier.padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HabitStrip(onHabits)
-                MoneyTiles(onPeople, onGoals)
-            }
-            Recent(ui, onSeeAll, onEdit, Modifier.padding(horizontal = 22.dp))
+            Box(Modifier.padding(horizontal = 18.dp)) { GlanceTiles(onHabits, onPeople, onGoals) }
+            CategoryRow(ui, vm::selectFilter, setBudget)
+            RecentCard(ui, onSeeAll, onEdit, Modifier.padding(horizontal = 18.dp))
         }
         StatusBarFade(visible = scroll.value > 0, reduceMotion = reduceMotion)
     }
@@ -152,168 +150,12 @@ private fun Header(name: String, onAvatar: () -> Unit, modifier: Modifier) {
         Wordmark(22, Modifier.semantics { heading() })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ThemeToggle()
-            // Small, optional tip link. Opens Ko-fi in the browser (the app itself has no internet access).
-            val context = LocalContext.current
-            Box(
-                Modifier.size(36.dp).clip(CircleShape).background(TraceColors.Fill)
-                    .tap(label = "Support Trace on Ko-fi") { openLink(context, KOFI_URL) },
-                contentAlignment = Alignment.Center,
-            ) { TIcon(TraceIcons.Heart, Color(0xFFE5484D), 15.dp, contentDescription = "Support Trace on Ko-fi") }
             Box(
                 Modifier.size(36.dp).clip(CircleShape).background(TraceColors.Fill).tap(label = "Settings", onClick = onAvatar),
                 contentAlignment = Alignment.Center,
             ) {
                 CapTextScale { Text(name.trim().firstOrNull()?.uppercase() ?: "N", style = ts(13, 700, TraceColors.AvatarText)) }
             }
-        }
-    }
-}
-
-@Composable
-private fun Total(ui: HomeUi, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Spent ${ui.period.label}", style = ts(14, 400, TraceColors.Muted))
-            ui.deltaPct?.let { d ->
-                val down = d <= 0
-                val fg = if (down) TraceColors.Positive else TraceColors.Negative
-                Row(
-                    Modifier.clip(RoundedCornerShape(6.dp)).background(if (down) TraceColors.PositiveBg else TraceColors.NegativeBg)
-                        .padding(horizontal = 7.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    TIcon(if (down) TraceIcons.ArrowDown else TraceIcons.ArrowUp, fg, 11.dp)
-                    Text("${kotlin.math.abs(d)}%", style = ts(12, 700, fg))
-                }
-            }
-        }
-        val (whole, cents) = Money.split(ui.periodTotal, ui.currency)
-        Text(
-            buildAnnotatedString {
-                append(whole)
-                withStyle(SpanStyle(color = TraceColors.Ghost)) { append(cents) }
-            },
-            style = ts(50, 800, letterSpacing = -2f, tight = true),
-            maxLines = 1,
-            // Large amounts or a big font size shrink to fit instead of running off the screen.
-            autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 50.sp),
-        )
-    }
-}
-
-@Composable
-private fun PeriodPills(current: Period, onPick: (Period) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-        Period.entries.forEach { p ->
-            val on = p == current
-            Box(
-                Modifier.widthIn(min = 52.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp))
-                    .background(if (on) TraceColors.Fill else Color.Transparent)
-                    .tap(role = Role.Tab, label = p.label) { onPick(p) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(p.id, style = ts(13, if (on) 800 else 600, if (on) TraceColors.Ink else TraceColors.Faint))
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryChips(ui: HomeUi, onPick: (Category?) -> Unit, onSetBudget: (Category) -> Unit) {
-    val items: List<Category?> = listOf(null) + ui.categories
-    val month = ui.period == Period.Month
-    val reduceMotion = rememberReduceMotion()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(
-        ui.categoriesTitle(), style = ts(16, 700),
-        modifier = Modifier.padding(start = 22.dp).semantics { heading() },
-    )
-    CapTextScale {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            itemsIndexed(items) { i, c ->
-                val on = c == ui.filter
-                val shape = RoundedCornerShape(18.dp)
-                val spent = ui.chipTotals.getOrElse(i) { 0L }
-                // On 1M a chip with a budget fills up like a tank; one without shows a "+". The label row
-                // has a fixed height, so every chip is the same size either way.
-                val budget = c?.let { ui.monthBudget(it) }
-                val pct = budget?.let { (spent * 100.0 / it).roundToInt() }
-                // Selected: a 2dp border in the category's own color and a small lift, the same as the
-                // dark cards, so the white chip and its fill stay visible.
-                val accent = c?.color ?: TraceColors.Ink
-                val lift by animateFloatAsState(if (on) 1.05f else 1f, if (reduceMotion) snap() else tween(Motion.STANDARD, easing = SpringEasing), label = "lift")
-                Box(
-                    Modifier.graphicsLayer { scaleX = lift; scaleY = lift }
-                        .widthIn(min = 96.dp).clip(shape)
-                        .background(TraceColors.Surface)
-                        .border(if (on) 2.dp else 1.dp, if (on) accent else TraceColors.Border, shape)
-                        .tap(role = Role.Tab, label = listOfNotNull(c?.label ?: "All", pct?.let { "$it% of budget used" }).joinToString(", ")) { onPick(c) },
-                ) {
-                    // Selecting replays the wave.
-                    if (pct != null) {
-                        WaveFill(pct, budgetColor(pct, c.color).copy(alpha = 0.16f), on, reduceMotion, Modifier.matchParentSize())
-                    }
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
-                            Text(c?.label ?: "All", style = ts(12, if (on) 700 else 600, if (on) TraceColors.Ink else TraceColors.Muted))
-                            if (month && c != null && budget == null) {
-                                Spacer(Modifier.weight(1f))
-                                Box(
-                                    Modifier.size(20.dp).clip(CircleShape).border(1.dp, TraceColors.Border, CircleShape)
-                                        .tap(label = "Set a ${c.label} budget", role = Role.Button) { onSetBudget(c) },
-                                    contentAlignment = Alignment.Center,
-                                ) { TIcon(TraceIcons.Plus, TraceColors.Muted, 11.dp) }
-                            }
-                        }
-                        Text(
-                            buildAnnotatedString {
-                                append(Money.whole(spent, ui.currency))
-                                if (budget != null) withStyle(SpanStyle(color = TraceColors.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)) {
-                                    append(" / " + shortAmount(budget))
-                                }
-                            },
-                            style = ts(15, 800, TraceColors.Ink, letterSpacing = -0.3f),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-}
-
-@Composable
-private fun Recent(ui: HomeUi, onSeeAll: () -> Unit, onEdit: (Long) -> Unit, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Recent", style = ts(16, 700), modifier = Modifier.semantics { heading() })
-            Text(
-                "See all", style = ts(13, 600, TraceColors.Muted),
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).tap(onClick = onSeeAll).padding(vertical = 12.dp, horizontal = 4.dp),
-            )
-        }
-        if (ui.loaded && ui.recent.isEmpty()) {
-            Text(
-                "No expenses yet. Tap + to add one.",
-                style = ts(14, 500, TraceColors.Muted),
-                modifier = Modifier.padding(vertical = 12.dp),
-            )
-        }
-        ui.recent.forEach { e ->
-            ExpenseRow(
-                e, ui.currency, whenLabel(e.createdAt) + " · " + e.category.label,
-                Modifier.clip(RoundedCornerShape(14.dp)).tap(label = "Edit ${e.title}") { onEdit(e.id) },
-            )
         }
     }
 }

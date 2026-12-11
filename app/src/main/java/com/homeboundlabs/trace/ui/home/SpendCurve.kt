@@ -56,7 +56,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 // Same overall height as the bar chart, so switching themes doesn't move the page.
-private const val CURVE_H = 214
+private const val CURVE_H = 160
 private const val TOP = 46f // room for the amount bubble above the highest point
 private const val BOTTOM = 16f
 

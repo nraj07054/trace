@@ -1,5 +1,7 @@
 package com.homeboundlabs.trace.ui.settings
 
+import com.homeboundlabs.trace.ui.goals.CardBorder
+
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -108,7 +110,7 @@ fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit) {
                 decorationBox = { inner ->
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(TraceColors.Field)
-                            .border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+                            .border(1.5.dp, CardBorder, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         if (name.isEmpty()) Text("Shown as your avatar initial", style = ts(16, 600, TraceColors.Ghost))
@@ -197,7 +199,7 @@ fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit) {
         Section("Categories") {
             val cats by com.homeboundlabs.trace.data.Categories.all.collectAsStateWithLifecycle()
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
                     .tap(label = "Manage categories", onClick = onCategories).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -212,7 +214,7 @@ fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit) {
 
         Section("Lock screen") {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
                     .tap(role = Role.Switch) { setQuickAdd(!quickAdd) }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
