@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:'Plus Jakarta Sans';background:#e9eaee;padding:24px;display:flex;gap:20px;flex-wrap:wrap}
+.col{width:380px}.lab{font:700 15px 'Plus Jakarta Sans';margin:0 0 4px 4px;color:#222}.sub{font:500 12px 'Plus Jakarta Sans';color:#666;margin:0 0 10px 4px;height:32px}
+.ph{border-radius:28px;padding:16px;margin-bottom:16px}.L{background:#f6f6f8}.D{background:#0b0c0f}
+.card{border-radius:22px;padding:16px;border:1.5px solid}.L .card{background:#fff;border-color:#e2e3e8}.D .card{background:#15171c;border-color:#2a2d35}
+.hd{display:flex;font-weight:700;font-size:15px}.hd span{margin-left:auto;font-size:12px;font-weight:600;color:#9aa0aa}.L .hd{color:#0e0f12}.D .hd{color:#f2f3f5}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.dow{margin:12px 0 4px;font-size:10px;font-weight:600;color:#9aa0aa}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.A .cell{height:56px}.B .cell{height:46px}
+.dot{border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.num{font-size:10.5px;font-weight:700;margin-top:3px}.L .num{color:#8a909b}.D .num{color:#7d838e}
+.L .num.t{color:#0e0f12}.D .num.t{color:#fff}
+.in{font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.L .in.e{color:#a3a8b2;text-shadow:none}.D .in.e{color:#5f646e;text-shadow:none}
+.L .in.f{color:#cfd2d8;text-shadow:none}.D .in.f{color:#3a3e46;text-shadow:none}
+.today{outline:1.5px solid;outline-offset:2px}.L .today{outline-color:#0e0f12}.D .today{outline-color:#fff}
+.ring{position:absolute;border-radius:50%;border:1.5px solid}
+.ft{margin-top:8px;font-size:12px;font-weight:500;color:#8a909b}
+</style></head><body>
+<div class="col"><div class="lab">A · Date under each dot</div><div class="sub">Small date beneath every day. Dots stay as they are; the calendar grows a little taller.</div><div id="A"></div></div>
+<div class="col"><div class="lab">B · Date inside each dot</div><div class="sub">The date sits on the orb in white; days with no spend show just the grey number. Same height as now.</div><div id="B"></div></div>
+<script>
+const cols={F:'#ff7a3d',S:'#8b5cf6',U:'#ec4899',B:'#14b8a6',T:'#3b82f6'};
+// Dec 2026 starts Tue; today 11
+const days={1:['B','T'],2:['B','F'],3:['U'],5:['S'],6:['F'],8:['B','T','F'],9:['T','S','B'],10:['B','U'],11:['F','T']};
+const amt={1:.55,2:.6,3:.3,5:.45,6:.35,8:1,9:.7,10:.6,11:.4};
+function orb(k,r){const c=days[k].map(x=>cols[x]);if(c.length==1)return `radial-gradient(circle at 35% 35%,${c[0]}cc,${c[0]})`;
+ return `radial-gradient(circle at 30% 30%,rgba(255,255,255,.28),transparent 55%),radial-gradient(circle at 25% 70%,${c[1]} ,transparent 65%),`+(c[2]?`radial-gradient(circle at 75% 70%,${c[2]},transparent 65%),`:'')+`radial-gradient(circle at 70% 25%,${c[0]},${c[0]})`;}
+function cal(mode,theme){let g='';for(let i=0;i<1;i++)g+='<div class="cell"></div>';
+ for(let d=1;d<=31;d++){const fut=d>11,has=days[d];let r=has?Math.max(14,40*Math.sqrt(amt[d])/1.0):0;
+  if(mode=='B'&&has)r=Math.max(r,26);
+  let dot;
+  if(mode=='A'){dot=has?`<div class="dot ${d==11?'today':''}" style="width:${r}px;height:${r}px;background:${orb(d)};${d==8?'box-shadow:0 0 16px '+cols.B+'88':''}"></div>`:
+     `<div class="dot ${d==11?'today':''}" style="width:8px;height:8px;border:1px solid ${theme=='L'?'#0e0f121f':'#ffffff1f'};${fut?'border:none;background:'+(theme=='L'?'#0e0f120d':'#ffffff0a'):''}"></div>`;
+     g+=`<div class="cell"><div style="height:36px;display:flex;align-items:center">${dot}</div><div class="num ${d==11?'t':''}">${d}</div></div>`;}
+  else{dot=has?`<div class="dot ${d==11?'today':''}" style="width:${r}px;height:${r}px;background:${orb(d)};${d==8?'box-shadow:0 0 16px '+cols.B+'88':''}"><span class="in">${d}</span></div>`:
+     `<div class="dot" style="width:26px;height:26px"><span class="in ${fut?'f':'e'}">${d}</span></div>`;
+     g+=`<div class="cell">${dot}</div>`;}
+ }
+ return `<div class="ph ${theme} ${mode}"><div class="card"><div class="hd">Spending rhythm<span>Tap a day to see it</span></div><div class="dow"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div><div class="grid">${g}</div><div class="ft">Biggest: Electricity ₹1,878 on 8 Dec · most on Tuesdays</div></div></div>`;}
+document.getElementById('A').innerHTML=cal('A','L')+cal('A','D');
+document.getElementById('B').innerHTML=cal('B','L')+cal('B','D');
+</script></body></html>
