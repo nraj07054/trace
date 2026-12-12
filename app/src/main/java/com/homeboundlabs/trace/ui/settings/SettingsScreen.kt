@@ -4,6 +4,7 @@ import com.homeboundlabs.trace.ui.goals.CardBorder
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -249,7 +250,8 @@ fun SettingsScreen(onBack: () -> Unit, onCategories: () -> Unit, onClinkLab: () 
             LockScreenExtras()
         }
 
-        Section("Labs") {
+        // Prototypes are only in test builds (Trace Preview), never in the Play version.
+        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) Section("Labs") {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
                     .tap(label = "Clink lab", onClick = onClinkLab).padding(16.dp),

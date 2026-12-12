@@ -1,8 +1,9 @@
 package com.homeboundlabs.trace.clink
 
 /**
- * The few things two phones say to each other during a clink, packed into a frame small enough
- * for a one-second tune: [length][type][body…][crc16]. Money is in minor units (paise).
+ * The few things two phones say to each other during a clink, packed into a small frame:
+ * [length][type][body…][crc16]. Sent over Google Nearby, which encrypts the connection.
+ * Money is in minor units (paise).
  *
  * Pure Kotlin, so it is unit-tested on the JVM.
  */

@@ -48,54 +48,6 @@ class ClinkMessageTest {
     }
 }
 
-class ToneModemTest {
-    private val modem = ToneModem()
-    private val msg = ClinkMessage.Seat(0x1234_5678, 99, 1_200_00, "Nikhil")
-
-    @Test fun `a clean tune decodes`() {
-        val found = modem.demodulate(modem.modulate(msg.encode()))
-        assertNotNull(found)
-        assertEquals(msg, ClinkMessage.decode(Frame.unwrap(found!!.frame)!!))
-    }
-
-    @Test fun `the tune is short`() {
-        assertTrue(modem.seconds(msg.encode().size) < 1.5)
-    }
-
-    @Test fun `decodes after silence, noise, a quieter speaker and a hum`() {
-        val rnd = Random(7)
-        val tune = modem.modulate(msg.encode(), volume = 0.25f)
-        val lead = 12_345 // not a multiple of anything
-        val s = FloatArray(lead + tune.size + 8_000)
-        for (i in tune.indices) s[lead + i] = tune[i]
-        for (i in s.indices) {
-            s[i] += (rnd.nextFloat() - 0.5f) * 0.12f // hiss
-            s[i] += 0.08f * sin(2 * PI * 150 * i / 44_100).toFloat() // fan or mains hum
-        }
-        val found = modem.demodulate(s)
-        assertNotNull(found)
-        assertEquals(msg, ClinkMessage.decode(Frame.unwrap(found!!.frame)!!))
-        assertTrue(found.endIndex in lead until s.size)
-    }
-
-    @Test fun `half a tune is not a frame`() {
-        val tune = modem.modulate(msg.encode())
-        assertNull(modem.demodulate(tune.copyOf(tune.size / 2)))
-    }
-
-    @Test fun `silence and noise give nothing`() {
-        val rnd = Random(1)
-        assertNull(modem.demodulate(FloatArray(44_100)))
-        assertNull(modem.demodulate(FloatArray(44_100) { (rnd.nextFloat() - 0.5f) * 0.6f }))
-    }
-
-    @Test fun `works at 48 kHz too`() {
-        val m48 = ToneModem(48_000)
-        val found = m48.demodulate(m48.modulate(msg.encode()))
-        assertEquals(msg, ClinkMessage.decode(Frame.unwrap(found!!.frame)!!))
-    }
-}
-
 class BumpDetectorTest {
     private fun still(d: BumpDetector, fromMs: Long, ms: Long, rnd: Random = Random(3)): Boolean {
         var hit = false
@@ -111,6 +63,17 @@ class BumpDetectorTest {
         val d = BumpDetector()
         assertFalse(still(d, 0, 500))
         assertTrue(d.feed(500, 14f, 9.8f, 6f))
+    }
+
+    @Test fun `a light tap counts`() {
+        val d = BumpDetector()
+        assertFalse(still(d, 0, 500))
+        assertTrue(d.feed(500, 2.5f, 9.8f, 1.5f))
+    }
+
+    @Test fun `resting noise never counts, even on very light`() {
+        val d = BumpDetector(threshold = BumpDetector.VERY_LIGHT)
+        assertFalse(still(d, 0, 5_000))
     }
 
     @Test fun `only one clink per knock`() {
@@ -182,6 +145,35 @@ class SplitRoundTest {
         assertEquals(0, host.seats.size)
         host.requireBump = false
         assertNotNull(host.onHeard(ClinkMessage.Join(9, "On a table"), 10_000).reply)
+    }
+
+    @Test fun `a join that lands just before the payer's own clink is seated on that clink`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        assertNull(host.onHeard(ClinkMessage.Join(9, "Priya"), 5_000).reply)
+        val seated = host.onBump(5_040)
+        assertTrue(seated.single().reply is ClinkMessage.Seat)
+        assertEquals(1, host.seats.size)
+    }
+
+    @Test fun `an old waiting join is not seated by a later clink`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        host.onHeard(ClinkMessage.Join(9, "Priya"), 5_000)
+        assertTrue(host.onBump(5_000 + SplitRound.BUMP_WINDOW_MS + 1).isEmpty())
+        assertEquals(0, host.seats.size)
+    }
+
+    @Test fun `split sends every seated friend their share without a second knock`() {
+        val host = SplitRound.Host(1, "N", 300_00)
+        val a = SplitRound.Guest(7, "A"); val b = SplitRound.Guest(8, "B")
+        host.onBump(0)
+        a.onHeard(host.onHeard(a.onBump(), 100).reply!!)
+        b.onHeard(host.onHeard(b.onBump(), 200).reply!!)
+        assertTrue(host.shares().isEmpty()) // nothing before the split
+        assertTrue(host.cheers())
+        host.shares().forEach { share -> listOf(a, b).forEach { g -> g.onHeard(share)?.let { host.onHeard(it, 300) } } }
+        assertEquals(100_00L, (a.state as SplitRound.Guest.State.Done).share)
+        assertEquals(100_00L, (b.state as SplitRound.Guest.State.Done).share)
+        assertTrue(host.allDone)
     }
 
     @Test fun `clinking twice keeps one seat`() {

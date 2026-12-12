@@ -88,6 +88,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.zxing.core)
+    implementation(libs.play.services.nearby)
+    implementation(libs.play.services.location) // only for the "Turn on Location" pop-up in Clink lab
     testImplementation(libs.junit)
 
 }

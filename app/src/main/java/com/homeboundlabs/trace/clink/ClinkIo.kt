@@ -1,121 +1,241 @@
 package com.homeboundlabs.trace.clink
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioRecord
-import android.media.AudioTrack
-import android.media.MediaRecorder
+import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
-import kotlinx.coroutines.Dispatchers
+import com.google.android.gms.nearby.Nearby
+import com.google.android.gms.nearby.connection.AdvertisingOptions
+import com.google.android.gms.nearby.connection.ConnectionInfo
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback
+import com.google.android.gms.nearby.connection.ConnectionResolution
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
+import com.google.android.gms.nearby.connection.DiscoveryOptions
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback
+import com.google.android.gms.nearby.connection.Payload
+import com.google.android.gms.nearby.connection.PayloadCallback
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate
+import com.google.android.gms.nearby.connection.Strategy
+import com.homeboundlabs.trace.R
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import kotlin.random.Random
 
 /**
- * The phone side of a clink: the speaker plays a frame's tune, the microphone listens for one,
- * and the accelerometer reports knocks. Everything stays on the phone; nothing needs the internet.
+ * The phone side of a clink.
+ *
+ * - **Knock:** the accelerometer spots two phones knocking ([bumps]).
+ * - **Sound:** a soft felt-piano note ([chime]) plays when a clink actually connects two Trace apps,
+ *   on both phones. It is only for feel; it carries no data.
+ * - **Data:** messages travel over Google Nearby Connections (Bluetooth and Wi-Fi between the phones,
+ *   no internet). Nearby encrypts every connection, so other phones can't read the bill.
+ *
+ * The payer's phone advertises and friends' phones discover it and connect straight away, so a message
+ * arrives the moment a knock happens. Who actually joins is still decided by the knock: the payer only
+ * seats a friend whose request lands within moments of its own phone feeling the clink.
+ *
+ * Phones advertise a random id, never the user's name; names travel only inside encrypted messages.
+ * Each connection has a short code ([codeFor]) that both phones show, so people can check they are
+ * connected to each other and not to someone in between.
+ *
+ * Callbacks arrive on the main thread.
  */
-class ClinkIo(private val context: Context) {
-    val modem = ToneModem(SAMPLE_RATE)
+class ClinkIo(context: Context) {
+    private val app = context.applicationContext
+    private val client = Nearby.getConnectionsClient(app)
+    private val main = Handler(Looper.getMainLooper())
+    /** What this phone advertises: random per session, so nearby scanners never see a name. */
+    private val myId = "t" + Random.nextLong().toULong().toString(16).take(8)
+    private val codes = HashMap<String, String>()
+    private val connected = LinkedHashSet<String>()
+    /** Payers' phones in range (friend side), connections being set up, and ones already warned about. */
+    private val found = HashSet<String>()
+    private val requesting = HashSet<String>()
+    private val warned = HashSet<String>()
+    private var discovering = false
 
-    /** True while our own tune is playing, so the listener drops what it hears (our own echo). */
-    @Volatile private var speaking = false
+    /** A message from another phone, with the connection it came from (reply with [send]). */
+    var onMessage: ((endpoint: String, msg: ClinkMessage) -> Unit)? = null
+    /** Number of connected phones changed. */
+    var onPeers: ((Int) -> Unit)? = null
+    /** Something went wrong, in words for the lab's log. */
+    var onProblem: ((String) -> Unit)? = null
 
-    /** Plays [msg] and returns once the tune has finished. */
-    suspend fun play(msg: ClinkMessage) = withContext(Dispatchers.IO) {
-        val samples = modem.modulate(msg.encode())
-        val pcm = ShortArray(samples.size) { (samples[it] * Short.MAX_VALUE).roundToInt().toShort() }
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder().setSampleRate(SAMPLE_RATE)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
-            )
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(pcm.size * 2)
-            .build()
-        speaking = true
-        try {
-            track.write(pcm, 0, pcm.size)
-            track.play()
-            delay((pcm.size * 1000L / SAMPLE_RATE) + 120)
-        } finally {
-            track.release()
-            speaking = false
+    val peerCount: Int get() = connected.size
+
+    private val payloads = object : PayloadCallback() {
+        override fun onPayloadReceived(endpointId: String, payload: Payload) {
+            val msg = payload.asBytes()?.let(Frame::unwrap)?.let(ClinkMessage::decode) ?: return
+            onMessage?.invoke(endpointId, msg)
         }
-    }
-
-    /** True if the media volume is so low the other phone probably won't hear the tune. */
-    fun volumeTooLow(): Boolean {
-        val am = context.getSystemService(AudioManager::class.java) ?: return false
-        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        return am.getStreamVolume(AudioManager.STREAM_MUSIC) * 3 < max
-    }
-
-    /**
-     * Messages heard through the microphone. Needs RECORD_AUDIO, which the caller checks first.
-     * Keeps the last few seconds of sound and scans them a few times a second.
-     */
-    @SuppressLint("MissingPermission")
-    fun listen(): Flow<ClinkMessage> = flow {
-        val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        // UNPROCESSED skips noise suppression, which would eat the tones; fall back where it's missing.
-        val source = if (supportsUnprocessed()) MediaRecorder.AudioSource.UNPROCESSED else MediaRecorder.AudioSource.VOICE_RECOGNITION
-        val rec = AudioRecord(source, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, SAMPLE_RATE))
-        check(rec.state == AudioRecord.STATE_INITIALIZED) { "Microphone unavailable" }
-        val chunk = ShortArray(SAMPLE_RATE / 10) // 100 ms
-        var buf = FloatArray(0)
-        val keep = SAMPLE_RATE * 3 // a whole frame plus margin
-        try {
-            rec.startRecording()
-            var sinceScan = 0
-            while (currentCoroutineContext().isActive) {
-                val n = rec.read(chunk, 0, chunk.size)
-                if (n <= 0) continue
-                if (speaking) { buf = FloatArray(0); continue }
-                val add = FloatArray(n) { chunk[it] / 32768f }
-                buf = (if (buf.size + n > keep) buf.copyOfRange(buf.size + n - keep, buf.size) else buf) + add
-                sinceScan += n
-                if (sinceScan < SAMPLE_RATE / 5) continue // scan every 200 ms
-                sinceScan = 0
-                val found = modem.demodulate(buf) ?: continue
-                buf = buf.copyOfRange(found.endIndex.coerceAtMost(buf.size), buf.size)
-                Frame.unwrap(found.frame)?.let(ClinkMessage::decode)?.let { emit(it) }
+        override fun onPayloadTransferUpdate(endpointId: String, update: PayloadTransferUpdate) {
+            // Nearby reports a send that didn't make it (for example the Bluetooth link hiccuped mid-write).
+            // Say so, instead of letting the clink look like it went through.
+            if (update.status == PayloadTransferUpdate.Status.FAILURE && sent.remove(update.payloadId)) {
+                onSendFailed?.invoke()
             }
-        } finally {
-            runCatching { rec.stop() }
-            rec.release()
+            if (update.status == PayloadTransferUpdate.Status.SUCCESS) sent.remove(update.payloadId)
         }
-    }.flowOn(Dispatchers.IO)
-
-    private fun supportsUnprocessed(): Boolean {
-        val am = context.getSystemService(AudioManager::class.java) ?: return false
-        return am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
     }
+
+    /** Ids of payloads this phone sent that haven't been confirmed yet. */
+    private val sent = HashSet<Long>()
+    var onSendFailed: (() -> Unit)? = null
+
+    private val connections = object : ConnectionLifecycleCallback() {
+        override fun onConnectionInitiated(endpointId: String, info: ConnectionInfo) {
+            codes[endpointId] = info.authenticationDigits
+            client.acceptConnection(endpointId, payloads)
+        }
+        override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
+            requesting.remove(endpointId)
+            if (result.status.isSuccess) {
+                connected += endpointId
+                warned.remove(endpointId)
+                onPeers?.invoke(connected.size)
+            } else {
+                retryLater(endpointId)
+            }
+        }
+        override fun onDisconnected(endpointId: String) {
+            connected.remove(endpointId)
+            onPeers?.invoke(connected.size)
+            retryLater(endpointId)
+        }
+    }
+
+    private val discovery = object : EndpointDiscoveryCallback() {
+        override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
+            if (info.serviceId != SERVICE_ID) return
+            found += endpointId
+            connectTo(endpointId)
+        }
+        override fun onEndpointLost(endpointId: String) {
+            found.remove(endpointId)
+        }
+    }
+
+    /** Friend side: connect to a payer's phone that is in range, unless already connected or connecting. */
+    private fun connectTo(endpointId: String) {
+        if (!discovering || endpointId !in found || endpointId in connected || endpointId in requesting) return
+        requesting += endpointId
+        client.requestConnection(myId, endpointId, connections).addOnFailureListener {
+            requesting.remove(endpointId)
+            if (warned.add(endpointId)) onProblem?.invoke("Couldn't reach the payer's phone yet, retrying: ${it.message}")
+            retryLater(endpointId)
+        }
+    }
+
+    /** A failed or dropped connection is tried again while the payer's phone is still in range. */
+    private fun retryLater(endpointId: String) {
+        if (discovering) main.postDelayed({ connectTo(endpointId) }, RETRY_MS)
+    }
+
+    /** The short code Nearby gives this connection; both phones show the same one. */
+    fun codeFor(endpoint: String): String? = codes[endpoint]
+
+    /** The payer's phone: let friends' phones find and connect to it. */
+    fun startHost() {
+        client.startAdvertising(myId, SERVICE_ID, connections, AdvertisingOptions.Builder().setStrategy(STRATEGY).build())
+            .addOnFailureListener { onProblem?.invoke(startProblem(it)) }
+    }
+
+    /** A friend's phone: look for payers nearby and connect to them. */
+    fun startGuest() {
+        discovering = true
+        client.startDiscovery(SERVICE_ID, discovery, DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
+            .addOnFailureListener { onProblem?.invoke(startProblem(it)) }
+    }
+
+    /** Says plainly why Nearby refused to start, with its code for debugging. */
+    private fun startProblem(e: Exception): String {
+        val code = (e as? com.google.android.gms.common.api.ApiException)?.statusCode
+        val why = when (code) {
+            8034, 8036 -> "it needs precise location allowed for Trace Preview"
+            8032 -> "Bluetooth is off"
+            8033 -> "Bluetooth isn't allowed for Trace Preview"
+            8038 -> "Nearby devices isn't allowed for Trace Preview"
+            8001 -> "it is already running; tap Start over"
+            else -> "the phone's Location or Bluetooth may be off"
+        }
+        return "Nearby didn't start: $why (code ${code ?: "?"}: ${e.message})"
+    }
+
+    fun send(endpoint: String, msg: ClinkMessage) {
+        val p = Payload.fromBytes(msg.encode())
+        sent += p.id
+        client.sendPayload(endpoint, p)
+    }
+
+    /** Sends to every connected phone; returns how many that was. */
+    fun sendAll(msg: ClinkMessage): Int {
+        val to = connected.toList()
+        if (to.isNotEmpty()) {
+            val p = Payload.fromBytes(msg.encode())
+            sent += p.id
+            client.sendPayload(to, p)
+        }
+        return to.size
+    }
+
+    fun stop() {
+        discovering = false
+        main.removeCallbacksAndMessages(null)
+        client.stopAdvertising()
+        client.stopDiscovery()
+        client.stopAllEndpoints()
+        connected.clear()
+        found.clear()
+        requesting.clear()
+        warned.clear()
+        codes.clear()
+        sent.clear()
+    }
+
+    // ---- sound: the soft felt-piano note, for feel only ----
+
+    private val pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(
+        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),
+    ).build()
+    private var pianoLoaded = false
+    private var chimeWaiting = false
+    private val piano: Int
+
+    init {
+        // Loading is asynchronous; a chime asked for before it finishes plays as soon as it's ready.
+        pool.setOnLoadCompleteListener { _, _, status ->
+            pianoLoaded = status == 0
+            if (pianoLoaded && chimeWaiting) { chimeWaiting = false; play() }
+        }
+        piano = pool.load(app, R.raw.clink_piano, 1)
+    }
+
+    /** Plays the felt piano quietly. */
+    fun chime() {
+        if (pianoLoaded) play() else chimeWaiting = true
+    }
+
+    private fun play() {
+        pool.play(piano, CHIME_VOLUME, CHIME_VOLUME, 1, 0, 1f)
+    }
+
+    fun release() {
+        stop()
+        pool.release()
+    }
+
+    // ---- knock ----
 
     /** Emits the time (ms since boot) of each knock the accelerometer feels. */
     fun bumps(detector: BumpDetector): Flow<Long> = callbackFlow {
-        val sm = context.getSystemService(SensorManager::class.java)
+        val sm = app.getSystemService(SensorManager::class.java)
         val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         if (sm == null || accel == null) { close(); return@callbackFlow }
         val listener = object : SensorEventListener {
@@ -132,6 +252,10 @@ class ClinkIo(private val context: Context) {
     }
 
     companion object {
-        const val SAMPLE_RATE = 44_100
+        const val SERVICE_ID = "com.homeboundlabs.trace.clink"
+        /** Many-to-many, so a friend near two payers can reach both; the knock picks the right one. */
+        private val STRATEGY = Strategy.P2P_CLUSTER
+        const val CHIME_VOLUME = 0.35f
+        private const val RETRY_MS = 2_000L
     }
 }

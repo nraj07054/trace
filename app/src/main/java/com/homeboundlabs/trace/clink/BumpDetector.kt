@@ -13,8 +13,9 @@ import kotlin.math.sqrt
  * Pure Kotlin, fed by the sensor code, so it is unit-tested with made-up readings.
  */
 class BumpDetector(
-    /** Smallest jolt, in m/s² between readings, that counts. Lower is more sensitive. */
-    var threshold: Float = 9f,
+    /** Smallest jolt, in m/s² between readings, that counts. Lower is more sensitive. The default
+     *  catches a light tap between phones, so nobody has to bang their phones together. */
+    var threshold: Float = LIGHT,
     /** The jolt must also be this many times the recent average. */
     private val quietFactor: Float = 5f,
     private val refractoryMs: Long = 700,
@@ -42,6 +43,12 @@ class BumpDetector(
         average = average * 0.94f + minOf(jolt, threshold) * 0.06f
         if (hit) lastHitMs = timeMs
         return hit
+    }
+
+    companion object {
+        const val VERY_LIGHT = 1.5f
+        const val LIGHT = 2.5f
+        const val FIRM = 5f
     }
 
     fun reset() {

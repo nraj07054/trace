@@ -14,8 +14,9 @@ object SplitRound {
     /** Most friends one bill takes (the frame and the screen both stay small). */
     const val MAX_FRIENDS = 11
 
-    /** How long after the payer's own phone feels a clink a Join still counts, in ms. */
-    const val BUMP_WINDOW_MS = 4_000L
+    /** How far apart, in ms, the payer's own clink and a friend's Join may land, in either order.
+     *  Nearby delivers in well under a second, so a short window keeps out a knock at the next table. */
+    const val BUMP_WINDOW_MS = 1_500L
 
     fun shareOf(total: Long, people: Int): Long = if (people <= 0) 0 else total / people
 
@@ -34,27 +35,38 @@ object SplitRound {
             private set
         val seats = mutableListOf<Seat>()
         private var lastBumpMs = Long.MIN_VALUE / 2
+        /** Joins that arrived before this phone felt the matching clink, with when they arrived. */
+        private val waiting = mutableListOf<Pair<ClinkMessage.Join, Long>>()
 
         val people: Int get() = seats.size + 1
         val share: Long get() = shareOf(total, people)
         val allDone: Boolean get() = phase == Phase.Cheers && seats.all { it.done }
 
-        fun onBump(nowMs: Long) { lastBumpMs = nowMs }
-
-        /** What to play back after hearing [msg], plus a short note for the screen's log. */
+        /** What to send back after hearing [msg], plus a short note for the screen's log. */
         data class Outcome(val reply: ClinkMessage?, val note: String)
+
+        /**
+         * This phone felt a clink. A friend's Join can land a moment before the payer's own sensor
+         * reports the knock, so Joins that arrived within the window just before are seated now.
+         * Returns their outcomes (each reply goes to the friend who sent that Join).
+         */
+        fun onBump(nowMs: Long): List<Outcome> {
+            lastBumpMs = nowMs
+            val ready = waiting.filter { nowMs - it.second <= BUMP_WINDOW_MS }
+            waiting.clear()
+            return ready.map { (join, _) -> seat(join) }
+        }
 
         fun onHeard(msg: ClinkMessage, nowMs: Long): Outcome = when (msg) {
             is ClinkMessage.Join -> when {
                 phase == Phase.Cheers && seated(msg.guestId) -> Outcome(shareFor(msg.guestId), "${nameOf(msg.guestId)} again: sending share")
                 phase == Phase.Cheers -> Outcome(null, "${msg.name} tried to join after Cheers")
-                requireBump && nowMs - lastBumpMs > BUMP_WINDOW_MS -> Outcome(null, "Heard ${msg.name}, but this phone felt no clink")
-                seated(msg.guestId) -> Outcome(seatFor(msg.guestId), "${msg.name} is already in")
-                seats.size >= MAX_FRIENDS -> Outcome(null, "Full: ${msg.name} can't join")
-                else -> {
-                    seats += Seat(msg.guestId, msg.name.ifBlank { "Friend" })
-                    Outcome(seatFor(msg.guestId), "${msg.name} joined")
+                requireBump && nowMs - lastBumpMs > BUMP_WINDOW_MS -> {
+                    waiting.removeAll { it.first.guestId == msg.guestId || nowMs - it.second > BUMP_WINDOW_MS }
+                    waiting += msg to nowMs
+                    Outcome(null, "${msg.name} asked to join, waiting for this phone to feel the clink")
                 }
+                else -> seat(msg)
             }
             is ClinkMessage.Ready -> when {
                 msg.roundId != roundId || !seated(msg.guestId) -> Outcome(null, "Clink from another bill")
@@ -72,6 +84,10 @@ object SplitRound {
             is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
         }
 
+        /** Everyone's share, to send the moment the payer splits (no second knock needed). */
+        fun shares(): List<ClinkMessage.Share> =
+            if (phase == Phase.Cheers) seats.filter { !it.done }.map { shareFor(it.guestId) } else emptyList()
+
         fun cheers(): Boolean {
             if (phase != Phase.Joining || seats.isEmpty()) return false
             phase = Phase.Cheers
@@ -80,6 +96,16 @@ object SplitRound {
 
         fun remove(guestId: Int) {
             if (phase == Phase.Joining) seats.removeAll { it.guestId == guestId }
+        }
+
+        private fun seat(msg: ClinkMessage.Join): Outcome = when {
+            phase == Phase.Cheers -> Outcome(null, "${msg.name} tried to join after Cheers")
+            seated(msg.guestId) -> Outcome(seatFor(msg.guestId), "${msg.name} is already in")
+            seats.size >= MAX_FRIENDS -> Outcome(null, "Full: ${msg.name} can't join")
+            else -> {
+                seats += Seat(msg.guestId, msg.name.ifBlank { "Friend" })
+                Outcome(seatFor(msg.guestId), "${msg.name.ifBlank { "Friend" }} joined")
+            }
         }
 
         private fun seated(id: Int) = seats.any { it.guestId == id }
