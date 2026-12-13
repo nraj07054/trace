@@ -246,7 +246,12 @@ class ClinkIo(context: Context) {
     fun bumps(detector: BumpDetector): Flow<Long> = callbackFlow {
         val sm = app.getSystemService(SensorManager::class.java)
         val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        if (sm == null || accel == null) { close(); return@callbackFlow }
+        if (sm == null || accel == null) {
+            // No motion sensor: no knocks to report, but the screen keeps working.
+            close()
+            awaitClose()
+            return@callbackFlow
+        }
         val listener = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 val ms = e.timestamp / 1_000_000

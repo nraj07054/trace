@@ -83,6 +83,7 @@ import com.homeboundlabs.trace.ui.components.TextInput
 import com.homeboundlabs.trace.ui.components.tap
 import com.homeboundlabs.trace.ui.theme.TraceColors
 import com.homeboundlabs.trace.ui.theme.ts
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -189,7 +190,17 @@ class ClinkLab(private val io: ClinkIo, private val myName: String) {
     private fun run(scope: CoroutineScope) {
         jobs.forEach { it.cancel() }
         detector.threshold = sensitivity
-        jobs = listOf(scope.launch { io.bumps(detector).collect { onBump(it) } })
+        jobs = listOf(
+            scope.launch {
+                try {
+                    io.bumps(detector).collect { onBump(it) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    note("Motion sensor stopped: ${e.message}")
+                }
+            },
+        )
     }
 
     private fun onBump(now: Long) {
