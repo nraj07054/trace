@@ -610,12 +610,7 @@ internal fun BudgetSheet(
                 }
             }
             Keypad(onKey = { amount = Money.press(amount, it) }, keyColor = TraceColors.Key, textColor = TraceColors.Ink, keyHeight = 50)
-            Box(
-                Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp))
-                    .background(if (minor > 0) TraceColors.Ink else TraceColors.DisabledBg)
-                    .tap(label = "Save budget") { if (minor > 0) onSave(minor) }.padding(ButtonPadding),
-                contentAlignment = Alignment.Center,
-            ) { Text(if (current == null) "Set budget" else "Save budget", style = ts(16, 700, if (minor > 0) TraceColors.OnInk else TraceColors.DisabledText)) }
+            com.homeboundlabs.trace.ui.components.PrimaryButton(if (current == null) "Set budget" else "Save budget", enabled = minor > 0) { onSave(minor) }
             if (current != null) {
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).tap(label = "Remove budget") { onSave(null) }.padding(ButtonPadding),

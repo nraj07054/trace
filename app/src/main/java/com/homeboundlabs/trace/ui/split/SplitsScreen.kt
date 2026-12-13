@@ -113,7 +113,7 @@ fun SplitsScreen(onBack: () -> Unit, onNew: () -> Unit, onJoin: () -> Unit, vm: 
                 }
             }
             Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryButton("+ New split", onClick = onNew)
+                com.homeboundlabs.trace.ui.components.FeatureButton("New split", com.homeboundlabs.trace.ui.components.TraceIcons.Table, Modifier.fillMaxWidth(), onClick = onNew)
                 SecondaryButton("Join a friend's split", Modifier.fillMaxWidth(), onClick = onJoin)
             }
         }

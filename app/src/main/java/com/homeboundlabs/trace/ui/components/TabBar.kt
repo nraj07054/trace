@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,9 +100,14 @@ fun TabBar(current: Tab, onTab: (Tab) -> Unit, onAdd: () -> Unit, modifier: Modi
                 }
             }
             Box(
-                Modifier.size(62.dp).clip(CircleShape).background(if (dark) TraceColors.Accent else TraceColors.Ink).tap(label = "Add expense", onClick = onAdd),
+                Modifier.size(62.dp)
+                    .shadow(14.dp, CircleShape, ambientColor = TraceColors.Accent, spotColor = TraceColors.Accent)
+                    .clip(CircleShape).background(TraceColors.Accent)
+                    // Add expense is a special action: Trace orange in both themes, glowing from inside.
+                    .glowInside(Color(0xFFFFE0C8), 0.6f)
+                    .tap(label = "Add expense", onClick = onAdd),
                 contentAlignment = Alignment.Center,
-            ) { TIcon(TraceIcons.Plus, TraceColors.OnInk, 24.dp, contentDescription = "Add expense") }
+            ) { TIcon(TraceIcons.Plus, Color.White, 24.dp, contentDescription = "Add expense") }
         }
     }
 }

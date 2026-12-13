@@ -195,11 +195,7 @@ fun PermissionsScreen(onDone: () -> Unit) {
         }
 
         Spacer(Modifier.height(8.dp))
-        Box(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(TraceColors.Ink)
-                .tap(label = "Continue") { scope.launch { finish() } }.padding(ButtonPadding),
-            contentAlignment = Alignment.Center,
-        ) { Text("Continue", style = ts(16, 700, TraceColors.OnInk)) }
+        com.homeboundlabs.trace.ui.components.PrimaryButton("Continue") { scope.launch { finish() } }
         Text(
             "You can change these any time in Settings.",
             style = ts(13, 500, TraceColors.Faint),
@@ -251,11 +247,7 @@ private fun PermissionCard(
             label = "status",
         ) { s ->
             when (s) {
-                Status.Ask -> Box(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(TraceColors.Ink)
-                        .tap(label = "Allow $title", onClick = onAllow).padding(ButtonPadding),
-                    contentAlignment = Alignment.Center,
-                ) { Text("Allow", style = ts(15, 700, TraceColors.OnInk)) }
+                Status.Ask -> com.homeboundlabs.trace.ui.components.PrimaryButton("Allow", onClick = onAllow)
                 Status.Allowed -> Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(TraceColors.PositiveBg).padding(ButtonPadding),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),

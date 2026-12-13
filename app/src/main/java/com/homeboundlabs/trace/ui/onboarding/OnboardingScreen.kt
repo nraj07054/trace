@@ -1,5 +1,9 @@
 package com.homeboundlabs.trace.ui.onboarding
 
+import com.homeboundlabs.trace.ui.components.MainFill
+import com.homeboundlabs.trace.ui.components.OnMainFill
+import com.homeboundlabs.trace.ui.components.mainGlow
+
 import com.homeboundlabs.trace.ui.split.Avatars
 import com.homeboundlabs.trace.ui.split.InkAvatar
 import androidx.compose.foundation.horizontalScroll
@@ -71,6 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -258,7 +263,10 @@ private fun BottomBar(pager: PagerState, enabled: Boolean, onNext: () -> Unit) {
         Dots(pager)
         val width by animateDpAsState(if (last) 176.dp else 120.dp, tween(Motion.STANDARD, easing = SpringEasing), label = "btn")
         Box(
-            Modifier.widthIn(min = width).heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(if (on) TraceColors.Ink else TraceColors.DisabledBg)
+            Modifier.widthIn(min = width).heightIn(min = 56.dp)
+                .shadow(if (on) 10.dp else 0.dp, RoundedCornerShape(28.dp), ambientColor = MainFill, spotColor = MainFill)
+                .clip(RoundedCornerShape(28.dp)).background(if (on) MainFill else TraceColors.DisabledBg)
+                .then(if (on) Modifier.mainGlow() else Modifier)
                 .tap(label = if (last) "Start tracing" else "Next", onClick = onNext).padding(ButtonPadding),
             contentAlignment = Alignment.Center,
         ) {
@@ -269,7 +277,7 @@ private fun BottomBar(pager: PagerState, enabled: Boolean, onNext: () -> Unit) {
                 },
                 label = "btnText",
             ) { isLast ->
-                Text(if (isLast) "Start tracing" else "Next", style = ts(16, 700, if (on) TraceColors.OnInk else TraceColors.DisabledText))
+                Text(if (isLast) "Start tracing" else "Next", style = ts(16, 700, if (on) OnMainFill else TraceColors.DisabledText))
             }
         }
     }

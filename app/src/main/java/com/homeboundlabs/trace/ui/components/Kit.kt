@@ -25,6 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,7 +60,34 @@ fun ScreenHeader(title: String, onBack: () -> Unit, action: (@Composable () -> U
     }
 }
 
-/** The full-width dark main button used across the app. */
+/**
+ * Trace's button look ("glow inside"): a soft colour glow tucked into one corner plus a faint top
+ * highlight, so a button reads as lit from within rather than a flat capsule.
+ */
+fun Modifier.glowInside(glow: Color, strength: Float, atStart: Boolean = false): Modifier = drawWithCache {
+    val center = Offset(if (atStart) size.width * 0.08f else size.width * 0.9f, size.height * 0.15f)
+    val blob = Brush.radialGradient(
+        0f to glow.copy(alpha = strength), 0.55f to glow.copy(alpha = strength * 0.35f), 1f to Color.Transparent,
+        center = center, radius = size.height * 1.9f,
+    )
+    val shine = Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.Transparent)
+    onDrawBehind {
+        drawRect(blob)
+        drawRect(shine)
+    }
+}
+
+/** Main-button fill: Trace orange in light mode, the light ink in dark mode. */
+val MainFill: Color get() = if (TraceColors.isDark) TraceColors.Ink else TraceColors.Accent
+
+/** Text on [MainFill]. */
+val OnMainFill: Color get() = if (TraceColors.isDark) TraceColors.OnInk else Color.White
+
+/** The glow that goes with [MainFill]: orange on the light dark-mode button, a warm peach on the orange one. */
+fun Modifier.mainGlow(): Modifier =
+    if (TraceColors.isDark) glowInside(TraceColors.Accent, 0.6f) else glowInside(Color(0xFFFFE0C8), 0.7f)
+
+/** The main button: one per screen, for the thing you came to do. */
 @Composable
 fun PrimaryButton(
     label: String,
@@ -66,19 +97,60 @@ fun PrimaryButton(
     textColor: Color = TraceColors.OnInk,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(27.dp)
+    // The usual main button uses the theme's main fill; a coloured one (WhatsApp, a goal) glows soft white.
+    val usual = bg == TraceColors.Ink
+    val fill = if (usual) MainFill else bg
+    val text = if (usual && textColor == TraceColors.OnInk) OnMainFill else textColor
     Box(
-        modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp))
-            .background(if (enabled) bg else TraceColors.DisabledBg)
+        modifier.fillMaxWidth().heightIn(min = 54.dp)
+            .shadow(if (enabled) 10.dp else 0.dp, shape, ambientColor = fill, spotColor = fill)
+            .clip(shape)
+            .background(if (enabled) fill else TraceColors.DisabledBg)
+            .then(if (!enabled) Modifier else if (usual) Modifier.mainGlow() else Modifier.glowInside(Color.White, 0.28f))
             .tap(label = label) { if (enabled) onClick() }.padding(ButtonPadding),
         contentAlignment = Alignment.Center,
-    ) { Text(label, style = ts(16, 700, if (enabled) textColor else TraceColors.DisabledText), textAlign = TextAlign.Center) }
+    ) { Text(label, style = ts(16, 700, if (enabled) text else TraceColors.DisabledText), textAlign = TextAlign.Center) }
 }
 
-/** A lighter, outlined button, optionally with an icon. */
+/** A special action (Add expense, New split, Ko-fi): frosted glass with its own colour glowing inside. */
+@Composable
+fun FeatureButton(
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    glow: Color = TraceColors.Accent,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(27.dp)
+    Row(
+        modifier.heightIn(min = 54.dp)
+            .shadow(12.dp, shape, ambientColor = glow, spotColor = glow)
+            .clip(shape)
+            .background(TraceColors.Surface.copy(alpha = 0.85f))
+            .glowInside(glow, if (TraceColors.isDark) 0.55f else 0.45f, atStart = true)
+            .border(1.5.dp, CardBorder, shape)
+            .tap(label = label, onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        TIcon(icon, TraceColors.Ink, 18.dp)
+        Text(label, style = ts(15, 700), textAlign = TextAlign.Center, maxLines = 1)
+    }
+}
+
+/** The second choice: frosted glass with a border, same height family as the main button. */
 @Composable
 fun SecondaryButton(label: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = TraceColors.Ink, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(25.dp)
     Row(
-        modifier.heightIn(min = 50.dp).clip(RoundedCornerShape(25.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(25.dp))
+        modifier.heightIn(min = 50.dp).clip(shape)
+            .background(TraceColors.Surface.copy(alpha = 0.7f))
+            .drawWithCache {
+                val shine = Brush.verticalGradient(0f to Color.White.copy(alpha = if (TraceColors.isDark) 0.05f else 0.5f), 0.6f to Color.Transparent)
+                onDrawBehind { drawRect(shine) }
+            }
+            .border(1.5.dp, CardBorder, shape)
             .tap(label = label, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -86,6 +158,18 @@ fun SecondaryButton(label: String, modifier: Modifier = Modifier, icon: ImageVec
         icon?.let { TIcon(it, color, 18.dp) }
         Text(label, style = ts(15, 700, color), textAlign = TextAlign.Center)
     }
+}
+
+/** The small button used inside cards and hints, with the same glow as the main one. */
+@Composable
+fun SmallButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier.heightIn(min = 40.dp).clip(shape).background(MainFill)
+            .mainGlow()
+            .tap(label = label, onClick = onClick).padding(horizontal = 18.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, style = ts(14, 700, OnMainFill), maxLines = 1) }
 }
 
 /** Selectable pill, used for tones, due dates and similar small choices. */

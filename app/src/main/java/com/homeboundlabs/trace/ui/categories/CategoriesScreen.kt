@@ -98,15 +98,7 @@ fun CategoriesScreen(onBack: () -> Unit) {
                 }
             }
             item {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(TraceColors.Ink)
-                        .tap(label = "New category") { creating = true }.padding(ButtonPadding),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TIcon(TraceIcons.Plus, TraceColors.OnInk, 18.dp)
-                    Text("New category", style = ts(16, 700, TraceColors.OnInk))
-                }
+                com.homeboundlabs.trace.ui.components.PrimaryButton("+ New category") { creating = true }
             }
         }
     }

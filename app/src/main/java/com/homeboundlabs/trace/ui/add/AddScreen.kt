@@ -225,12 +225,7 @@ fun AddScreen(onClose: () -> Unit, editId: Long? = null) {
         )
 
         val enabled = minor > 0
-        Box(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp))
-                .background(if (enabled) TraceColors.Ink else TraceColors.DisabledBg)
-                .tap(label = "Save expense") { save() }.padding(ButtonPadding),
-            contentAlignment = Alignment.Center,
-        ) { Text(if (editId == null) "Save expense" else "Save changes", style = ts(16, 700, if (enabled) TraceColors.OnInk else TraceColors.DisabledText)) }
+        com.homeboundlabs.trace.ui.components.PrimaryButton(if (editId == null) "Save expense" else "Save changes", enabled = enabled) { save() }
     }
 
     if (confirmDelete && editId != null) {

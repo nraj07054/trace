@@ -66,15 +66,7 @@ fun AboutSection() {
                     )
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(TraceColors.Accent)
-                    .tap(role = Role.Button, label = "Support Trace on Ko-fi") { openLink(context, KOFI_URL) }.padding(ButtonPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TIcon(TraceIcons.Heart, Color.White, 16.dp)
-                Text("Support on Ko-fi", style = ts(15, 700, Color.White))
-            }
+            com.homeboundlabs.trace.ui.components.FeatureButton("Support on Ko-fi", TraceIcons.Heart, Modifier.fillMaxWidth()) { openLink(context, KOFI_URL) }
             Text("Totally optional. Trace stays free either way.", style = ts(12, 500, TraceColors.Faint))
         }
 

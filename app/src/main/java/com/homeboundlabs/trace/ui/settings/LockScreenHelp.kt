@@ -135,11 +135,7 @@ private fun StatusRow(ok: Boolean, title: String, body: String) {
 
 @Composable
 private fun PillButton(label: String, onClick: () -> Unit) {
-    Box(
-        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(TraceColors.Ink).tap(label = label, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(label, style = ts(13, 700, TraceColors.OnInk)) }
+    com.homeboundlabs.trace.ui.components.SmallButton(label, onClick = onClick)
 }
 
 @Composable

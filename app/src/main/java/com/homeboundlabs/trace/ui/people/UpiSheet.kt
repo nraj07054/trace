@@ -173,10 +173,7 @@ internal fun UpiAskCard(onAdd: () -> Unit, onLater: () -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.clip(RoundedCornerShape(20.dp)).background(TraceColors.Ink).tap(label = "Add UPI ID", onClick = onAdd)
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-            ) { Text("Add UPI ID", style = ts(14, 700, TraceColors.OnInk)) }
+            com.homeboundlabs.trace.ui.components.SmallButton("Add UPI ID", onClick = onAdd)
             Text("Maybe later", style = ts(14, 600, TraceColors.Muted), modifier = Modifier.clip(RoundedCornerShape(8.dp)).tap(label = "Maybe later", onClick = onLater).padding(6.dp))
         }
     }
