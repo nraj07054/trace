@@ -66,8 +66,8 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         }
     }
 
-    fun startHost(total: Long, title: String, scope: CoroutineScope) {
-        host = SplitRound.Host(Random.nextInt(), me.ifBlank { "Payer" }, total, requireBump = true, hostAvatar = myAvatar, title = title)
+    fun startHost(total: Long, title: String, note: String, scope: CoroutineScope) {
+        host = SplitRound.Host(Random.nextInt(), me.ifBlank { "Payer" }, total, requireBump = true, hostAvatar = myAvatar, title = title, note = note)
         role = Role.Host
         io.startHost()
         listen(scope)
@@ -79,6 +79,17 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         io.startGuest()
         listen(scope)
     }
+
+    /**
+     * The match code of the encrypted connection to a seated friend (payer side). Nearby derives it
+     * from the connection's key exchange, so both phones show the same digits only if they are really
+     * connected to each other, with nobody in between.
+     */
+    fun codeFor(guestId: Int): String? = endpointOf[guestId]?.let(io::codeFor)
+
+    /** Friend side: the match code of the connection to the payer who seated this phone. */
+    var payerCode by mutableStateOf<String?>(null)
+        private set
 
     /** Seated friends with their avatars, in the order they clinked. */
     val seats: List<SplitRound.Host.Seat> get() { tick; return host?.seats?.toList().orEmpty() }
@@ -105,7 +116,7 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         job?.cancel(); job = null
         io.stop()
         role = Role.None; host = null; guest = null
-        nearby.clear(); endpointOf.clear(); sentShare.clear(); lastJoined = null; problem = null
+        nearby.clear(); endpointOf.clear(); sentShare.clear(); lastJoined = null; problem = null; payerCode = null
     }
 
     private fun listen(scope: CoroutineScope) {
@@ -152,6 +163,7 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         }
         guest?.let { g ->
             val before = g.state
+            if (msg is ClinkMessage.Seat && msg.guestId == g.guestId) payerCode = io.codeFor(from)
             val reply = g.onHeard(msg)
             if (g.state != before) { io.chime(); problem = null }
             reply?.let { io.send(from, it) }

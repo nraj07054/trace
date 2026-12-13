@@ -16,6 +16,7 @@ class ClinkMessageTest {
         ClinkMessage.Join(5, "Rahul", avatar = 7),
         ClinkMessage.Seat(42, 7, 1_200_00, "Nikhil"),
         ClinkMessage.Seat(42, 7, 1_200_00, "Asha", hostAvatar = 3, title = "Food"),
+        ClinkMessage.Seat(42, 7, 2_400_00, "Asha", hostAvatar = 3, title = "Food", note = "Dinner at Toit"),
         ClinkMessage.Hello(0, "Asha", 10),
         ClinkMessage.Ready(42, 7),
         ClinkMessage.Share(42, 7, 300_00, 4, 1_200_00),
@@ -30,6 +31,10 @@ class ClinkMessageTest {
         val big = ClinkMessage.Share(Int.MAX_VALUE, Int.MIN_VALUE, (1L shl 40) - 1, 12, (1L shl 40) - 1)
         assertTrue(big.encode().size <= Frame.MAX_BODY + 3)
         assertTrue(ClinkMessage.Seat(1, 2, 3, "A very long name indeed", 255, "A very long category").encode().size <= Frame.MAX_BODY + 3)
+        // The longest possible Seat: every text at its limit, in 3-byte characters.
+        val longest = ClinkMessage.Seat(Int.MAX_VALUE, Int.MIN_VALUE, (1L shl 40) - 1, "नाम".repeat(9), 255, "श्रेणी".repeat(9), "बिल का नोट".repeat(9))
+        assertTrue(Frame.unwrap(longest.encode()) != null)
+        assertTrue(ClinkMessage.shortName(longest.note, ClinkMessage.NOTE_BYTES).toByteArray().size <= ClinkMessage.NOTE_BYTES)
     }
 
     @Test fun `long names are cut on a character boundary`() {
@@ -220,7 +225,7 @@ class SplitRoundTest {
     }
 
     @Test fun `the payer's avatar and what the bill was for reach the friend`() {
-        val host = SplitRound.Host(1, "Asha", 900_00, requireBump = false, hostAvatar = 4, title = "Travel")
+        val host = SplitRound.Host(1, "Asha", 900_00, requireBump = false, hostAvatar = 4, title = "Travel", note = "Goa cab")
         val g = SplitRound.Guest(9, "Priya", avatar = 2)
         val join = g.onBump() as ClinkMessage.Join
         assertEquals(2, join.avatar)
@@ -229,11 +234,13 @@ class SplitRoundTest {
         val joined = g.state as SplitRound.Guest.State.Joined
         assertEquals(4, joined.hostAvatar)
         assertEquals("Travel", joined.title)
+        assertEquals("Goa cab", joined.note)
         host.cheers()
         g.onHeard(host.shares().single())
         val done = g.state as SplitRound.Guest.State.Done
         assertEquals(450_00, done.share)
         assertEquals(4, done.hostAvatar)
         assertEquals("Travel", done.title)
+        assertEquals("Goa cab", done.note)
     }
 }

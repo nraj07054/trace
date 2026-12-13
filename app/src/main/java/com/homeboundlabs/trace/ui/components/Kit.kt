@@ -77,15 +77,14 @@ fun Modifier.glowInside(glow: Color, strength: Float, atStart: Boolean = false):
     }
 }
 
-/** Main-button fill: Trace orange in light mode, the light ink in dark mode. */
-val MainFill: Color get() = if (TraceColors.isDark) TraceColors.Ink else TraceColors.Accent
+/** Main-button fill: Trace orange in both themes (a white button looked out of place in dark mode). */
+val MainFill: Color get() = TraceColors.Accent
 
 /** Text on [MainFill]. */
-val OnMainFill: Color get() = if (TraceColors.isDark) TraceColors.OnInk else Color.White
+val OnMainFill: Color get() = Color.White
 
-/** The glow that goes with [MainFill]: orange on the light dark-mode button, a warm peach on the orange one. */
-fun Modifier.mainGlow(): Modifier =
-    if (TraceColors.isDark) glowInside(TraceColors.Accent, 0.6f) else glowInside(Color(0xFFFFE0C8), 0.7f)
+/** The warm peach glow inside the orange main button. */
+fun Modifier.mainGlow(): Modifier = glowInside(Color(0xFFFFE0C8), if (TraceColors.isDark) 0.55f else 0.7f)
 
 /** The main button: one per screen, for the thing you came to do. */
 @Composable

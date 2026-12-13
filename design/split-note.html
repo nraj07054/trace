@@ -1,0 +1,173 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif}
+.wrap{display:flex;gap:30px;padding:28px 34px}.cap{font-size:13px;font-weight:600;color:#4A4F5C;margin:0 0 10px 6px}
+.ph{position:relative;width:360px;height:780px;border-radius:40px;overflow:hidden;background:#FDFCFB;box-shadow:0 20px 50px rgba(14,15,18,.12);color:#0E0F12}
+.g1,.g2{position:absolute;border-radius:50%;filter:blur(60px)}.g1{width:280px;height:280px;left:-120px;top:120px;background:#CDBEFF;opacity:.45}.g2{width:300px;height:300px;right:-140px;top:380px;background:#FFC0A0;opacity:.5}
+.in{position:relative;height:100%;box-sizing:border-box;padding:14px 20px 24px;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:14px}
+.hd{display:flex;align-items:center;justify-content:space-between}.tt{font-weight:700;font-size:16px}
+.cir{width:40px;height:40px;border-radius:50%;background:#F1F2F5;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ok{font-size:12.5px;font-weight:700;color:#1F8A50;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.85);border:1.5px solid #E1E4EA}
+.amtw{text-align:center;margin:18px 0 16px}.mu{color:#6B7080;font-size:13px;font-weight:500}.amt{font-size:46px;font-weight:800;letter-spacing:-1.5px}
+.lab{font-size:13px;font-weight:600;color:#6B7080;margin-bottom:6px}
+.field{height:48px;border-radius:16px;background:#F4F5F7;border:1.5px solid #FF7A45;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:600}
+.caret{width:2px;height:20px;background:#FF7A45;margin-left:2px}
+.chips{display:flex;gap:8px;margin-top:12px;overflow:hidden}.chip{white-space:nowrap;font-size:13px;font-weight:700;padding:8px 12px;border-radius:18px;border:1px solid #E1E4EA;background:#fff}.chip i{font-style:normal}.chip.on{background:#FF7A45;color:#fff;border-color:#FF7A45}
+.sp{flex:1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.k{height:44px;border-radius:14px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600}
+.main{height:54px;border-radius:27px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;background:#FF7A45;box-shadow:0 10px 24px rgba(255,122,69,.35);background-image:radial-gradient(circle at 90% 10%,rgba(255,224,200,.8),transparent 55%)}
+.table{position:relative;height:290px;margin-top:20px}
+.ripple{position:absolute;left:50%;top:145px;border-radius:50%;transform:translate(-50%,-50%);border:22px solid rgba(167,139,250,.09)}.r1{width:160px;height:160px}.r2{width:260px;height:260px;border-color:rgba(167,139,250,.05)}
+.seat{position:absolute;width:88px;display:flex;flex-direction:column;align-items:center;font-size:13px}.seat .av{border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(14,15,18,.12);border:3px solid #fff}.seat b{margin-top:4px}.seat span{font-size:11px;color:#8A8F9C;font-weight:600}
+.mid{position:absolute;left:0;right:0;top:118px;text-align:center}.tag{font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:#FF7A45;background:rgba(255,122,69,.12);padding:3px 8px;border-radius:8px}.t{font-size:19px;font-weight:800;margin-top:6px}
+.det{position:relative;overflow:hidden;border-radius:22px;padding:6px 16px;background:rgba(255,255,255,.85);border:1.5px solid #E1E4EA}
+.glow{position:absolute;width:200px;height:120px;right:-70px;top:-60px;border-radius:50%;background:#A78BFA;filter:blur(50px);opacity:.25}
+.row{position:relative;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #EEF0F3;font-size:13.5px}.row.last{border:0}.row span{color:#6B7080;font-weight:500}.row b{font-weight:700}
+.stk{display:flex;align-items:center;gap:6px}.stk .av{border-radius:50%;border:1.5px solid #fff;margin-left:-8px;background:#fff}.stk .av:first-child{margin-left:0}
+.mu2{color:#0E0F12}
+.note{text-align:center;font-size:13px;color:#6B7080;font-weight:500}.code b{display:flex;gap:4px}.digits i{font-style:normal;width:24px;height:30px;border-radius:8px;background:#F1F2F5;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.sec{font-size:12px;color:#6B7080;font-weight:500;text-align:center;margin-top:10px;line-height:1.4}
+.cd{color:#0E0F12 !important;font-weight:800 !important;font-size:12px !important;background:#fff;border:1.5px solid #E1E4EA;border-radius:10px;padding:2px 7px;margin-top:2px}
+.hint2{display:flex;flex-direction:column;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.85);border:1.5px solid #E1E4EA;margin-top:12px}.hint2 b{font-size:14px}.hint2 span{font-size:12.5px;color:#6B7080;margin-top:2px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="cc"><circle cx="50" cy="50" r="50"/></clipPath>
+ <symbol id="asha" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="priya" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#E3E9FF"/>
+  <circle cx="50" cy="20" r="9" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" fill="#16181D"/><circle cx="50" cy="40.5" r="1.5" fill="#E0465B"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="rahul" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/><path d="M35 56c2 9 8 13 15 13s13-4 15-13c-3 3-8 5-15 5s-12-2-15-5z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="kabir" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFF1D2"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+<symbol id="arjun" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#E3E9FF"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="zoya" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <g fill="none" stroke="#16181D" stroke-width="2"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="dev" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol><symbol id="meera" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFF1D2"/>
+  <circle cx="50" cy="20" r="9" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" fill="#16181D"/><circle cx="50" cy="40.5" r="1.5" fill="#E0465B"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="nisha" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#EDE3FF"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <g fill="none" stroke="#16181D" stroke-width="2"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="om" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol><symbol id="sam" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol></defs></svg></svg>
+<div class="wrap"><div><p class="cap">1 · Payer says what it was for</p><div class="ph"><div class="g1"></div><div class="g2"></div><div class="in"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="hd"><span class="cir">✕</span><span class="tt">Split a bill</span><span class="cir" style="opacity:0"></span></div>
+<div class="amtw"><div class="mu">You paid</div><div class="amt">₹2,400</div></div>
+<div class="lab">What was it for?</div><div class="field">Dinner at Toit<span class="caret"></span></div>
+<div class="chips"><span class="chip on">● Food</span><span class="chip"><i style="color:#5B8CFF">●</i> Travel</span><span class="chip"><i style="color:#A78BFA">●</i> Shopping</span><span class="chip"><i style="color:#14B8A6">●</i> Bills</span></div>
+<div class="sp"></div><div class="keys"><span class="k">1</span><span class="k">2</span><span class="k">3</span><span class="k">4</span><span class="k">5</span><span class="k">6</span><span class="k">7</span><span class="k">8</span><span class="k">9</span><span class="k">.</span><span class="k">0</span><span class="k">⌫</span></div><div class="main">Set the table</div></div></div></div><div><p class="cap">2 · Friend's phone right after the clink</p><div class="ph"><div class="g1"></div><div class="g2"></div><div class="in"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="hd"><span class="cir">✕</span><span class="tt"></span><span class="ok">✓ At Priya's table</span></div>
+<div class="table"><div class="ripple r1"></div><div class="ripple r2"></div>
+ <div class="seat" style="left:116px;top:0"><svg class="av" width="64" height="64" viewBox="0 0 100 100"><use href="#priya"/></svg><b>Priya</b><span>paid</span></div>
+ <div class="seat" style="left:116px;top:196px"><svg class="av" width="64" height="64" viewBox="0 0 100 100"><use href="#kabir"/></svg><b>You</b><span>in</span></div>
+ <div class="mid"><span class="tag">FOOD</span><div class="t">Dinner at Toit</div></div></div>
+<div class="det"><div class="glow"></div>
+ <div class="row"><span>Bill</span><b>₹2,400</b></div>
+ <div class="row"><span>Paid by</span><b>Priya</b></div>
+ <div class="row"><span>At the table</span><b class="stk"><svg class="av" width="22" height="22" viewBox="0 0 100 100"><use href="#priya"/></svg><svg class="av" width="22" height="22" viewBox="0 0 100 100"><use href="#rahul"/></svg><svg class="av" width="22" height="22" viewBox="0 0 100 100"><use href="#kabir"/></svg> 3 so far</b></div>
+ <div class="row"><span>Your share</span><b class="mu2">₹800 if no one else joins</b></div>
+ <div class="row last code"><span>🔒 Match code</span><b class="digits"><i>4</i><i>8</i><i>2</i><i>1</i></b></div></div>
+<div class="sec">Check Priya sees 4821 too. Everything goes phone to phone, encrypted.</div>
+<div class="sp"></div>
+<div class="note">Your share arrives when Priya splits.</div></div></div></div><div><p class="cap">3 · Payer sees the same code</p><div class="ph"><div class="g1"></div><div class="g2"></div><div class="in"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="hd"><span class="cir">✕</span><span class="tt"></span><span class="ok">Kabir joined</span></div>
+<div class="table"><div class="ripple r1"></div><div class="ripple r2"></div>
+ <div class="seat" style="left:116px;top:0"><svg class="av" width="64" height="64" viewBox="0 0 100 100"><use href="#kabir"/></svg><b>Kabir</b><span class="cd">🔒 4821</span></div>
+ <div class="seat" style="left:10px;top:96px"><svg class="av" width="64" height="64" viewBox="0 0 100 100"><use href="#rahul"/></svg><b>Rahul</b><span>₹800</span></div>
+ <div class="seat" style="left:116px;top:196px"><svg class="av" width="64" height="64" viewBox="0 0 100 100"><use href="#priya"/></svg><b>You</b><span>paid</span></div>
+ <div class="mid" style="top:126px;left:90px"><span class="tag">FOOD</span><div class="t">Dinner at Toit</div><div class="mu">₹2,400 · ₹800 each</div></div></div>
+<div class="hint2"><b>Same code on Kabir's phone?</b><span>If it doesn't match, tap his chair to remove him.</span></div>
+<div class="sp"></div><div class="main">Split between 3</div></div></div></div></div></body></html>

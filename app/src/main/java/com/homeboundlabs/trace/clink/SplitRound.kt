@@ -29,6 +29,8 @@ object SplitRound {
         val hostAvatar: Int = 0,
         /** What the bill was for, such as "Food", so friends' phones file their share the same way. */
         val title: String = "",
+        /** What the bill was for, such as "Dinner at Toit"; may be empty. */
+        val note: String = "",
     ) {
         enum class Phase { Joining, Cheers }
 
@@ -113,15 +115,15 @@ object SplitRound {
 
         private fun seated(id: Int) = seats.any { it.guestId == id }
         private fun nameOf(id: Int) = seats.firstOrNull { it.guestId == id }?.name ?: "Friend"
-        private fun seatFor(id: Int) = ClinkMessage.Seat(roundId, id, total, hostName, hostAvatar, title)
+        private fun seatFor(id: Int) = ClinkMessage.Seat(roundId, id, total, hostName, hostAvatar, title, note)
         private fun shareFor(id: Int) = ClinkMessage.Share(roundId, id, share, people, total)
     }
 
     class Guest(val guestId: Int, val name: String, val avatar: Int = 0) {
         sealed class State {
             object Idle : State()
-            data class Joined(val roundId: Int, val hostName: String, val total: Long, val hostAvatar: Int = 0, val title: String = "") : State()
-            data class Done(val roundId: Int, val hostName: String, val share: Long, val people: Int, val total: Long, val hostAvatar: Int = 0, val title: String = "") : State()
+            data class Joined(val roundId: Int, val hostName: String, val total: Long, val hostAvatar: Int = 0, val title: String = "", val note: String = "") : State()
+            data class Done(val roundId: Int, val hostName: String, val share: Long, val people: Int, val total: Long, val hostAvatar: Int = 0, val title: String = "", val note: String = "") : State()
         }
 
         var state: State = State.Idle
@@ -138,12 +140,12 @@ object SplitRound {
         fun onHeard(msg: ClinkMessage): ClinkMessage? {
             when (msg) {
                 is ClinkMessage.Seat -> if (msg.guestId == guestId && state !is State.Done) {
-                    state = State.Joined(msg.roundId, msg.hostName, msg.total, msg.hostAvatar, msg.title)
+                    state = State.Joined(msg.roundId, msg.hostName, msg.total, msg.hostAvatar, msg.title, msg.note)
                 }
                 is ClinkMessage.Share -> if (msg.guestId == guestId) {
                     val s = state
                     val next = when (s) {
-                        is State.Joined -> s.takeIf { s.roundId == msg.roundId }?.let { State.Done(msg.roundId, it.hostName, msg.share, msg.people, msg.total, it.hostAvatar, it.title) }
+                        is State.Joined -> s.takeIf { s.roundId == msg.roundId }?.let { State.Done(msg.roundId, it.hostName, msg.share, msg.people, msg.total, it.hostAvatar, it.title, it.note) }
                         is State.Done -> s.takeIf { s.roundId == msg.roundId }
                         State.Idle -> null
                     } ?: return null

@@ -5,6 +5,9 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import com.homeboundlabs.trace.ui.components.TextInput
+import com.homeboundlabs.trace.ui.goals.CardBorder
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -139,6 +142,7 @@ fun NewSplitScreen(onClose: () -> Unit) {
         return
     }
     var amount by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     var categoryId by rememberSaveable { mutableStateOf(Category.Food.id) }
     var atTable by rememberSaveable { mutableStateOf(false) }
     val session = rememberSession()
@@ -152,9 +156,9 @@ fun NewSplitScreen(onClose: () -> Unit) {
     BackHandler { if (atTable && session.host?.phase != SplitRound.Host.Phase.Cheers) { session.stop(); atTable = false } else close() }
 
     if (!atTable || session.role != SplitSession.Role.Host) {
-        AmountStep(amount, { amount = it }, categoryId, { categoryId = it }, currency, ready, session, onClose = ::close) {
+        AmountStep(amount, { amount = it }, note, { note = it }, categoryId, { categoryId = it }, currency, ready, session, onClose = ::close) {
             ready.whenReady {
-                session.startHost(minor, category.name, scope)
+                session.startHost(minor, category.name, note.trim(), scope)
                 atTable = true
             }
         }
@@ -165,7 +169,8 @@ fun NewSplitScreen(onClose: () -> Unit) {
 
 @Composable
 private fun AmountStep(
-    amount: String, onAmount: (String) -> Unit, categoryId: String, onCategory: (String) -> Unit, currency: String,
+    amount: String, onAmount: (String) -> Unit, note: String, onNote: (String) -> Unit,
+    categoryId: String, onCategory: (String) -> Unit, currency: String,
     ready: ClinkReady, session: SplitSession, onClose: () -> Unit, onStart: () -> Unit,
 ) {
     val cats by Categories.all.collectAsStateWithLifecycle()
@@ -181,6 +186,11 @@ private fun AmountStep(
                     Modifier.padding(top = 14.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) { cats.forEach { c -> ChoiceChip(c.name, c.id == categoryId) { onCategory(c.id) } } }
+            }
+            // Same field as Add expense. It travels to friends' phones inside the encrypted clink.
+            Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("What was it for?", style = ts(13, 600, TraceColors.Muted))
+                TextInput(note, { onNote(it.take(40)) }, "e.g. Dinner at Toit")
             }
             Spacer(Modifier.weight(1f))
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -209,6 +219,10 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
             subColor = if (cheers && s.done) TraceColors.Positive else null,
             badge = if (cheers && s.done) Badge.Got else Badge.Paired,
         )
+    }.map { seat ->
+        // Before the split, each chair shows its match code instead; the friend's phone shows the same digits.
+        val code = (seat.key as? Int)?.let(session::codeFor)
+        if (!cheers && code != null) seat.copy(sub = "🔒 $code") else seat
     }
     Box(Modifier.fillMaxSize().background(TraceColors.Surface)) {
         SplitBackdrop()
@@ -232,6 +246,7 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
                     Text("from ${seats.size} ${if (seats.size == 1) "friend" else "friends"}", style = ts(12, 500, TraceColors.Muted))
                 } else {
                     TableTag(category.name)
+                    if (h.note.isNotBlank()) Text(h.note, style = ts(15, 700), maxLines = 1, modifier = Modifier.padding(top = 6.dp))
                     Text(Money.whole(h.total, currency), style = ts(30, 600, letterSpacing = -1f), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                     Text(
                         if (seats.isEmpty()) "all on you" else "${Money.whole(h.share, currency)} each · ${h.people} of you",
@@ -250,6 +265,7 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
                     )
                     else -> {
                         Text(if (session.waiting.isEmpty()) "Clink more friends, or split now" else "Clink ${session.waiting.first().name} too, or split now", style = ts(13, 500, TraceColors.Muted))
+                        Text("Check each friend sees the same 🔒 code on their phone.", style = ts(12, 500, TraceColors.Faint), textAlign = TextAlign.Center)
                         PrimaryButton("Split between ${h.people}") { confirm = true }
                     }
                 }
@@ -262,7 +278,7 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
             val friends = seats.map { SplitMember(splitId = 0, name = it.name, avatar = it.avatar, shareMinor = h.share) }
             // Saved on the app's scope through the repository, so leaving the screen can't cancel it.
             scope.launch {
-                app.splits.savePaid(category.name, category, h.total, h.total - h.share * seats.size, app.prefs.name.value, Avatars.safe(app.prefs.avatar.value), friends)
+                app.splits.savePaid(h.note.ifBlank { category.name }, category, h.total, h.total - h.share * seats.size, app.prefs.name.value, Avatars.safe(app.prefs.avatar.value), friends)
             }
         }
     }
@@ -345,7 +361,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
         val s = state as? SplitRound.Guest.State.Done ?: return@LaunchedEffect
         if (savedId != null) return@LaunchedEffect
         val cat = Categories.all.value.firstOrNull { it.name.equals(s.title, ignoreCase = true) } ?: Category.Food
-        savedId = app.splits.saveOwed(s.title.ifBlank { cat.name }, cat, s.total, s.people, s.share, s.hostName, s.hostAvatar)
+        savedId = app.splits.saveOwed(s.note.ifBlank { s.title.ifBlank { cat.name } }, cat, s.total, s.people, s.share, s.hostName, s.hostAvatar)
     }
 
     val myAvatar = Avatars.safe(avatar)
@@ -371,7 +387,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                     }
                     Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "${state.title.ifBlank { "Food" }} · ${Money.whole(state.share, currency)} added to your spending. It stays in Splits until you pay ${state.hostName} back.",
+                            "${state.note.ifBlank { state.title.ifBlank { "Food" } }} · ${Money.whole(state.share, currency)} added to your spending. It stays in Splits until you pay ${state.hostName} back.",
                             style = ts(13, 500, TraceColors.Muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -381,20 +397,23 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                     }
                 }
                 is SplitRound.Guest.State.Joined -> {
-                    TableHeader("✓ Paired with ${state.hostName}", TraceColors.Positive, onClose = ::close)
+                    TableHeader("✓ At ${state.hostName}'s table", TraceColors.Positive, onClose = ::close)
                     TableScene(
                         SeatInfo("me", myAvatar, "You", "in"),
                         listOf(SeatInfo("payer", state.hostAvatar, state.hostName, "paid", badge = Badge.Paired)),
                         emptyList(), Modifier.weight(1f), faceToFace = true,
                     ) {
                         TableTag(state.title.ifBlank { "Bill" })
+                        if (state.note.isNotBlank()) Text(state.note, style = ts(15, 700), maxLines = 1, modifier = Modifier.padding(top = 6.dp))
                         Text(Money.whole(state.total, currency), style = ts(28, 600, letterSpacing = -1f), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
-                        Text("your share comes when ${state.hostName} splits", style = ts(12, 500, TraceColors.Muted), textAlign = TextAlign.Center)
                     }
-                    Text(
-                        "You're at the table. Keep this screen open.", style = ts(13, 500, TraceColors.Muted),
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-                    )
+                    Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BillDetails(state, session.payerCode, currency)
+                        Text(
+                            "Your share arrives when ${state.hostName} splits. Keep this screen open.", style = ts(13, 500, TraceColors.Muted),
+                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 else -> {
                     TableHeader(if (payer == null) "Looking for phones…" else "Found ${payer.name}", onClose = ::close)
@@ -414,6 +433,40 @@ fun JoinSplitScreen(onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** What the friend just joined: the bill, who paid, and the match code to compare with the payer's phone. */
+@Composable
+private fun BillDetails(state: SplitRound.Guest.State.Joined, code: String?, currency: String) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(TraceColors.Surface.copy(alpha = 0.85f))
+            .border(1.5.dp, CardBorder, shape).padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        @Composable
+        fun Line(label: String, last: Boolean = false, value: @Composable () -> Unit) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = ts(14, 500, TraceColors.Muted), modifier = Modifier.weight(1f))
+                value()
+            }
+            if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(TraceColors.Border))
+        }
+        Line("Bill") { Text(Money.whole(state.total, currency), style = ts(14, 700)) }
+        Line("Paid by", last = code == null) { Text(state.hostName, style = ts(14, 700)) }
+        if (code != null) Line("🔒 Match code", last = true) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                code.forEach { d ->
+                    Box(Modifier.size(width = 26.dp, height = 32.dp).clip(RoundedCornerShape(8.dp)).background(TraceColors.Fill), contentAlignment = Alignment.Center) {
+                        Text(d.toString(), style = ts(16, 800))
+                    }
+                }
+            }
+        }
+    }
+    if (code != null) Text(
+        "Check ${state.hostName}'s phone shows $code too. Everything goes phone to phone, encrypted.",
+        style = ts(12, 500, TraceColors.Faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /* ---------------- avatar ---------------- */

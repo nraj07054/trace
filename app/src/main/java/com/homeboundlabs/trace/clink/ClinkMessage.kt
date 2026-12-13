@@ -15,8 +15,12 @@ sealed class ClinkMessage {
     /** Friend → payer, on a clink before the bill is locked: "seat me". */
     data class Join(val guestId: Int, val name: String, val avatar: Int = 0) : ClinkMessage()
 
-    /** Payer → friend: "you're in", with the bill so the friend's screen can show it. */
-    data class Seat(val roundId: Int, val guestId: Int, val total: Long, val hostName: String, val hostAvatar: Int = 0, val title: String = "") : ClinkMessage()
+    /** Payer → friend: "you're in", with the bill so the friend's screen can show it.
+     *  [title] is the category name; [note] is what the bill was for, such as "Dinner at Toit". */
+    data class Seat(
+        val roundId: Int, val guestId: Int, val total: Long, val hostName: String, val hostAvatar: Int = 0,
+        val title: String = "", val note: String = "",
+    ) : ClinkMessage()
 
     /** Friend → payer, on a clink after Cheers: "send my share". */
     data class Ready(val roundId: Int, val guestId: Int) : ClinkMessage()
@@ -32,7 +36,7 @@ sealed class ClinkMessage {
         when (this) {
             is Hello -> { w.u8(T_HELLO); w.i32(id); w.u8(avatar); w.name(name) }
             is Join -> { w.u8(T_JOIN); w.i32(guestId); w.u8(avatar); w.name(name) }
-            is Seat -> { w.u8(T_SEAT); w.i32(roundId); w.i32(guestId); w.u40(total); w.u8(hostAvatar); w.short(title); w.name(hostName) }
+            is Seat -> { w.u8(T_SEAT); w.i32(roundId); w.i32(guestId); w.u40(total); w.u8(hostAvatar); w.short(title); w.short(note, NOTE_BYTES); w.name(hostName) }
             is Ready -> { w.u8(T_READY); w.i32(roundId); w.i32(guestId) }
             is Share -> { w.u8(T_SHARE); w.i32(roundId); w.i32(guestId); w.u40(share); w.u8(people); w.u40(total) }
             is Ack -> { w.u8(T_ACK); w.i32(roundId); w.i32(guestId) }
@@ -51,13 +55,16 @@ sealed class ClinkMessage {
         /** Longest name sent, in UTF-8 bytes; keeps every frame under [Frame.MAX_BODY]. */
         const val NAME_BYTES = 10
 
+        /** Longest bill note sent, in UTF-8 bytes. */
+        const val NOTE_BYTES = 24
+
         /** Decodes a frame body (CRC already checked), or null if it is not a message we know. */
         fun decode(body: ByteArray): ClinkMessage? = runCatching {
             val r = Reader(body)
             val m = when (r.u8()) {
                 T_HELLO -> { val id = r.i32(); val a = r.u8(); Hello(id, r.rest(), a) }
                 T_JOIN -> { val id = r.i32(); val a = r.u8(); Join(id, r.rest(), a) }
-                T_SEAT -> { val round = r.i32(); val id = r.i32(); val t = r.u40(); val a = r.u8(); val title = r.short(); Seat(round, id, t, r.rest(), a, title) }
+                T_SEAT -> { val round = r.i32(); val id = r.i32(); val t = r.u40(); val a = r.u8(); val title = r.short(); val note = r.short(); Seat(round, id, t, r.rest(), a, title, note) }
                 T_READY -> Ready(r.i32(), r.i32())
                 T_SHARE -> Share(r.i32(), r.i32(), r.u40(), r.u8(), r.u40())
                 T_ACK -> Ack(r.i32(), r.i32())
@@ -67,9 +74,9 @@ sealed class ClinkMessage {
         }.getOrNull()
 
         /** Trims a name to [NAME_BYTES] of UTF-8 without cutting a character in half. */
-        fun shortName(name: String): String {
+        fun shortName(name: String, max: Int = NAME_BYTES): String {
             var out = name.trim()
-            while (out.toByteArray(Charsets.UTF_8).size > NAME_BYTES) out = out.dropLast(1)
+            while (out.toByteArray(Charsets.UTF_8).size > max) out = out.dropLast(1)
             return out
         }
     }
@@ -84,7 +91,7 @@ sealed class ClinkMessage {
         }
         fun name(s: String) = out.write(shortName(s).toByteArray(Charsets.UTF_8))
         /** A short text with its length first, for when another text follows it. */
-        fun short(s: String) { val b = shortName(s).toByteArray(Charsets.UTF_8); u8(b.size); out.write(b) }
+        fun short(s: String, max: Int = NAME_BYTES) { val b = shortName(s, max).toByteArray(Charsets.UTF_8); u8(b.size); out.write(b) }
         fun bytes(): ByteArray = out.toByteArray()
     }
 
@@ -101,7 +108,7 @@ sealed class ClinkMessage {
 
 /** Length prefix and CRC around a message body. */
 object Frame {
-    const val MAX_BODY = 48
+    const val MAX_BODY = 64
 
     fun wrap(body: ByteArray): ByteArray {
         require(body.size in 1..MAX_BODY) { "body too long: ${body.size}" }
