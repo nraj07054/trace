@@ -68,6 +68,7 @@ import com.homeboundlabs.trace.ui.theme.TraceTheme
 class MainActivity : ComponentActivity() {
     private val addRequests = mutableIntStateOf(0)
     private val personRequest = androidx.compose.runtime.mutableLongStateOf(-1L)
+    private val previewOnboarding = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,7 +79,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         setContent {
             ThemeHost(onDark = ::applySystemBars) {
-                TraceTheme { TraceNav(addRequests.intValue, personRequest.longValue) { personRequest.longValue = -1L } }
+                TraceTheme { TraceNav(addRequests.intValue, personRequest.longValue, previewOnboarding.intValue) { personRequest.longValue = -1L } }
             }
         }
     }
@@ -99,16 +100,22 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_OPEN_ADD, false) == true) addRequests.intValue++
         intent?.getLongExtra(EXTRA_OPEN_PERSON, -1L)?.takeIf { it >= 0 }?.let { personRequest.longValue = it }
+        // Test builds only: look at the welcome pages again without resetting the app
+        // (adb shell am start -n <pkg>/com.homeboundlabs.trace.MainActivity --ez preview_onboarding true).
+        // Nothing is saved unless "Start tracing" is tapped.
+        val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (debuggable && intent?.getBooleanExtra(EXTRA_PREVIEW_ONBOARDING, false) == true) previewOnboarding.intValue++
     }
 
     companion object {
         const val EXTRA_OPEN_ADD = "open_add"
         const val EXTRA_OPEN_PERSON = "open_person"
+        const val EXTRA_PREVIEW_ONBOARDING = "preview_onboarding"
     }
 }
 
 @Composable
-private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () -> Unit) {
+private fun TraceNav(addRequest: Int, personRequest: Long, previewOnboarding: Int, onPersonOpened: () -> Unit) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val app = context.traceApp
@@ -128,6 +135,9 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
             nav.navigate("person/$personRequest") { launchSingleTop = true }
             onPersonOpened()
         }
+    }
+    LaunchedEffect(previewOnboarding) {
+        if (previewOnboarding > 0) nav.navigate("onboarding") { launchSingleTop = true }
     }
     LaunchedEffect(addRequest) {
         if (addRequest > 0 && app.prefs.onboarded) nav.navigate("add") { launchSingleTop = true }
@@ -193,7 +203,7 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
                 onEdit = { id -> nav.navigate("edit/$id") { launchSingleTop = true } },
                 onHabits = { nav.navigate("habits") { launchSingleTop = true } },
                 onPeople = { nav.navigate("people") { launchSingleTop = true } },
-                onGoals = { nav.navigate("goals") { launchSingleTop = true } },
+                onSplits = { nav.navigate("splits") { launchSingleTop = true } },
             )
         }
         composable(
@@ -205,12 +215,25 @@ private fun TraceNav(addRequest: Int, personRequest: Long, onPersonOpened: () ->
             SettingsScreen(
                 onBack = { nav.popBackStack() },
                 onCategories = { nav.navigate("categories") { launchSingleTop = true } },
-                onClinkLab = { nav.navigate("clink") { launchSingleTop = true } },
+                onAvatar = { nav.navigate("avatar") { launchSingleTop = true } },
             )
         }
         composable("clink") { com.homeboundlabs.trace.ui.clink.ClinkLabScreen(onBack = { nav.popBackStack() }) }
         composable("habits") { HabitsScreen(onBack = { nav.popBackStack() }) }
         composable("goals") { GoalsScreen(onBack = { nav.popBackStack() }) }
+        composable("splits") {
+            com.homeboundlabs.trace.ui.split.SplitsScreen(
+                onBack = { nav.popBackStack() },
+                onNew = { nav.navigate("split/new") { launchSingleTop = true } },
+                onJoin = { nav.navigate("split/join") { launchSingleTop = true } },
+            )
+        }
+        composable("split/new") { com.homeboundlabs.trace.ui.split.NewSplitScreen(onClose = { nav.popBackStack() }) }
+        composable("split/join") { com.homeboundlabs.trace.ui.split.JoinSplitScreen(onClose = { nav.popBackStack() }) }
+        composable("avatar") {
+            val app = LocalContext.current.traceApp
+            com.homeboundlabs.trace.ui.split.AvatarPickerScreen(onDone = { app.prefs.setAvatar(it); nav.popBackStack() }, onBack = { nav.popBackStack() })
+        }
         composable("people") {
             PeopleScreen(onBack = { nav.popBackStack() }, onPerson = { id -> nav.navigate("person/$id") { launchSingleTop = true } })
         }

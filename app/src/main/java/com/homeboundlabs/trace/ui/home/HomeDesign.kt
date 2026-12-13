@@ -65,8 +65,9 @@ import com.homeboundlabs.trace.ui.components.dayLabel
 import com.homeboundlabs.trace.ui.components.tap
 import com.homeboundlabs.trace.ui.components.timeLabel
 import com.homeboundlabs.trace.ui.goals.CardBorder
-import com.homeboundlabs.trace.ui.goals.Gullak
-import com.homeboundlabs.trace.ui.goals.GoalsViewModel
+import com.homeboundlabs.trace.ui.split.AvatarStack
+import com.homeboundlabs.trace.ui.split.SplitsViewModel
+import com.homeboundlabs.trace.data.SplitWithMembers
 import com.homeboundlabs.trace.ui.goals.colorWash
 import com.homeboundlabs.trace.ui.habits.HabitsViewModel
 import com.homeboundlabs.trace.ui.people.PeopleViewModel
@@ -84,7 +85,6 @@ import kotlin.math.sin
 
 private val Orange: Color get() = if (TraceColors.isDark) Color(0xFFFF8A5B) else Color(0xFFF26A30)
 private val Green: Color get() = if (TraceColors.isDark) Color(0xFF34D399) else Color(0xFF14915A)
-private val Blue: Color get() = if (TraceColors.isDark) Color(0xFF6FA8FF) else Color(0xFF2F6BEA)
 private val Track: Color get() = if (TraceColors.isDark) Color.White.copy(alpha = 0.07f) else Color(0x120E0F12)
 private val SoftInk: Color get() = if (TraceColors.isDark) Color(0xFF6E7480) else Color(0xFF8A8F9C)
 
@@ -239,24 +239,25 @@ private fun PeriodSwitch(current: Period, onPick: (Period) -> Unit) {
 
 /* ---------------- glance tiles ---------------- */
 
-/** The wide streak tile and, below it, Lend & borrow and Goals side by side. */
+/** The wide streak tile and, below it, Lend & borrow and Split side by side. */
 @Composable
 internal fun GlanceTiles(
     onHabits: () -> Unit,
     onPeople: () -> Unit,
-    onGoals: () -> Unit,
+    onSplits: () -> Unit,
     habits: HabitsViewModel = viewModel(),
     people: PeopleViewModel = viewModel(),
-    goals: GoalsViewModel = viewModel(),
+    splits: SplitsViewModel = viewModel(),
 ) {
     val h by habits.ui.collectAsStateWithLifecycle()
     val p by people.ui.collectAsStateWithLifecycle()
-    val g by goals.ui.collectAsStateWithLifecycle()
+    val sp by splits.splits.collectAsStateWithLifecycle()
+    val currency by splits.currency.collectAsStateWithLifecycle()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (h.loaded) StreakTile(h, onOpen = { h.newMilestone?.let(habits::celebrated); onHabits() })
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LendTile(p, onPeople, Modifier.weight(1f).fillMaxHeight())
-            GoalsTile(g, onGoals, Modifier.weight(1f).fillMaxHeight())
+            SplitTile(sp.orEmpty(), currency, onSplits, Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
@@ -423,60 +424,34 @@ private fun SplitGauge(inMinor: Long, outMinor: Long, modifier: Modifier) {
     }
 }
 
+/**
+ * Split: only a summary here (how many are open, a few faces, what's coming back). Tapping it opens
+ * every split.
+ */
 @Composable
-private fun GoalsTile(g: com.homeboundlabs.trace.ui.goals.GoalsUi, onOpen: () -> Unit, modifier: Modifier) {
-    val active = g.goals.filter { !it.done }
-    val saved = active.sumOf { it.savedMinor }
-    val target = active.sumOf { it.targetMinor }
-    val frac = if (target <= 0) 0f else (saved.toFloat() / target).coerceIn(0f, 1f)
-    val top = active.firstOrNull { !it.reached } ?: active.firstOrNull()
-    GlanceTile("Savings goals", Color(0xFF4F8BFF), { Offset(it.width * 0.5f, it.height * 0.42f) }, modifier, onOpen) {
+private fun SplitTile(all: List<SplitWithMembers>, currency: String, onOpen: () -> Unit, modifier: Modifier) {
+    val open = all.filter { !it.settled }
+    val back = open.sumOf { it.openMinor.coerceAtLeast(0) }
+    val owe = open.sumOf { (-it.openMinor).coerceAtLeast(0) }
+    val faces = open.flatMap { s -> if (s.split.iPaid) s.members.filter { it.paidAt == null }.map { it.avatar } else listOf(s.split.payerAvatar) }.distinct()
+    GlanceTile("Split", Orange, { Offset(it.width * 0.5f, it.height * 0.45f) }, modifier, onOpen) {
         Column(Modifier.fillMaxHeight()) {
-            TileHeader(TraceIcons.Piggy, Blue, "Goals", if (active.isEmpty()) "None yet" else "${active.size} saving")
-            if (top == null) {
-                Text("Save up for something", style = ts(13, 500, TraceColors.Muted), modifier = Modifier.padding(top = 14.dp))
+            TileHeader(TraceIcons.Table, Orange, "Split", if (open.isEmpty()) "Nothing open" else "${open.size} open")
+            if (open.isEmpty()) {
+                Text("Clink phones to split a bill", style = ts(13, 500, TraceColors.Muted), modifier = Modifier.padding(top = 14.dp))
                 Spacer(Modifier.weight(1f))
-                BottomRow { Text("+ Start a goal", style = ts(12, 700, Blue)) }
+                BottomRow { Text("+ New split", style = ts(12, 700, Orange)) }
             } else {
-                // The pot shows the overall level across active goals.
-                Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
-                    Gullak(top.copy(savedMinor = saved, targetMinor = target.coerceAtLeast(1), argb = 0xFF4F8BFF), size = 52.dp)
-                }
-                GlowBar(frac, Modifier.fillMaxWidth().padding(top = 8.dp))
-                Text(
-                    "${(frac * 100).roundToInt()}% of ${currencyShort(target, g.currency)}", style = ts(11, 500, Blue), maxLines = 1,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
+                Box(Modifier.padding(top = 14.dp)) { AvatarStack(faces, size = 28.dp) }
                 Spacer(Modifier.weight(1f).height(10.dp))
-                BottomRow { BigValue(currencyShort(saved, g.currency), size = 23) }
+                Text(if (back > 0) "you will get" else "you will give", style = ts(11, 500, TraceColors.Muted))
+                BottomRow { BigValue(currencyShort(if (back > 0) back else owe, currency), size = 23) }
             }
         }
     }
 }
 
 private fun currencyShort(minor: Long, currency: String) = currency + shortAmount(minor)
-
-/** A thin bar with a soft glow under the filled part and a ring knob at its end. */
-@Composable
-private fun GlowBar(fraction: Float, modifier: Modifier) {
-    val dark = TraceColors.isDark
-    val blue = Color(0xFF4F8BFF)
-    Canvas(modifier.height(10.dp)) {
-        val h = 6.dp.toPx()
-        val cy = size.height / 2
-        val end = size.width * fraction
-        drawLine(Track, Offset(h / 2, cy), Offset(size.width - h / 2, cy), h, StrokeCap.Round)
-        if (fraction > 0f) {
-            glow(blue, if (dark) 0.6f else 0.35f, 6.dp.toPx()) { cv, p ->
-                p.strokeWidth = h * 2; p.strokeCap = android.graphics.Paint.Cap.ROUND
-                cv.drawLine(h / 2, cy, end, cy, p)
-            }
-            drawLine(Brush.horizontalGradient(listOf(blue.copy(alpha = 0.35f), blue), 0f, end), Offset(h / 2, cy), Offset(end.coerceAtLeast(h / 2), cy), h, StrokeCap.Round)
-            drawCircle(if (dark) Color(0xFF1B1D22) else Color.White, 5.dp.toPx(), Offset(end.coerceIn(5.dp.toPx(), size.width - 5.dp.toPx()), cy))
-            drawCircle(blue, 5.dp.toPx(), Offset(end.coerceIn(5.dp.toPx(), size.width - 5.dp.toPx()), cy), style = Stroke(2.dp.toPx()))
-        }
-    }
-}
 
 /* ---------------- categories ---------------- */
 

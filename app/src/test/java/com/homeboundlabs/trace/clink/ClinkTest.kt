@@ -13,7 +13,10 @@ import kotlin.random.Random
 class ClinkMessageTest {
     private val all = listOf(
         ClinkMessage.Join(-123456, "Priya"),
+        ClinkMessage.Join(5, "Rahul", avatar = 7),
         ClinkMessage.Seat(42, 7, 1_200_00, "Nikhil"),
+        ClinkMessage.Seat(42, 7, 1_200_00, "Asha", hostAvatar = 3, title = "Food"),
+        ClinkMessage.Hello(0, "Asha", 10),
         ClinkMessage.Ready(42, 7),
         ClinkMessage.Share(42, 7, 300_00, 4, 1_200_00),
         ClinkMessage.Ack(42, 7),
@@ -26,7 +29,7 @@ class ClinkMessageTest {
     @Test fun `frames fit the tune`() {
         val big = ClinkMessage.Share(Int.MAX_VALUE, Int.MIN_VALUE, (1L shl 40) - 1, 12, (1L shl 40) - 1)
         assertTrue(big.encode().size <= Frame.MAX_BODY + 3)
-        assertTrue(ClinkMessage.Seat(1, 2, 3, "A very long name indeed").encode().size <= Frame.MAX_BODY + 3)
+        assertTrue(ClinkMessage.Seat(1, 2, 3, "A very long name indeed", 255, "A very long category").encode().size <= Frame.MAX_BODY + 3)
     }
 
     @Test fun `long names are cut on a character boundary`() {
@@ -214,5 +217,23 @@ class SplitRoundTest {
         val g = SplitRound.Guest(9, "Priya")
         assertNull(g.onHeard(ClinkMessage.Share(1, 9, 50_00, 2, 100_00)))
         assertEquals(SplitRound.Guest.State.Idle, g.state)
+    }
+
+    @Test fun `the payer's avatar and what the bill was for reach the friend`() {
+        val host = SplitRound.Host(1, "Asha", 900_00, requireBump = false, hostAvatar = 4, title = "Travel")
+        val g = SplitRound.Guest(9, "Priya", avatar = 2)
+        val join = g.onBump() as ClinkMessage.Join
+        assertEquals(2, join.avatar)
+        g.onHeard(host.onHeard(join, 0).reply!!)
+        assertEquals(2, host.seats.single().avatar)
+        val joined = g.state as SplitRound.Guest.State.Joined
+        assertEquals(4, joined.hostAvatar)
+        assertEquals("Travel", joined.title)
+        host.cheers()
+        g.onHeard(host.shares().single())
+        val done = g.state as SplitRound.Guest.State.Done
+        assertEquals(450_00, done.share)
+        assertEquals(4, done.hostAvatar)
+        assertEquals("Travel", done.title)
     }
 }

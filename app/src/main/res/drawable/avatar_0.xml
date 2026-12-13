@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar 0: a simple ink drawing a person picks for themselves. Only its number ever leaves the phone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+  <group>
+    <clip-path android:pathData="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z"/>
+    <path android:pathData="M0,0h100v100h-100Z" android:fillColor="#FFE6D8"/>
+    <path android:pathData="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" android:fillColor="#16181D"/>
+    <path android:pathData="M20 104c2-17 14-26 30-26s28 9 30 26" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M44 66v12q6 4 12 0V66" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M34.0,48.0a16.0,18.5 0 1,0 32.0,0a16.0,18.5 0 1,0 -32.0,0Z" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" android:fillColor="#16181D"/>
+    <path android:pathData="M42.1,50.0a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" android:fillColor="#16181D"/>
+    <path android:pathData="M54.6,50.0a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" android:fillColor="#16181D"/>
+    <path android:pathData="M49 52.5q-1.5 3.5 1.5 4" android:fillColor="#00000000" android:strokeColor="#16181D" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M45 60.5q5 3.5 10 0" android:fillColor="#00000000" android:strokeColor="#16181D" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+  </group>
+</vector>

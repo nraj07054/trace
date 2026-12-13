@@ -46,6 +46,9 @@ object TraceIcons {
     val Calendar = stroke("M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3.5v4M16 3.5v4", 2f)
     val Flame = stroke("M12 3c.8 3.4 5 5.6 5 10.2a5 5 0 0 1-10 0c0-2.3 1.1-3.8 2.4-5 .3 1.6.9 2.7 1.9 3.3C11.6 8.6 11.2 5.6 12 3z", 2f)
     val Swap = stroke("M4 8.5h15l-4-4M20 15.5H5l4 4", 2f)
+    /** A round table with four seats, for Split. */
+    val Table = stroke("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2", 2f)
+    val Pencil = stroke("M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", 2f)
     val Piggy = stroke("M4.5 11.5A7 6 0 0 1 17 8.2h2.5v3.2l-1.4.9a6.3 6.3 0 0 1-2.6 3.6V19h-3v-1.5a8.6 8.6 0 0 1-3 0V19h-3v-2.9a6.2 6.2 0 0 1-2-4.6zM15.5 10.8h.01M9.2 7.6a3.2 3.2 0 0 1 4 0", 2f)
 
     private val iconCache = HashMap<String, ImageVector>()

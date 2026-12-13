@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;color:#0E0F12}
+.wrap{display:flex;gap:34px;padding:34px 40px 0}
+.cap{font-size:13px;font-weight:500;color:#4A4F5C;margin:0 0 10px 6px}.cap b{color:#0E0F12}
+.ph{width:340px;height:720px;border-radius:40px;padding:16px 18px 20px;position:relative;overflow:hidden;box-sizing:border-box;box-shadow:0 20px 50px rgba(14,15,18,.10);background:#FDFCFB}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:0 8px 12px;position:relative;z-index:3}
+.row{display:flex;align-items:center}.hdr{position:relative;z-index:3}
+.cir{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);font-size:15px;font-weight:700;color:#4A4F5C}
+.mu{font-size:12px;color:#6B7080}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);color:#4A4F5C}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;font-size:15px;font-weight:700}
+.k{background:#0E0F12;color:#fff;box-shadow:0 10px 26px rgba(14,15,18,.22)}
+.amt{font-weight:700;letter-spacing:-1.2px}
+.blob{position:absolute;border-radius:50%;filter:blur(48px);pointer-events:none;z-index:0}
+.bottom{position:absolute;left:18px;right:18px;bottom:22px;z-index:4}
+.table{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.82) 0%,rgba(255,255,255,.7) 48%,rgba(255,255,255,.32) 64%,rgba(255,255,255,0) 71%);border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2}
+.seat .av{margin:0 auto}
+.seat b{display:block;font-size:12.5px;margin-top:6px;white-space:nowrap}.seat span{display:block;font-size:11px;line-height:1.35;color:#8A8F9C;font-weight:600;white-space:nowrap}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.pa{width:100%;height:100%;display:block}
+.tick{position:absolute;top:-4px;right:-6px;width:22px;height:22px;border-radius:50%;background:#1F8A50;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.hint{margin:0 auto;width:fit-content;font-size:13px;font-weight:700;color:#C2410C;background:rgba(255,241,234,.8);backdrop-filter:blur(12px);border:1px solid #FFD9C6;padding:13px 20px;border-radius:999px;white-space:nowrap}
+.card{border:1.5px solid #E1E4EA;border-radius:22px;padding:16px;background:#fff;box-sizing:border-box}
+.card b{font-size:14px;white-space:nowrap}
+.bar{flex:1;border-radius:8px;background:#E6E8EC;display:block}.bar.m{background:#A9D8CF}.bar.o{background:#FF7A45}
+.nav{position:absolute;left:18px;right:18px;bottom:22px;gap:12px}
+.navp{flex:1;height:60px;border-radius:30px;background:#F1F2F5;padding:0 8px;justify-content:space-around;font-size:13px;font-weight:600;color:#6B7080}
+.navp .on{background:#fff;color:#0E0F12;padding:9px 16px;border-radius:20px;font-weight:700}
+.fab{width:60px;height:60px;border-radius:50%;background:#0E0F12;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:absolute;left:18px;right:18px;bottom:96px;z-index:2}
+.key{height:56px;border-radius:18px;background:rgba(255,255,255,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600}
+.scrim{position:absolute;inset:0;background:rgba(14,15,18,.18);backdrop-filter:blur(3px);z-index:5}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;border-radius:32px;padding:14px 18px 18px;background:rgba(255,255,255,.88);backdrop-filter:blur(24px);border:1.5px solid rgba(255,255,255,.95);z-index:6;box-shadow:0 -10px 40px rgba(14,15,18,.12)}
+.grab{display:block;width:40px;height:4px;border-radius:2px;background:#D6D9E0;margin:0 auto}
+.ic{width:34px;height:34px;border-radius:50%;background:#F1F2F5;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ph.dark{background:#0F1013;color:#fff}
+.dark .mu,.dark .seat span{color:#9A9FAC}
+.dark .cir,.dark .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#D7DAE1}
+.dark .table{background:radial-gradient(circle,rgba(255,255,255,.10) 0%,rgba(255,255,255,.07) 48%,rgba(255,255,255,.03) 64%,rgba(255,255,255,0) 71%)}
+.dark .table .amt{color:#F4F5F7}
+.dark .chair .av{background:rgba(255,255,255,.05);border-color:#3A3D46}
+.note{font-size:13px;line-height:1.55;color:#4A4F5C;margin:26px 46px 34px;width:1420px}
+
+.table{box-shadow:none!important}
+.table .amt{font-weight:600;color:#23252B;letter-spacing:-.8px}
+.table .mu{color:#7A7F8C}
+
+.dn{font-size:11px;font-weight:800;color:#C2410C;letter-spacing:1.4px;text-transform:uppercase;background:rgba(255,237,226,.9);padding:4px 10px;border-radius:999px}
+.dark .dn{color:#FFB08E;background:rgba(255,122,69,.16)}
+.tile{flex:1;min-width:0;height:170px;display:flex;flex-direction:column}
+.tile .mu{margin-top:2px}
+.stack{display:flex;margin-top:12px}.stack .av{margin-right:-8px}
+.tv{font-size:21px;font-weight:600;margin-top:auto;letter-spacing:-.4px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF7A45;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 3px rgba(255,122,69,.18)}
+.tick.pair{background:#fff;color:#0E0F12;font-size:10px;border-color:#fff;box-shadow:0 2px 6px rgba(14,15,18,.15)}
+.seat{position:absolute}
+
+@keyframes drift{0%,100%{transform:translate(-50%,-50%)}33%{transform:translate(calc(-50% + 4px),calc(-50% - 5px))}66%{transform:translate(calc(-50% - 3px),calc(-50% + 3px))}}
+.seat{animation:drift 7s ease-in-out infinite}
+.seat:nth-of-type(2n){animation-duration:9s;animation-delay:-2s}
+.seat:nth-of-type(3n){animation-duration:8s;animation-delay:-4s}
+.chair{opacity:.75}
+.chair .av{width:40px!important;height:40px!important}
+.chair{animation:roam 11s ease-in-out infinite!important}
+@keyframes roam{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% + 14px),calc(-50% - 10px))}50%{transform:translate(calc(-50% - 6px),calc(-50% - 16px))}75%{transform:translate(calc(-50% - 14px),calc(-50% + 6px))}}
+.sub{font-size:12px;color:#6B7080;margin:-4px 0 12px 6px;width:340px;line-height:1.45}
+.cap{font-size:14px!important}
+.prog{height:4px;border-radius:3px;background:#F0F1F4;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:#3DBE7A;border-radius:3px}
+.pc{flex:none;width:58px;text-align:center}.pc .av{margin:0 auto}.pc b{display:block;font-size:12px;margin-top:5px}.pc span{display:block;font-size:12px;font-weight:700;color:#1F8A50}.pc em{display:block;font-style:normal;font-size:10.5px;color:#8A8F9C}
+.tile{height:auto!important;min-height:150px}
+.seg{display:flex;gap:4px;background:#F1F2F5;border-radius:14px;padding:4px;margin-top:18px}.seg span{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:#6B7080;padding:8px 0;border-radius:10px}.seg .on{background:#fff;color:#0E0F12;box-shadow:0 2px 6px rgba(14,15,18,.06)}
+.mc{flex:none;width:126px;height:150px;border:1.5px solid #E1E4EA;border-radius:20px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column}.mc .stack{margin-top:10px}
+.note{width:1080px}</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="cc"><circle cx="50" cy="50" r="50"/></clipPath>
+ <symbol id="asha" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="priya" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#E3E9FF"/>
+  <circle cx="50" cy="20" r="9" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" fill="#16181D"/><circle cx="50" cy="40.5" r="1.5" fill="#E0465B"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="rahul" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/><path d="M35 56c2 9 8 13 15 13s13-4 15-13c-3 3-8 5-15 5s-12-2-15-5z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="kabir" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFF1D2"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+<symbol id="arjun" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#E3E9FF"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="zoya" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <g fill="none" stroke="#16181D" stroke-width="2"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="dev" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol><symbol id="meera" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFF1D2"/>
+  <circle cx="50" cy="20" r="9" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" fill="#16181D"/><circle cx="50" cy="40.5" r="1.5" fill="#E0465B"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="nisha" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#EDE3FF"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <g fill="none" stroke="#16181D" stroke-width="2"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol><symbol id="om" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol><symbol id="sam" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol></defs></svg><div class="wrap"><div><p class="cap">1 · <b>Open splits list</b></p><p class="sub">Each split is one row: who, how many have paid, what's left. Tiles stay small.</p><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="font-size:24px;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></b><div class="av" style="width:38px;height:38px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div></div>
+ <div class="card" style="margin-top:16px;height:176px"><div style="font-size:19px;font-weight:700;color:#8A8F9C;line-height:1.25">Spent this week,<br><span style="color:#0E0F12">₹6,903</span></div>
+ <div class="row" style="gap:12px;align-items:flex-end;height:76px;margin-top:12px;padding:0 6px"><i class="bar" style="height:14%"></i><i class="bar m" style="height:90%"></i><i class="bar m" style="height:66%"></i><i class="bar m" style="height:58%"></i><i class="bar o" style="height:20%"></i><i class="bar" style="height:10%"></i><i class="bar" style="height:10%"></i></div></div><div class="row" style="gap:10px;margin-top:12px;align-items:stretch"><div class="card tile"><b>⇄ Lend</b><div class="mu">2 people</div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div></div><div class="tv">+₹700</div><div class="mu">to get back</div></div><div class="card tile"><b>Split <i class="live"></i></b><div class="mu">3 open</div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#arjun"/></svg></div></div><div class="tv">₹1,450</div><div class="mu">coming back</div></div></div><div class="card" style="margin-top:12px;padding:12px 14px 6px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="font-size:14px">Open splits</b><span class="mu">+₹1,450 to come back</span></div>
+ <div class="row" style="gap:10px;padding:9px 0;border-top:1px solid #F0F1F4"><div class="stack"><div class="av" style="width:26px;height:26px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:26px;height:26px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div></div><div style="flex:1;min-width:0;margin-left:6px"><b style="font-size:13px">Dinner</b><div class="mu" style="font-size:11px">Fri · 3 of you</div><div class="prog"><i style="width:50%"></i></div></div><div style="text-align:right"><b style="font-size:13px">₹800</b><div class="mu" style="font-size:11px">1/2 paid</div></div></div><div class="row" style="gap:10px;padding:9px 0;border-top:1px solid #F0F1F4"><div class="stack"><div class="av" style="width:26px;height:26px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div></div><div style="flex:1;min-width:0;margin-left:6px"><b style="font-size:13px">Cab to airport</b><div class="mu" style="font-size:11px">Today · 2 of you</div><div class="prog"><i style="width:0%"></i></div></div><div style="text-align:right"><b style="font-size:13px">₹250</b><div class="mu" style="font-size:11px">0/1 paid</div></div></div><div class="mu" style="padding:8px 0 6px;border-top:1px solid #F0F1F4;color:#C2410C;font-weight:700">+1 more · Movie ›</div></div><div class="row nav"><div class="row navp"><span class="on">Home</span><span>Insights</span><span>Settings</span></div><div class="fab">+</div></div></div></div><div><p class="cap">2 · <b>Stacked cards</b></p><p class="sub">Splits pile up like a deck. The newest is on top; swipe to see the rest.</p><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="font-size:24px;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></b><div class="av" style="width:38px;height:38px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div></div>
+ <div class="card" style="margin-top:16px;height:176px"><div style="font-size:19px;font-weight:700;color:#8A8F9C;line-height:1.25">Spent this week,<br><span style="color:#0E0F12">₹6,903</span></div>
+ <div class="row" style="gap:12px;align-items:flex-end;height:76px;margin-top:12px;padding:0 6px"><i class="bar" style="height:14%"></i><i class="bar m" style="height:90%"></i><i class="bar m" style="height:66%"></i><i class="bar m" style="height:58%"></i><i class="bar o" style="height:20%"></i><i class="bar" style="height:10%"></i><i class="bar" style="height:10%"></i></div></div><div style="position:relative;margin-top:22px;height:172px">
+ <div class="card" style="position:absolute;left:24px;right:24px;top:-14px;height:150px;opacity:.55;transform:scale(.94)"></div>
+ <div class="card" style="position:absolute;left:12px;right:12px;top:-7px;height:150px;opacity:.8;transform:scale(.97)"></div>
+ <div class="card" style="position:absolute;left:0;right:0;top:0;height:166px;box-shadow:0 10px 30px rgba(14,15,18,.07)">
+  <div class="row" style="justify-content:space-between"><b>Split <i class="live"></i></b><span class="pill" style="background:#F1F2F5!important">1 of 3</span></div>
+  <div class="row" style="gap:12px;margin-top:12px"><div class="stack"><div class="av" style="width:34px;height:34px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:34px;height:34px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div></div><div style="margin-left:6px"><b style="font-size:16px">Dinner · ₹1,200</b><div class="mu">Fri · Rahul paid, Priya hasn't</div></div></div>
+  <div class="prog" style="margin-top:14px;height:6px"><i style="width:50%"></i></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><span class="mu">₹400 of ₹800 back</span><span class="mu" style="color:#C2410C;font-weight:700">swipe for Cab, Movie ›</span></div></div></div><div class="row nav"><div class="row navp"><span class="on">Home</span><span>Insights</span><span>Settings</span></div><div class="fab">+</div></div></div></div><div><p class="cap">3 · <b>Who owes you</b></p><p class="sub">Forget the bills; just the people. Each face shows what they owe and for what.</p><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="font-size:24px;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></b><div class="av" style="width:38px;height:38px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div></div>
+ <div class="card" style="margin-top:16px;height:176px"><div style="font-size:19px;font-weight:700;color:#8A8F9C;line-height:1.25">Spent this week,<br><span style="color:#0E0F12">₹6,903</span></div>
+ <div class="row" style="gap:12px;align-items:flex-end;height:76px;margin-top:12px;padding:0 6px"><i class="bar" style="height:14%"></i><i class="bar m" style="height:90%"></i><i class="bar m" style="height:66%"></i><i class="bar m" style="height:58%"></i><i class="bar o" style="height:20%"></i><i class="bar" style="height:10%"></i><i class="bar" style="height:10%"></i></div></div><div class="row" style="gap:10px;margin-top:12px;align-items:stretch"><div class="card tile"><b>⇄ Lend</b><div class="mu">2 people</div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div></div><div class="tv">+₹700</div><div class="mu">to get back</div></div><div class="card tile"><b>Split <i class="live"></i></b><div class="mu">3 open</div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#arjun"/></svg></div></div><div class="tv">₹1,450</div><div class="mu">coming back</div></div></div><div class="card" style="margin-top:12px;padding:14px 0 12px"><div class="row" style="justify-content:space-between;padding:0 14px"><b style="font-size:14px">Owe you</b><span class="mu">₹1,450 · 3 splits</span></div>
+ <div class="row" style="gap:6px;margin-top:12px;padding:0 10px;overflow:hidden"><div class="pc"><div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><b>Priya</b><span>₹400</span><em>Dinner</em></div><div class="pc"><div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div><b>Meera</b><span>₹250</span><em>Cab</em></div><div class="pc"><div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><b>Rahul</b><span>₹400</span><em>Dinner</em></div><div class="pc"><div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#zoya"/></svg></div><b>Zoya</b><span>₹100</span><em>Movie</em></div><div class="pc"><div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#arjun"/></svg></div><b>Arjun</b><span>₹300</span><em>Movie</em></div></div></div><div class="row nav"><div class="row navp"><span class="on">Home</span><span>Insights</span><span>Settings</span></div><div class="fab">+</div></div></div></div><div><p class="cap">4 · <b>Mini cards</b></p><p class="sub">One small card per split, side by side; swipe for more. Each shows who, how much and how many paid.</p><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="row" style="justify-content:space-between;margin-top:4px"><b style="font-size:24px;letter-spacing:-.6px">Trace<span style="color:#FF7A45">.</span></b><div class="av" style="width:38px;height:38px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div></div>
+ <div class="card" style="margin-top:16px;height:176px"><div style="font-size:19px;font-weight:700;color:#8A8F9C;line-height:1.25">Spent this week,<br><span style="color:#0E0F12">₹6,903</span></div>
+ <div class="row" style="gap:12px;align-items:flex-end;height:76px;margin-top:12px;padding:0 6px"><i class="bar" style="height:14%"></i><i class="bar m" style="height:90%"></i><i class="bar m" style="height:66%"></i><i class="bar m" style="height:58%"></i><i class="bar o" style="height:20%"></i><i class="bar" style="height:10%"></i><i class="bar" style="height:10%"></i></div></div><div class="row" style="justify-content:space-between;margin-top:16px"><b style="font-size:14px">Splits <i class="live"></i></b><span class="mu">₹1,450 coming back</span></div>
+<div class="row" style="gap:10px;margin-top:10px;margin-right:-18px;overflow:hidden"><div class="mc" style="background:linear-gradient(160deg,#FFF1EA,#fff 75%)"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Dinner</b><span class="mu" style="font-size:10.5px">Fri</span></div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div></div><div style="font-size:18px;font-weight:600;margin-top:auto;letter-spacing:-.3px">₹800</div><div class="prog"><i style="width:50%"></i></div><div class="mu" style="font-size:10.5px;margin-top:4px">1 of 2 paid</div></div><div class="mc" style="background:linear-gradient(160deg,#EEF3FF,#fff 75%)"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Cab</b><span class="mu" style="font-size:10.5px">Today</span></div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div></div><div style="font-size:18px;font-weight:600;margin-top:auto;letter-spacing:-.3px">₹250</div><div class="prog"><i style="width:0%"></i></div><div class="mu" style="font-size:10.5px;margin-top:4px">0 of 1 paid</div></div><div class="mc" style="background:linear-gradient(160deg,#ECF8F1,#fff 75%)"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Movie</b><span class="mu" style="font-size:10.5px">Sun</span></div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#arjun"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#zoya"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div></div><div style="font-size:18px;font-weight:600;margin-top:auto;letter-spacing:-.3px">₹400</div><div class="prog"><i style="width:66%"></i></div><div class="mu" style="font-size:10.5px;margin-top:4px">2 of 3 paid</div></div></div>
+<div class="row" style="gap:10px;margin-top:12px;align-items:stretch"><div class="card tile" style="min-height:0;flex-direction:row;align-items:center;gap:10px"><b>⇄ Lend</b><div class="mu">2 people</div><div class="stack"><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div class="av" style="width:24px;height:24px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div></div><div class="tv" style="margin:0 0 0 auto">+₹700</div></div></div><div class="row nav"><div class="row navp"><span class="on">Home</span><span>Insights</span><span>Settings</span></div><div class="fab">+</div></div></div></div><div><p class="cap">5 · <b>Tap Split</b></p><p class="sub">All your splits in one place: a count on each tab, open ones first, settled ones a tab away.</p><div class="ph"><div class="sb">9:41<span>●●● ▮</span></div><div class="row" style="justify-content:space-between;margin-top:4px"><div class="cir">‹</div><b style="font-size:16px">Splits</b><div style="width:38px"></div></div>
+<div style="text-align:center;margin-top:16px"><div class="mu">Coming back to you</div><div style="font-size:34px;font-weight:700;letter-spacing:-1px;margin-top:2px">₹1,450</div><div class="mu" style="margin-top:2px">from 6 people · 3 open splits</div></div>
+<div class="seg"><span class="on">Open · 3</span><span>Settled · 12</span></div><div class="card" style="padding:13px 14px;margin-top:10px;background:linear-gradient(150deg,#FFF1EA,#fff 60%)"><div class="row" style="gap:10px"><div class="stack"><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div></div><div style="flex:1;min-width:0;margin-left:6px"><b style="font-size:14px">Dinner</b><div class="mu" style="font-size:11.5px">Fri · 3 of you</div></div><div style="text-align:right"><b style="font-size:15px">₹800</b><div class="mu" style="font-size:11px">1 of 2 paid</div></div></div><div class="prog" style="margin-top:10px"><i style="width:50%"></i></div><div class="mu" style="font-size:11px;margin-top:6px">Rahul paid · Priya owes ₹400</div></div><div class="card" style="padding:13px 14px;margin-top:10px;background:linear-gradient(150deg,#EEF3FF,#fff 60%)"><div class="row" style="gap:10px"><div class="stack"><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#meera"/></svg></div></div><div style="flex:1;min-width:0;margin-left:6px"><b style="font-size:14px">Cab to airport</b><div class="mu" style="font-size:11.5px">Today · 2 of you</div></div><div style="text-align:right"><b style="font-size:15px">₹250</b><div class="mu" style="font-size:11px">0 of 1 paid</div></div></div><div class="prog" style="margin-top:10px"><i style="width:0%"></i></div><div class="mu" style="font-size:11px;margin-top:6px">Meera owes ₹250</div></div><div class="card" style="padding:13px 14px;margin-top:10px;background:linear-gradient(150deg,#ECF8F1,#fff 60%)"><div class="row" style="gap:10px"><div class="stack"><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#arjun"/></svg></div><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#zoya"/></svg></div><div class="av" style="width:30px;height:30px;box-shadow:0 0 0 2.5px #fff"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div></div><div style="flex:1;min-width:0;margin-left:6px"><b style="font-size:14px">Movie</b><div class="mu" style="font-size:11.5px">Sun · 4 of you</div></div><div style="text-align:right"><b style="font-size:15px">₹400</b><div class="mu" style="font-size:11px">2 of 3 paid</div></div></div><div class="prog" style="margin-top:10px"><i style="width:66%"></i></div><div class="mu" style="font-size:11px;margin-top:6px">Kabir, Arjun paid · Zoya owes ₹100</div></div><div class="bottom"><div class="btn k">+ New split</div></div></div></div></div>
+<p class="note">With several splits open, one "+₹800" stops making sense. Option 1 keeps the Split tile as the total and adds a short list of open splits with how many have paid. Option 2 stacks the splits as cards you swipe through. Option 3 drops bills and shows the people who owe you, each with their amount. Option 4 gives each split its own mini card in a swipeable row.</p></body></html>

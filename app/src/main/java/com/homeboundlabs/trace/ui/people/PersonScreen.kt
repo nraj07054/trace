@@ -139,8 +139,8 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
             )
             Text(
                 when {
-                    bal > 0 -> "${person?.name} owes you"
-                    bal < 0 -> "You owe ${person?.name}"
+                    bal > 0 -> "You will get from ${person?.name}"
+                    bal < 0 -> "You will give ${person?.name}"
                     ui.entries.isEmpty() -> "Nothing yet"
                     else -> "All settled 🙌"
                 },
@@ -155,8 +155,8 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SecondaryButton("I gave", Modifier.weight(1f), TraceIcons.ArrowUp, TraceColors.Negative) { sheet = Sheet.Entry(gave = true) }
-            SecondaryButton("I got", Modifier.weight(1f), TraceIcons.ArrowDown, TraceColors.Positive) { sheet = Sheet.Entry(gave = false) }
+            SecondaryButton("You gave", Modifier.weight(1f), TraceIcons.ArrowUp, TraceColors.Negative) { sheet = Sheet.Entry(gave = true) }
+            SecondaryButton("You got", Modifier.weight(1f), TraceIcons.ArrowDown, TraceColors.Positive) { sheet = Sheet.Entry(gave = false) }
         }
 
         if (bal > 0) {
@@ -166,7 +166,7 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
                 SecondaryButton("Got it back", Modifier.weight(1f), TraceIcons.Check, TraceColors.Positive) { vm.settle("Paid back to you") }
             }
         } else if (bal < 0) {
-            com.homeboundlabs.trace.ui.components.PrimaryButton("I paid it back") {
+            com.homeboundlabs.trace.ui.components.PrimaryButton("Paid it back") {
                 val owed = -bal
                 vm.settle("Paid back")
                 sheet = Sheet.PaidBack(owed, "")
@@ -195,7 +195,11 @@ fun PersonScreen(onBack: () -> Unit, vm: PersonViewModel = viewModel()) {
         Sheet.Request -> person?.let {
             RequestSheet(ui, it, initialTone = vm.tone, onTone = { t -> vm.tone = t }, onSaveUpi = vm::setUpiId, onDismiss = { sheet = null })
         }
-        Sheet.Qr -> person?.let { QrDialog(ui, it, onSaveUpi = vm::setUpiId, onDismiss = { sheet = null }) }
+        // No UPI ID yet: ask for it first; once saved, the QR shows straight away.
+        Sheet.Qr -> person?.let {
+            if (com.homeboundlabs.trace.data.Upi.isValidId(ui.upiId)) QrDialog(ui, it, onDismiss = { sheet = null })
+            else UpiSheet(bal.coerceAtLeast(0), ui.currency, onSave = vm::setUpiId, onDismiss = { sheet = null })
+        }
         is Sheet.PaidBack -> person?.let { PaidBackSheet(it.name, s.amount, ui.currency, it.phone, onDismiss = { sheet = null }) }
         Sheet.Rename -> person?.let { p ->
             PersonSheet("Edit ${p.name}", p.name, p.phone, "Save", onSave = { n, ph -> vm.update(p, n, ph); sheet = null }, onDismiss = { sheet = null })

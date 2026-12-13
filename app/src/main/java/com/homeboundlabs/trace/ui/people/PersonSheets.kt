@@ -90,7 +90,7 @@ val QrIcon: ImageVector = ImageVector.Builder(defaultWidth = 24.dp, defaultHeigh
 
 private enum class Due(val label: String, val days: Long?) { None("No date", null), Week("In a week", 7), TwoWeeks("2 weeks", 14), Month("A month", 30) }
 
-/** "I gave" / "I got": amount, note and an optional reminder date. */
+/** "You gave" / "You got": amount, note and an optional reminder date. */
 @Composable
 internal fun EntrySheet(
     gave: Boolean,
@@ -115,8 +115,8 @@ internal fun EntrySheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceChip("I gave $name", isGave) { isGave = true }
-                ChoiceChip("I got from $name", !isGave) { isGave = false }
+                ChoiceChip("You gave $name", isGave) { isGave = true }
+                ChoiceChip("You got from $name", !isGave) { isGave = false }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -139,22 +139,6 @@ internal fun EntrySheet(
                 onSave(minor, isGave, note, dueAt)
             }
         }
-    }
-}
-
-/** Inline "add your UPI ID" field, shown the first time a QR is needed. */
-@Composable
-private fun UpiSetup(onSave: (String) -> Unit) {
-    var id by rememberSaveable { mutableStateOf("") }
-    val valid = Upi.isValidId(id)
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(TraceColors.InfoBg).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text("Add your UPI ID to put a pay QR on the card", style = ts(14, 700, TraceColors.Info))
-        Text("It's saved only on this phone. People scan the QR and their UPI app opens with the amount filled in.", style = ts(12, 500, TraceColors.Muted))
-        TextInput(id, { id = it.trim().take(60) }, "yourname@okaxis", capitalization = KeyboardCapitalization.None, keyboardType = KeyboardType.Email, error = id.isNotEmpty() && !valid)
-        PrimaryButton("Save UPI ID", enabled = valid) { onSave(id) }
     }
 }
 
@@ -253,7 +237,21 @@ internal fun RequestSheet(
                         )
                     }
                 } else {
-                    UpiSetup(onSaveUpi)
+                    var askUpi by rememberSaveable { mutableStateOf(false) }
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(16.dp))
+                            .tap(label = "Add your UPI ID") { askUpi = true }.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        QrTile(rememberUpiQr("yourname@upi", "Trace", 0, px = 200), 40.dp, Modifier.border(1.dp, CardBorder, RoundedCornerShape(5.dp)))
+                        Column(Modifier.weight(1f)) {
+                            Text("Add a pay QR", style = ts(15, 700))
+                            Text("Add your UPI ID", style = ts(12, 500, TraceColors.Muted))
+                        }
+                        Text("›", style = ts(20, 700, TraceColors.Muted))
+                    }
+                    if (askUpi) UpiSheet(amount, ui.currency, onSave = { onSaveUpi(it); askUpi = false }, onDismiss = { askUpi = false })
                 }
             }
 
@@ -278,7 +276,7 @@ private fun CardPreview(bmp: Bitmap?, fallbackRatio: Float) {
 
 /** Full-screen QR at full brightness, for paying in person: the friend scans it straight off this phone. */
 @Composable
-internal fun QrDialog(ui: PersonUi, person: Person, onSaveUpi: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun QrDialog(ui: PersonUi, person: Person, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val amount = ui.balance.coerceAtLeast(0)
     val upi = ui.upiId.takeIf { Upi.isValidId(it) }
@@ -314,8 +312,6 @@ internal fun QrDialog(ui: PersonUi, person: Person, onSaveUpi: (String) -> Unit,
                 Image(qr!!.asImageBitmap(), "Payment QR code", Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(1f))
                 Text("Scan with any UPI app", style = ts(15, 700, Color(0xFF0E0F12)))
                 Text(upi ?: "", style = ts(13, 600, Color(0xFF6B7080)))
-            } else if (upi == null) {
-                Box(Modifier.widthIn(max = 420.dp)) { UpiSetup(onSaveUpi) }
             }
             SecondaryButton("Done", Modifier.widthIn(min = 160.dp), color = Color(0xFF0E0F12)) { onDismiss() }
         }

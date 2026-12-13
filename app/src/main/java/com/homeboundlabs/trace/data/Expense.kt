@@ -72,8 +72,8 @@ interface ExpenseDao {
 }
 
 @Database(
-    entities = [Expense::class, Category::class, Person::class, LedgerEntry::class, NoSpendDay::class, Goal::class],
-    version = 7, exportSchema = true,
+    entities = [Expense::class, Category::class, Person::class, LedgerEntry::class, NoSpendDay::class, Goal::class, Split::class, SplitMember::class],
+    version = 8, exportSchema = true,
 )
 abstract class TraceDatabase : RoomDatabase() {
     abstract fun expenses(): ExpenseDao
@@ -81,6 +81,7 @@ abstract class TraceDatabase : RoomDatabase() {
     abstract fun ledger(): LedgerDao
     abstract fun habits(): HabitDao
     abstract fun goals(): GoalDao
+    abstract fun splits(): SplitDao
 }
 
 /** Built-in categories as SQL inserts, used by the v4 migration and by fresh installs. */

@@ -29,6 +29,14 @@ class Prefs(context: Context) {
         sp.edit().putString(KEY_NAME, value).apply(); _name.value = value
     }
 
+    private val _avatar = MutableStateFlow(sp.getInt(KEY_AVATAR, -1))
+    /** Which ink drawing the user picked for splits (an index into the avatar set), or -1 before they pick. */
+    val avatar: StateFlow<Int> = _avatar.asStateFlow()
+
+    fun setAvatar(value: Int) {
+        sp.edit().putInt(KEY_AVATAR, value).apply(); _avatar.value = value
+    }
+
     private val _themeMode = MutableStateFlow(ThemeMode.from(sp.getString(KEY_THEME, null)))
     /** Light, dark, or whatever the phone uses. */
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
@@ -122,6 +130,7 @@ class Prefs(context: Context) {
         const val KEY_CURRENCY = "currency"
         const val KEY_QUICK_ADD = "quick_add"
         const val KEY_NAME = "name"
+        const val KEY_AVATAR = "avatar"
         const val KEY_QUICK_CAT = "quick_cat"
         const val KEY_ASKED = "asked_notif"
         const val KEY_ASKED_MIC = "asked_mic"

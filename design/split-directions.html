@@ -1,0 +1,165 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Split: three directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;color:#0E0F12}
+.wrap{display:flex;gap:34px;padding:40px 40px 16px}
+.cap{font-size:15px;font-weight:800;margin:0 0 4px 6px}
+.sub{font-size:12.5px;color:#6B7080;margin:0 0 12px 6px;width:340px;line-height:1.45}
+.ph{width:340px;height:720px;border-radius:40px;padding:16px 18px 20px;position:relative;overflow:hidden;box-sizing:border-box;box-shadow:0 20px 50px rgba(14,15,18,.10);background:#fff}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:0 8px 12px;position:relative;z-index:3}
+.row{display:flex;align-items:center}
+.cir{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F1F2F5;font-size:15px;font-weight:700;color:#4A4F5C}
+.mu{font-size:12px;color:#6B7080}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:#F1F2F5;color:#4A4F5C}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;font-size:15px;font-weight:700}
+.k{background:#0E0F12;color:#fff}
+.amt{font-weight:700;letter-spacing:-1.2px}
+.glow{position:absolute;border-radius:50%;filter:blur(36px);pointer-events:none}
+.bottom{position:absolute;left:18px;right:18px;bottom:22px;z-index:3}
+.top{position:relative;z-index:3}
+/* 1 · orbs */
+.orb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.orb .fill{position:absolute;inset:-14%;border-radius:50%;filter:blur(14px)}
+.orb .face{position:relative;font-size:34px}
+.nm{position:absolute;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:700;white-space:nowrap}
+.nm span{display:block;font-size:11px;font-weight:600;color:#8A8F9C}
+.far{opacity:.5;filter:blur(1.2px)}
+/* 2 · receipt */
+.rc{border:1.5px solid #E1E4EA;border-radius:22px;background:#fff;position:relative}
+.perf{position:relative;height:0;border-top:2px dashed #E1E4EA;margin:0 18px}
+.perf::before,.perf::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #E1E4EA;box-sizing:border-box}
+.perf::before{left:-30px;clip-path:inset(0 0 0 50%)}.perf::after{right:-30px;clip-path:inset(0 50% 0 0)}
+.slip{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid #E1E4EA;border-radius:18px;background:#fff;margin-top:8px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.near{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1.5px dashed #D3D6DE;font-size:12px;font-weight:700;color:#8A8F9C}
+.near i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;opacity:.7}
+/* 3 · table */
+.table{position:absolute;left:50%;top:345px;transform:translate(-50%,-50%);width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBF8,#FFF1E8 70%);border:1.5px solid #F1DCCD;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.seat .av{width:58px;height:58px;font-size:30px;margin:0 auto;border:3px solid #fff;box-shadow:0 6px 16px rgba(14,15,18,.10)}
+.seat b{display:block;font-size:12px;margin-top:5px}
+.seat span{font-size:11px;color:#8A8F9C;font-weight:600}
+.chair{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px dashed #D3D6DE;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:.6}
+.note{font-size:13px;line-height:1.55;color:#4A4F5C;margin:6px 0 40px 46px;width:1100px}
+
+/* blur pass: soft colour blobs behind, frosted glass on top */
+.blob{position:absolute;border-radius:50%;filter:blur(48px);pointer-events:none;z-index:0}
+.ph>*:not(.blob){position:relative}
+.ph>.orb,.ph>.nm,.ph>.seat,.ph>.chair,.ph>.table,.ph>.bottom,.ph>.glow{position:absolute}
+.ph>.orb,.ph>.seat,.ph>.chair{z-index:2}
+.fg{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1.5px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 28px rgba(40,30,80,.07)}
+.cir,.pill{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9)}
+.perf{border-top-color:rgba(22,24,29,.12)}
+.perf::before,.perf::after{background:rgba(244,240,255,1);border-color:rgba(255,255,255,.9)}
+.table{background:rgba(255,255,255,.5)!important;backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1.5px solid rgba(255,255,255,.95)!important;box-shadow:0 12px 40px rgba(255,122,69,.12)}
+.seat .av{box-shadow:0 8px 22px rgba(40,30,80,.14)}
+.k{box-shadow:0 10px 26px rgba(14,15,18,.22)}
+.pa{width:1.8em;height:1.8em;display:block}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="cc"><circle cx="50" cy="50" r="50"/></clipPath>
+ <symbol id="asha" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFE6D8"/>
+  <path d="M30 46c-2-20 8-30 20-30s22 10 20 30l2 30H28z" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 44c2-12 9-18 17-18 8 0 14 5 16 13-8 0-17-3-22-9-2 6-6 11-11 14z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="priya" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#E3E9FF"/>
+  <circle cx="50" cy="20" r="9" fill="#16181D"/>
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" fill="#16181D"/><circle cx="50" cy="40.5" r="1.5" fill="#E0465B"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="rahul" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#DCF4E6"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 46c0-13 7-20 16.5-20s16.5 7 16.5 20c-2-5-5-8-9-9-6 3-14 3-20 1-2 2-3 5-4 8z" fill="#16181D"/><path d="M35 56c2 9 8 13 15 13s13-4 15-13c-3 3-8 5-15 5s-12-2-15-5z" fill="#16181D"/>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.5 62q3.5 1.6 7 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+ <symbol id="kabir" viewBox="0 0 100 100"><g clip-path="url(#cc)">
+  <rect width="100" height="100" fill="#FFF1D2"/>
+  
+  <path d="M20 104c2-17 14-26 30-26s28 9 30 26" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 66v12q6 4 12 0V66" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="50" cy="48" rx="16" ry="18.5" fill="#fff" stroke="#16181D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#16181D"><circle cx="37" cy="34" r="6.5"/><circle cx="45" cy="28" r="7.5"/><circle cx="55" cy="28" r="7.5"/><circle cx="63" cy="34" r="6.5"/><circle cx="34.5" cy="41" r="4.5"/><circle cx="65.5" cy="41" r="4.5"/></g>
+  <circle cx="44" cy="50" r="1.9" fill="#16181D"/><circle cx="56.5" cy="50" r="1.9" fill="#16181D"/>
+  <path d="M49 52.5q-1.5 3.5 1.5 4" fill="none" stroke="#16181D" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="44" cy="50" r="5"/><circle cx="56.5" cy="50" r="5"/><path d="M49 50h2.5"/></g><path d="M45 60.5q5 3.5 10 0" fill="none" stroke="#16181D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></symbol>
+</defs></svg>
+<div class="wrap">
+
+<!-- 1 · Soft orbs -->
+<div><p class="cap">1 · Soft orbs</p><p class="sub">Like the earlier clink mockup. You glow in the middle; each clink pulls a friend's orb in until it melts into yours. People nearby float faint at the edges.</p>
+<div class="ph" style="background:#FDFCFB">
+ <div class="blob" style="width:240px;height:240px;left:-60px;top:120px;background:#C9B8FF;opacity:.55"></div><div class="blob" style="width:260px;height:260px;right:-80px;top:330px;background:#FFC4A8;opacity:.6"></div><div class="blob" style="width:200px;height:200px;left:20px;bottom:40px;background:#BFE8D2;opacity:.5"></div><div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row top" style="justify-content:space-between"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div class="top" style="text-align:center;margin-top:14px"><div class="amt" style="font-size:34px">₹1,200</div><div class="mu"><b style="color:#0E0F12">₹400 each</b> · 3 of you</div></div>
+ <div class="glow" style="width:300px;height:300px;left:20px;top:200px;background:#FFB08E;opacity:.22"></div>
+ <div class="orb" style="left:172px;top:352px;width:118px;height:118px"><div class="fill" style="background:radial-gradient(circle,#FFC2A6 30%,rgba(255,162,122,.55) 60%,transparent 72%)"></div><span class="face" style="font-size:44px"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></span></div>
+ <div class="orb" style="left:104px;top:282px;width:90px;height:90px"><div class="fill" style="background:radial-gradient(circle,#BFD3FF 30%,rgba(143,178,255,.55) 60%,transparent 72%)"></div><span class="face"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></span></div>
+ <div class="orb" style="left:246px;top:300px;width:90px;height:90px"><div class="fill" style="background:radial-gradient(circle,#BFEBD0 30%,rgba(134,211,165,.55) 60%,transparent 72%)"></div><span class="face"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></span></div>
+ <div class="nm" style="left:104px;top:226px">Priya</div>
+ <div class="nm" style="left:250px;top:244px">Rahul</div>
+ <div class="nm" style="left:172px;top:420px">You</div>
+ <div class="orb far" style="left:62px;top:520px;width:52px;height:52px"><div class="fill" style="background:radial-gradient(circle,#FFE3B0 30%,rgba(246,185,64,.4) 60%,transparent 72%)"></div><span class="face" style="font-size:22px"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></span></div>
+ <div class="nm" style="left:62px;top:550px;color:#A1A6B3">Kabir<span>nearby</span></div>
+ <div class="bottom"><div class="mu" style="text-align:center;margin-bottom:12px">Clink to add Kabir, or split now</div><div class="btn k">Split between 3</div></div>
+</div></div>
+
+<!-- 2 · Torn receipt -->
+<div><p class="cap">2 · Torn receipt</p><p class="sub">The bill is a receipt. Each clink tears off a slip with that friend's avatar and share. People nearby wait in a row at the top.</p>
+<div class="ph" style="background:#F6F4FA">
+ <div class="blob" style="width:260px;height:260px;left:-80px;top:90px;background:#D6C8FF;opacity:.7"></div><div class="blob" style="width:240px;height:240px;right:-70px;top:300px;background:#FFC9AE;opacity:.65"></div><div class="blob" style="width:220px;height:220px;left:40px;bottom:30px;background:#C7E9FF;opacity:.55"></div><div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row top" style="justify-content:space-between"><div class="cir">✕</div><span class="pill" style="background:#fff">Food · Dinner</span></div>
+ <div class="row" style="gap:8px;margin-top:16px"><span class="mu" style="font-weight:700">Nearby</span><span class="near fg" style="border-style:dashed!important"><i style="background:#FFF6E3"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></i>Kabir</span><span class="mu" style="margin-left:auto">clink to add</span></div>
+ <div class="rc fg" style="margin-top:14px">
+  <div style="padding:18px 18px 16px;text-align:center">
+   <div class="mu">You paid</div><div class="amt" style="font-size:36px;margin-top:2px">₹1,200</div>
+   <div class="row" style="justify-content:center;gap:6px;margin-top:8px"><span class="pill">3 of you</span><span class="pill" style="background:#FFF1EA;color:#C2410C">₹400 each</span></div>
+  </div>
+  <div class="perf"></div>
+  <div style="padding:6px 14px 14px">
+   <div class="slip" style="border:none;padding:10px 2px"><div class="av" style="background:#FFF1EA"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div><div style="flex:1"><b style="font-size:14px">You</b><div class="mu">your share</div></div><b>₹400</b></div>
+  </div>
+ </div>
+ <div class="slip fg" style="transform:rotate(-1.2deg);margin-top:10px"><div class="av" style="background:#E8F0FF"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><div style="flex:1"><b style="font-size:14px">Priya</b><div class="mu">code 4821</div></div><b>₹400</b></div>
+ <div class="slip fg" style="transform:rotate(.9deg)"><div class="av" style="background:#E6F7EE"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><div style="flex:1"><b style="font-size:14px">Rahul</b><div class="mu" style="color:#C2410C">just clinked</div></div><b>₹400</b></div>
+ <div class="bottom"><div class="btn k">Split between 3</div></div>
+</div></div>
+
+<!-- 3 · Round table -->
+<div><p class="cap">3 · Round table</p><p class="sub">Your phone is the table. The bill sits in the middle; each clink pulls up a seat. People nearby are empty dashed chairs until they clink.</p>
+<div class="ph" style="background:#FDFCFB">
+ <div class="blob" style="width:260px;height:260px;left:-70px;top:150px;background:#CDBEFF;opacity:.6"></div><div class="blob" style="width:260px;height:260px;right:-70px;top:260px;background:#FFC0A0;opacity:.65"></div><div class="blob" style="width:220px;height:220px;left:60px;bottom:60px;background:#BFEBD3;opacity:.5"></div><div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row top" style="justify-content:space-between"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div class="glow" style="width:280px;height:280px;left:30px;top:210px;background:#FFB08E;opacity:.18"></div>
+ <div class="table"><div class="mu">Dinner</div><div class="amt" style="font-size:30px;margin-top:2px">₹1,200</div><div class="mu" style="margin-top:4px"><b style="color:#0E0F12">₹400</b> each</div></div>
+ <div class="seat" style="left:170px;top:492px"><div class="av" style="background:#FFF1EA"><svg class="pa" viewBox="0 0 100 100"><use href="#asha"/></svg></div><b>You</b><span>paid</span></div>
+ <div class="seat" style="left:62px;top:250px"><div class="av" style="background:#E8F0FF"><svg class="pa" viewBox="0 0 100 100"><use href="#priya"/></svg></div><b>Priya</b><span>₹400</span></div>
+ <div class="seat" style="left:278px;top:250px"><div class="av" style="background:#E6F7EE"><svg class="pa" viewBox="0 0 100 100"><use href="#rahul"/></svg></div><b>Rahul</b><span>₹400</span></div>
+ <div class="chair" style="left:170px;top:178px"><svg class="pa" viewBox="0 0 100 100"><use href="#kabir"/></svg></div>
+ <div class="nm" style="left:170px;top:206px;color:#A1A6B3">Kabir<span>nearby · clink to sit</span></div>
+ <div class="bottom"><div class="btn k">Split between 3</div></div>
+</div></div>
+
+</div>
+<p class="note">Soft colour blobs sit behind everything, and cards, pills and the table are frosted glass over them. All three use illustrated people instead of initials: each person picks a simple ink-drawn avatar once in Settings (hair, glasses, beard, background colour), and it travels with their first name when they clink. No photo ever leaves the phone. Same flow in every direction: people nearby are visible but faint, only a clink adds them, and the payer splits with one button.</p>
+</body></html>

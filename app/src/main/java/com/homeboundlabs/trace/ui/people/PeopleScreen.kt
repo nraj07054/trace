@@ -80,6 +80,7 @@ class PeopleViewModel(app: Application) : AndroidViewModel(app) {
 fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var adding by rememberSaveable { mutableStateOf(false) }
+    var addingUpi by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -90,8 +91,8 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
         ScreenHeader("Lend & borrow", onBack) { CircleButton(TraceIcons.Plus, "Add person", { adding = true }) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Summary("Owed to you", ui.owedToYou, ui.currency, TraceColors.Positive, TraceColors.PositiveBg, Modifier.weight(1f))
-            Summary("You owe", ui.youOwe, ui.currency, TraceColors.Negative, TraceColors.NegativeBg, Modifier.weight(1f))
+            Summary("You will get", ui.owedToYou, ui.currency, TraceColors.Positive, TraceColors.PositiveBg, Modifier.weight(1f))
+            Summary("You will give", ui.youOwe, ui.currency, TraceColors.Negative, TraceColors.NegativeBg, Modifier.weight(1f))
         }
 
         if (ui.loaded && ui.people.isEmpty()) {
@@ -106,6 +107,13 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
             }
         }
 
+        val prefs = androidx.compose.ui.platform.LocalContext.current.traceApp.prefs
+        val upi by prefs.upiId.collectAsStateWithLifecycle()
+        val tips by prefs.dismissedTips.collectAsStateWithLifecycle()
+        if (ui.currency == "₹" && ui.people.isNotEmpty() && upi.isBlank() && UPI_ASK !in tips) {
+            UpiAskCard(onAdd = { addingUpi = true }, onLater = { prefs.dismissTip(UPI_ASK) })
+        }
+
         val (open, settled) = ui.people.partition { it.balanceMinor != 0L }
         if (open.isNotEmpty()) {
             PeopleCard(open, ui.currency, onPerson)
@@ -117,6 +125,10 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
         Spacer(Modifier.height(24.dp))
     }
 
+    if (addingUpi) {
+        val prefs = androidx.compose.ui.platform.LocalContext.current.traceApp.prefs
+        UpiSheet(ui.owedToYou, ui.currency, onSave = { prefs.setUpiId(it); addingUpi = false }, onDismiss = { addingUpi = false })
+    }
     if (adding) {
         PersonSheet(
             title = "Add a person", initialName = "", initialPhone = null, button = "Add",
@@ -125,6 +137,8 @@ fun PeopleScreen(onBack: () -> Unit, onPerson: (Long) -> Unit, vm: PeopleViewMod
         )
     }
 }
+
+private const val UPI_ASK = "upi_ask"
 
 @Composable
 private fun Summary(label: String, amount: Long, currency: String, fg: androidx.compose.ui.graphics.Color, bg: androidx.compose.ui.graphics.Color, modifier: Modifier) {
@@ -151,8 +165,8 @@ internal fun PersonRow(p: PersonBalance, currency: String, onClick: () -> Unit) 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(p.name, style = ts(15, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = when {
-                p.balanceMinor > 0 -> "Owes you"
-                p.balanceMinor < 0 -> "You owe"
+                p.balanceMinor > 0 -> "You will get"
+                p.balanceMinor < 0 -> "You will give"
                 else -> "All settled"
             } + (p.lastAt?.let { " · " + dayLabel(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()) } ?: "")
             Text(sub, style = ts(12, 400, TraceColors.Muted), maxLines = 1)

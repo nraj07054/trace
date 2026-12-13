@@ -46,7 +46,7 @@ import com.homeboundlabs.trace.ui.theme.ts
 
 /** Health check, plus help specific to this phone's brand until it works. */
 @Composable
-fun LockScreenExtras() {
+fun LockScreenExtras(showStatus: Boolean = true) {
     val context = LocalContext.current
     val app = context.traceApp
     var verified by remember { mutableStateOf(app.prefs.lockScreenVerified) }
@@ -55,7 +55,7 @@ fun LockScreenExtras() {
         onPauseOrDispose { }
     }
 
-    StatusRow(
+    if (showStatus) StatusRow(
         ok = verified,
         title = if (verified) "Works on this phone" else "Not tested yet",
         body = if (verified) "You've added an expense from the lock screen here before."

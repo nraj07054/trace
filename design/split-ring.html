@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Split: the bill is a ring</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;color:#0E0F12}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;padding:40px 40px 10px;width:1484px}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 10px 6px;width:340px}
+.cap b{color:#0E0F12}
+.ph{width:340px;height:720px;border-radius:40px;padding:16px 18px 20px;position:relative;overflow:hidden;box-sizing:border-box;box-shadow:0 20px 50px rgba(14,15,18,.10);background:#fff}
+.D{background:#0C0D10;color:#F4F5F7}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:0 8px 12px;position:relative;z-index:2}
+.row{display:flex;align-items:center}
+.cir{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F1F2F5;font-size:15px;font-weight:700;color:#4A4F5C}
+.D .cir{background:#1D2026;color:#C9CDD6}
+.mu{font-size:12px;color:#6B7080}.D .mu{color:#9298A4}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:#F1F2F5;color:#4A4F5C}
+.D .pill{background:#1D2026;color:#C9CDD6}
+.card{border-radius:22px;padding:15px;border:1.5px solid #E1E4EA;background:#fff;position:relative}
+.D .card{background:#121418;border-color:#2B2F37}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;font-size:15px;font-weight:700}
+.k{background:#0E0F12;color:#fff}
+.w{background:#fff;border:1.5px solid #E1E4EA;color:#0E0F12}
+.glow{position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none}
+.ringwrap{position:absolute;left:30px;top:150px;width:280px;height:280px}
+.ringwrap svg{width:280px;height:280px;overflow:visible}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.amt{font-weight:700;letter-spacing:-1.2px}
+/* people nearby, not yet in: they peek in from the screen edges */
+.edge{position:absolute;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.75);border:1.5px dashed #D3D6DE;font-size:12px;font-weight:700;color:#8A8F9C;z-index:2}
+.D .edge{background:rgba(29,32,38,.7);border-color:#3A3F49;color:#9298A4}
+.edge i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;filter:blur(.6px);opacity:.75}
+.edge.l{left:-14px;padding-left:20px}.edge.r{right:-14px;padding-right:20px;flex-direction:row-reverse;padding-left:12px}
+.legend{position:absolute;left:18px;right:18px;top:452px}
+.lg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #EEF0F3;font-size:13.5px}
+.D .lg{border-color:#22252C}
+.lg:last-child{border:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+.slide{position:absolute;left:18px;right:18px;bottom:22px;height:58px;border-radius:29px;background:#0E0F12;display:flex;align-items:center;padding:5px;box-sizing:border-box;color:#fff}
+.slide .knob{width:48px;height:48px;border-radius:50%;background:#FF7A45;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.slide span{flex:1;text-align:center;font-size:15px;font-weight:700;margin-right:48px}
+.slide span em{font-style:normal;opacity:.45}
+.D .slide{background:#1D2026}
+.hint{position:absolute;left:18px;right:18px;bottom:22px;text-align:center}
+.tap{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:12px 18px;border-radius:999px;background:#FFF1EA;color:#C2410C}
+.note{font-size:12.5px;line-height:1.55;color:#4A4F5C;margin:4px 0 40px 46px;width:1400px}
+</style></head><body>
+<div class="wrap">
+
+<!-- shared ring: r=104 in a 260 box, centre 130. C = 653.5 -->
+
+<!-- A. Home tile -->
+<div><p class="cap">A · <b>Home</b>: the Split tile is a tiny ring</p>
+<div class="ph" style="padding:16px 14px 20px">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;padding:0 4px"><div style="font-size:22px;font-weight:800;letter-spacing:-.8px">Trace<span style="color:#FF7A45">.</span></div><div class="cir">A</div></div>
+ <div class="card" style="margin-top:12px;border-radius:26px;padding:14px;overflow:hidden">
+  <div class="glow" style="width:170px;height:110px;left:-40px;top:-40px;background:#FF7A45;opacity:.16"></div>
+  <div style="position:relative;font-size:19px;font-weight:700;letter-spacing:-.5px;line-height:1.25"><span style="color:#8A8F9C">Spent this week,</span><br>₹6,903</div>
+  <svg viewBox="0 0 280 110" style="width:100%;margin-top:10px"><rect x="10" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/><rect x="50" y="16" width="26" height="84" rx="13" fill="#AFDAD5"/><rect x="90" y="30" width="26" height="70" rx="13" fill="#AFDAD5"/><rect x="130" y="40" width="26" height="60" rx="13" fill="#AFDAD5"/><rect x="170" y="80" width="26" height="20" rx="10" fill="#FF7A45"/><rect x="210" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/><rect x="250" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/></svg>
+ </div>
+ <div class="row" style="gap:8px;margin-top:10px;align-items:stretch">
+  <div class="card" style="flex:1;border-radius:22px;padding:12px;background:linear-gradient(160deg,#EFF8F2,#fff 70%)">
+   <b style="font-size:13px">⇄ Lend &amp; borrow</b><div class="mu" style="font-size:11px">2 people</div>
+   <div style="font-size:19px;letter-spacing:-.6px;margin-top:44px">+₹700</div>
+  </div>
+  <div class="card" style="flex:1;border-radius:22px;padding:12px;background:linear-gradient(160deg,#FFF1E8,#fff 70%);border:2px solid #FF7A45">
+   <b style="font-size:13px">Split</b><div class="mu" style="font-size:11px">Dinner · 3 of you</div>
+   <div class="row" style="justify-content:space-between;margin-top:8px">
+    <svg viewBox="0 0 60 60" width="54" height="54"><g fill="none" stroke-width="7" stroke-linecap="round"><circle cx="30" cy="30" r="22" stroke="#FF7A45" stroke-dasharray="40 138.2" transform="rotate(-86 30 30)"/><circle cx="30" cy="30" r="22" stroke="#5B8CFF" stroke-dasharray="40 138.2" transform="rotate(34 30 30)"/><circle cx="30" cy="30" r="22" stroke="#3DBE7A" stroke-dasharray="40 138.2" transform="rotate(154 30 30)"/></g></svg>
+   </div>
+   <div style="font-size:19px;letter-spacing:-.6px;margin-top:4px">+₹800</div>
+  </div>
+ </div>
+ <div class="row" style="position:absolute;left:14px;right:14px;bottom:20px;gap:10px">
+  <div class="row" style="flex:1;justify-content:space-around;background:#F1F2F5;border-radius:999px;height:56px;font-size:12px;font-weight:700;color:#8A8F9C"><span style="background:#fff;color:#0E0F12;padding:8px 14px;border-radius:999px">Home</span><span>Insights</span><span>Settings</span></div>
+  <div class="cir" style="width:56px;height:56px;background:#0E0F12;color:#fff;font-size:26px;font-weight:400">+</div>
+ </div>
+</div></div>
+
+<!-- B. Just you: the whole ring is yours -->
+<div><p class="cap">B · <b>The bill is a ring</b>: all of it on you, for now</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div class="glow" style="width:260px;height:260px;left:40px;top:160px;background:#FF7A45;opacity:.13"></div>
+ <div class="ringwrap"><svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="104" fill="none" stroke="#FF7A45" stroke-width="18"/></svg>
+  <div class="center"><div class="mu">You paid</div><div class="amt" style="font-size:38px;margin-top:2px">₹1,200</div><div class="mu" style="margin-top:4px">all on you</div></div></div>
+ <div class="edge l" style="top:118px"><i style="background:#DDEBFF;color:#2F64D8">P</i>Priya</div>
+ <div class="edge r" style="top:470px"><i style="background:#DDF5E6;color:#12804A">R</i>Rahul</div>
+ <div class="edge l" style="top:530px"><i style="background:#ECE5FF;color:#6D4AE0">K</i>Kabir</div>
+ <div class="hint">
+  <div class="mu" style="margin-bottom:12px">3 people nearby have Trace open</div>
+  <div class="tap">📱 Clink phones with a friend to split</div>
+ </div>
+</div></div>
+
+<!-- C. First clink: Priya takes half the ring -->
+<div><p class="cap">C · <b>Clink</b>: Priya slides off the edge into the ring</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill" style="background:#E8F0FF;color:#2F64D8">+ Priya · code 4821</span></div>
+ <div class="glow" style="width:260px;height:260px;left:40px;top:160px;background:#5B8CFF;opacity:.13"></div>
+ <div class="ringwrap"><svg viewBox="0 0 260 260"><g fill="none" stroke-width="18" stroke-linecap="round">
+   <circle cx="130" cy="130" r="104" stroke="#FF7A45" stroke-dasharray="314.8 653.5" transform="rotate(-86 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#5B8CFF" stroke-dasharray="314.8 653.5" transform="rotate(94 130 130)"/></g>
+   <g font-family="Plus Jakarta Sans" font-weight="800" font-size="12" text-anchor="middle"><circle cx="234" cy="130" r="16" fill="#fff" stroke="#FF7A45" stroke-width="2.5"/><text x="234" y="134" fill="#C2410C">Y</text><circle cx="26" cy="130" r="16" fill="#fff" stroke="#5B8CFF" stroke-width="2.5"/><text x="26" y="134" fill="#2F64D8">P</text></g></svg>
+  <div class="center"><div class="amt" style="font-size:38px">₹600</div><div class="mu" style="margin-top:4px">each · 2 of you</div></div></div>
+ <div class="edge r" style="top:470px"><i style="background:#DDF5E6;color:#12804A">R</i>Rahul</div>
+ <div class="edge l" style="top:530px"><i style="background:#ECE5FF;color:#6D4AE0">K</i>Kabir</div>
+ <div class="hint"><div class="mu" style="margin-bottom:12px">Clink with Rahul or Kabir too, or split now</div><div class="btn k">Split between 2</div></div>
+</div></div>
+
+<!-- D. Three of you, slide to split -->
+<div><p class="cap">D · <b>Slide to split</b>: no pop-up, one deliberate swipe</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div class="glow" style="width:260px;height:260px;left:40px;top:150px;background:#B49CFF;opacity:.14"></div>
+ <div class="ringwrap" style="top:110px"><svg viewBox="0 0 260 260"><g fill="none" stroke-width="18" stroke-linecap="round">
+   <circle cx="130" cy="130" r="104" stroke="#FF7A45" stroke-dasharray="199 653.5" transform="rotate(-82 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#5B8CFF" stroke-dasharray="199 653.5" transform="rotate(38 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#3DBE7A" stroke-dasharray="199 653.5" transform="rotate(158 130 130)"/></g>
+   <g font-family="Plus Jakarta Sans" font-weight="800" font-size="12" text-anchor="middle"><circle cx="220" cy="78" r="16" fill="#fff" stroke="#FF7A45" stroke-width="2.5"/><text x="220" y="82" fill="#C2410C">Y</text><circle cx="130" cy="234" r="16" fill="#fff" stroke="#5B8CFF" stroke-width="2.5"/><text x="130" y="238" fill="#2F64D8">P</text><circle cx="40" cy="78" r="16" fill="#fff" stroke="#3DBE7A" stroke-width="2.5"/><text x="40" y="82" fill="#12804A">R</text></g></svg>
+  <div class="center"><div class="amt" style="font-size:38px">₹400</div><div class="mu" style="margin-top:4px">each · ₹1,200 dinner</div></div></div>
+ <div class="legend" style="top:408px">
+  <div class="lg"><i class="dot" style="background:#FF7A45"></i><b style="flex:1">You</b><span class="mu">paid ₹1,200</span><b style="width:52px;text-align:right">₹400</b></div>
+  <div class="lg"><i class="dot" style="background:#5B8CFF"></i><b style="flex:1">Priya</b><span class="mu">code 4821</span><b style="width:52px;text-align:right">₹400</b></div>
+  <div class="lg"><i class="dot" style="background:#3DBE7A"></i><b style="flex:1">Rahul</b><span class="mu">code 7330</span><b style="width:52px;text-align:right">₹400</b></div>
+ </div>
+ <div class="edge l" style="top:590px"><i style="background:#ECE5FF;color:#6D4AE0">K</i>Kabir</div>
+ <div class="slide"><div class="knob">→</div><span>Slide to split <em>›››</em></span></div>
+</div></div>
+
+<!-- E. Priya's phone: colour runs round the glass -->
+<div><p class="cap">E · <b>Priya's phone</b>: Asha's colour runs round the glass</p>
+<div class="ph" style="box-shadow:0 20px 50px rgba(14,15,18,.10),inset 0 0 0 3px #FF7A45,inset 0 0 26px 6px rgba(255,122,69,.38)">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill" style="background:#E8F7EE;color:#12804A">✓ Code 4821</span></div>
+ <div class="glow" style="width:260px;height:260px;left:40px;top:160px;background:#5B8CFF;opacity:.14"></div>
+ <div class="ringwrap"><svg viewBox="0 0 260 260"><g fill="none" stroke-width="18" stroke-linecap="round">
+   <circle cx="130" cy="130" r="104" stroke="#E6E8EE" stroke-dasharray="199 653.5" transform="rotate(-82 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#5B8CFF" stroke-width="24" stroke-dasharray="199 653.5" transform="rotate(38 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#E6E8EE" stroke-dasharray="199 653.5" transform="rotate(158 130 130)"/></g>
+   <g font-family="Plus Jakarta Sans" font-weight="800" font-size="12" text-anchor="middle"><circle cx="130" cy="234" r="17" fill="#fff" stroke="#5B8CFF" stroke-width="2.5"/><text x="130" y="238" fill="#2F64D8">You</text></g></svg>
+  <div class="center"><div class="mu">You owe Asha</div><div class="amt" style="font-size:40px;margin-top:2px">₹400</div><div class="mu" style="margin-top:4px">your slice of ₹1,200</div></div></div>
+ <div class="card" style="position:absolute;left:18px;right:18px;top:462px;padding:4px 15px">
+  <div class="lg"><div class="av" style="background:#FFF1EA;color:#C2410C">🍽</div><div style="flex:1"><b>Food · ₹400</b><div class="mu">added to your spending</div></div></div>
+  <div class="lg"><div class="av" style="background:#FFE8D6;color:#C2410C">A</div><div style="flex:1"><b>Asha · ₹400</b><div class="mu">in Lend &amp; borrow</div></div></div>
+ </div>
+ <div class="row" style="position:absolute;left:18px;right:18px;bottom:22px;gap:10px"><div class="btn w" style="flex:1">Undo</div><div class="btn k" style="flex:1.4">Done</div></div>
+</div></div>
+
+<!-- F. Payer: all in -->
+<div><p class="cap">F · <b>All in</b>: each slice ticks when its phone receives</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill" style="background:#E8F7EE;color:#12804A">All in</span></div>
+ <div class="glow" style="width:260px;height:260px;left:40px;top:160px;background:#3DBE7A;opacity:.12"></div>
+ <div class="ringwrap"><svg viewBox="0 0 260 260"><g fill="none" stroke-width="18" stroke-linecap="round">
+   <circle cx="130" cy="130" r="104" stroke="#FF7A45" stroke-dasharray="199 653.5" transform="rotate(-82 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#5B8CFF" stroke-dasharray="199 653.5" transform="rotate(38 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#3DBE7A" stroke-dasharray="199 653.5" transform="rotate(158 130 130)"/></g>
+   <g font-family="Plus Jakarta Sans" font-weight="800" font-size="12" text-anchor="middle"><circle cx="220" cy="78" r="16" fill="#fff" stroke="#FF7A45" stroke-width="2.5"/><text x="220" y="82" fill="#C2410C">Y</text><circle cx="130" cy="234" r="16" fill="#12804A"/><text x="130" y="238" fill="#fff">✓</text><circle cx="40" cy="78" r="16" fill="#12804A"/><text x="40" y="82" fill="#fff">✓</text></g></svg>
+  <div class="center"><div class="mu">Coming back to you</div><div class="amt" style="font-size:38px;margin-top:2px;color:#12804A">+₹800</div><div class="mu" style="margin-top:4px">Priya and Rahul got their share</div></div></div>
+ <div class="card" style="position:absolute;left:18px;right:18px;top:462px;padding:4px 15px">
+  <div class="lg"><div class="av" style="background:#FFF1EA;color:#C2410C">🍽</div><div style="flex:1"><b>Food · ₹400</b><div class="mu">your share, in spending</div></div></div>
+  <div class="lg"><div class="av" style="background:#E8F0FF;color:#2F64D8">⇄</div><div style="flex:1"><b>Priya, Rahul · ₹800</b><div class="mu">in Lend &amp; borrow</div></div></div>
+ </div>
+ <div class="btn k" style="position:absolute;left:18px;right:18px;bottom:22px">Done</div>
+</div></div>
+
+<!-- G. Dark: slide to split -->
+<div><p class="cap">G · <b>Dark</b>: the ring glows</p>
+<div class="ph D">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div class="glow" style="width:280px;height:280px;left:30px;top:140px;background:#B49CFF;opacity:.22"></div>
+ <div class="ringwrap" style="top:110px"><svg viewBox="0 0 260 260" style="filter:drop-shadow(0 0 10px rgba(255,140,90,.25))"><g fill="none" stroke-width="18" stroke-linecap="round">
+   <circle cx="130" cy="130" r="104" stroke="#FF7A45" stroke-dasharray="199 653.5" transform="rotate(-82 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#5B8CFF" stroke-dasharray="199 653.5" transform="rotate(38 130 130)"/>
+   <circle cx="130" cy="130" r="104" stroke="#3DBE7A" stroke-dasharray="199 653.5" transform="rotate(158 130 130)"/></g>
+   <g font-family="Plus Jakarta Sans" font-weight="800" font-size="12" text-anchor="middle"><circle cx="220" cy="78" r="16" fill="#121418" stroke="#FF7A45" stroke-width="2.5"/><text x="220" y="82" fill="#FF9A6B">Y</text><circle cx="130" cy="234" r="16" fill="#121418" stroke="#5B8CFF" stroke-width="2.5"/><text x="130" y="238" fill="#8FB2FF">P</text><circle cx="40" cy="78" r="16" fill="#121418" stroke="#3DBE7A" stroke-width="2.5"/><text x="40" y="82" fill="#7BD7A4">R</text></g></svg>
+  <div class="center"><div class="amt" style="font-size:38px">₹400</div><div class="mu" style="margin-top:4px">each · ₹1,200 dinner</div></div></div>
+ <div class="legend" style="top:408px">
+  <div class="lg"><i class="dot" style="background:#FF7A45"></i><b style="flex:1">You</b><span class="mu">paid ₹1,200</span><b style="width:52px;text-align:right">₹400</b></div>
+  <div class="lg"><i class="dot" style="background:#5B8CFF"></i><b style="flex:1">Priya</b><span class="mu">code 4821</span><b style="width:52px;text-align:right">₹400</b></div>
+  <div class="lg"><i class="dot" style="background:#3DBE7A"></i><b style="flex:1">Rahul</b><span class="mu">code 7330</span><b style="width:52px;text-align:right">₹400</b></div>
+ </div>
+ <div class="edge l" style="top:590px"><i style="background:#2A2440;color:#B8A6FF">K</i>Kabir</div>
+ <div class="slide" style="background:#FF7A45"><div class="knob" style="background:#fff;color:#C2410C">→</div><span>Slide to split <em>›››</em></span></div>
+</div></div>
+
+</div>
+<p class="note">The bill is one ring. It starts all orange (all on you). Each clink cuts it into equal slices, one colour per person, and the amount in the middle drops to the share. People nearby with Trace open wait at the edges of the screen as dashed name pills: they can't be tapped in, only clinked in, and then they slide off the edge into a slice. Splitting is a slide, not a pop-up. On the friend's phone, the payer's colour runs round the edge of the glass as the share lands, and only their own slice is lit.</p>
+</body></html>

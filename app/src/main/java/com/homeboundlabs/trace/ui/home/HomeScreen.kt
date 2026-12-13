@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.homeboundlabs.trace.traceApp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,7 +83,7 @@ fun HomeScreen(
     onEdit: (Long) -> Unit,
     onHabits: () -> Unit,
     onPeople: () -> Unit,
-    onGoals: () -> Unit,
+    onSplits: () -> Unit,
     vm: HomeViewModel = viewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -97,14 +98,16 @@ fun HomeScreen(
     var budgetFor by rememberSaveable { mutableStateOf<String?>(null) }
     val setBudget: (Category) -> Unit = { budgetFor = it.id }
 
-    Box(Modifier.fillMaxSize().background(TraceColors.Surface)) {
+    // The Trace header stays put; only the page under it scrolls.
+    Column(Modifier.fillMaxSize().background(TraceColors.Surface)) {
+        Header(ui.name, onSettings, Modifier.statusBarsPadding().padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 10.dp))
+      Box(Modifier.weight(1f)) {
         Column(
             Modifier.fillMaxSize()
-                .verticalScroll(scroll).statusBarsPadding()
-                .navigationBarsPadding().padding(top = 16.dp, bottom = 108.dp),
+                .verticalScroll(scroll)
+                .navigationBarsPadding().padding(top = 6.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Header(ui.name, onSettings, Modifier.padding(horizontal = 22.dp))
             Box(Modifier.padding(horizontal = 18.dp)) {
                 SpendCard(ui, vm::selectPeriod) {
                     if (ui.loaded) {
@@ -119,11 +122,12 @@ fun HomeScreen(
                     }
                 }
             }
-            Box(Modifier.padding(horizontal = 18.dp)) { GlanceTiles(onHabits, onPeople, onGoals) }
+            Box(Modifier.padding(horizontal = 18.dp)) { GlanceTiles(onHabits, onPeople, onSplits) }
             CategoryRow(ui, vm::selectFilter, setBudget)
             RecentCard(ui, onSeeAll, onEdit, Modifier.padding(horizontal = 18.dp))
         }
-        StatusBarFade(visible = scroll.value > 0, reduceMotion = reduceMotion)
+        HeaderFade(visible = scroll.value > 0, reduceMotion = reduceMotion)
+      }
     }
 
     budgetFor?.let { id ->
@@ -150,7 +154,12 @@ private fun Header(name: String, onAvatar: () -> Unit, modifier: Modifier) {
         Wordmark(22, Modifier.semantics { heading() })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ThemeToggle()
-            Box(
+            val avatar by LocalContext.current.traceApp.prefs.avatar.collectAsStateWithLifecycle()
+            if (avatar >= 0) {
+                Box(Modifier.clip(CircleShape).tap(label = "Settings", onClick = onAvatar)) {
+                    com.homeboundlabs.trace.ui.split.InkAvatar(avatar, 38.dp)
+                }
+            } else Box(
                 Modifier.size(36.dp).clip(CircleShape).background(TraceColors.Fill).tap(label = "Settings", onClick = onAvatar),
                 contentAlignment = Alignment.Center,
             ) {
@@ -160,20 +169,20 @@ private fun Header(name: String, onAvatar: () -> Unit, modifier: Modifier) {
     }
 }
 
-/** Solid page color behind the clock/battery bar that spreads into a soft fade, shown once the page is scrolled. */
+/** A soft fade under the fixed header once the page has scrolled, so cards slide under it cleanly. */
 @Composable
-private fun StatusBarFade(visible: Boolean, reduceMotion: Boolean) {
+private fun HeaderFade(visible: Boolean, reduceMotion: Boolean) {
     val alpha by animateFloatAsState(if (visible) 1f else 0f, if (reduceMotion) snap() else tween(Motion.QUICK), label = "fade")
-    Column(Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha }) {
-        Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(TraceColors.Surface))
-        Spacer(
-            Modifier.fillMaxWidth().height(36.dp).background(
+    Spacer(
+        Modifier.fillMaxWidth().height(44.dp).graphicsLayer { this.alpha = alpha }
+            .background(
                 Brush.verticalGradient(
                     0f to TraceColors.Surface,
-                    0.45f to TraceColors.Surface.copy(alpha = 0.75f),
+                    0.35f to TraceColors.Surface.copy(alpha = 0.8f),
+                    0.7f to TraceColors.Surface.copy(alpha = 0.3f),
                     1f to TraceColors.Surface.copy(alpha = 0f),
                 ),
             ),
-        )
-    }
+    )
 }
+

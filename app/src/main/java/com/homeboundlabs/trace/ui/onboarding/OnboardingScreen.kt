@@ -1,5 +1,8 @@
 package com.homeboundlabs.trace.ui.onboarding
 
+import com.homeboundlabs.trace.ui.split.Avatars
+import com.homeboundlabs.trace.ui.split.InkAvatar
+import androidx.compose.foundation.horizontalScroll
 import com.homeboundlabs.trace.ui.theme.ButtonPadding
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,20 +111,14 @@ private const val PAGES = 4
 
 private data class Intro(val title: String, val body: String, val factLabel: String, val fact: String, val glow: Color)
 
+// Three short pages, then setup.
 private val intros = listOf(
     Intro(
         "Every rupee\nleaves a trace.",
-        "A calm, quick way to see where your money goes. No bank logins, no clutter.",
+        "See where your money goes, by category. No bank logins, no clutter.",
         "Small things add up",
         "₹150 a day is ₹54,750 a year. That's what a daily coffee and snack can quietly cost.",
         Category.Food.color,
-    ),
-    Intro(
-        "See where\nit goes.",
-        "Every spend lands in a category, so one glance tells you what's growing.",
-        "The 50/30/20 rule",
-        "A popular budgeting guideline: about 50% on needs, 30% on wants, and 20% saved.",
-        Category.Shopping.color,
     ),
     Intro(
         "Add it without\nunlocking.",
@@ -131,8 +128,15 @@ private val intros = listOf(
         Category.Travel.color,
     ),
     Intro(
+        "Split with\na clink.",
+        "Clink phones with friends who use Trace. The bill splits evenly and lands on everyone's phone.",
+        "Settle it now",
+        "Splitting before you leave the table means nobody has to remember who paid.",
+        Color(0xFFFF7A45),
+    ),
+    Intro(
         "Make it\nyours.",
-        "Two quick choices and you're set.",
+        "A few quick choices and you're set.",
         "Rule of 72",
         "Divide 72 by a yearly interest rate to estimate how many years money takes to double. At 8%, about 9 years.",
         Category.Bills.color,
@@ -153,9 +157,13 @@ fun OnboardingScreen(onDone: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(app.prefs.name.value) }
     var currency by rememberSaveable { mutableStateOf(app.prefs.currency.value) }
     var quickAdd by rememberSaveable { mutableStateOf(true) }
+    var avatar by rememberSaveable { mutableStateOf(app.prefs.avatar.value) }
+    // Friends see your first name and avatar when you split a bill, so both are needed to start.
+    val ready = name.isNotBlank() && avatar >= 0
 
     fun finish(granted: Boolean? = null) {
         app.prefs.setName(name.trim())
+        app.prefs.setAvatar(avatar)
         app.prefs.setCurrency(currency)
         app.prefs.setQuickAddEnabled(quickAdd && granted != false)
         app.prefs.onboarded = true
@@ -171,7 +179,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
     fun next() {
         if (pager.currentPage < PAGES - 1) {
             scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-        } else {
+        } else if (ready) {
             // Permissions are explained on the next screen before Android asks.
             finish()
         }
@@ -195,24 +203,25 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     SetupPage(
                         intro = intros[page], offset = offset,
                         name = name, onName = { name = it.take(30) },
+                        avatar = avatar, onAvatar = { avatar = it },
                         currency = currency, onCurrency = { currency = it },
                         quickAdd = quickAdd, onQuickAdd = { quickAdd = it },
                     )
                 } else {
-                    val intro = if (page == 2 && voice) intros[page].copy(
+                    val intro = if (page == 1 && voice) intros[page].copy(
                         body = "A small card on your lock screen. Type the amount, or just say it: “50 for vada pav”.",
                     ) else intros[page]
                     IntroPage(intro, offset) {
                         when (page) {
                             0 -> BarsArt(active, reduceMotion)
-                            1 -> CategoriesArt(active, reduceMotion)
-                            else -> LockCardArt(active, reduceMotion, voice)
+                            1 -> LockCardArt(active, reduceMotion, voice)
+                            else -> SplitArt(active, reduceMotion)
                         }
                     }
                 }
             }
 
-            BottomBar(pager, onNext = ::next)
+            BottomBar(pager, enabled = ready, onNext = ::next)
         }
     }
 }
@@ -238,8 +247,9 @@ private fun TopBar(pager: PagerState, onSkip: () -> Unit) {
 }
 
 @Composable
-private fun BottomBar(pager: PagerState, onNext: () -> Unit) {
+private fun BottomBar(pager: PagerState, enabled: Boolean, onNext: () -> Unit) {
     val last = pager.currentPage == PAGES - 1
+    val on = !last || enabled
     Row(
         Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -248,7 +258,7 @@ private fun BottomBar(pager: PagerState, onNext: () -> Unit) {
         Dots(pager)
         val width by animateDpAsState(if (last) 176.dp else 120.dp, tween(Motion.STANDARD, easing = SpringEasing), label = "btn")
         Box(
-            Modifier.widthIn(min = width).heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(TraceColors.Ink)
+            Modifier.widthIn(min = width).heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(if (on) TraceColors.Ink else TraceColors.DisabledBg)
                 .tap(label = if (last) "Start tracing" else "Next", onClick = onNext).padding(ButtonPadding),
             contentAlignment = Alignment.Center,
         ) {
@@ -259,7 +269,7 @@ private fun BottomBar(pager: PagerState, onNext: () -> Unit) {
                 },
                 label = "btnText",
             ) { isLast ->
-                Text(if (isLast) "Start tracing" else "Next", style = ts(16, 700, TraceColors.OnInk))
+                Text(if (isLast) "Start tracing" else "Next", style = ts(16, 700, if (on) TraceColors.OnInk else TraceColors.DisabledText))
             }
         }
     }
@@ -368,6 +378,8 @@ private fun SetupPage(
     offset: () -> Float,
     name: String,
     onName: (String) -> Unit,
+    avatar: Int,
+    onAvatar: (Int) -> Unit,
     currency: String,
     onCurrency: (String) -> Unit,
     quickAdd: Boolean,
@@ -399,11 +411,30 @@ private fun SetupPage(
                             .border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (name.isEmpty()) Text("Your name (optional)", style = ts(16, 600, TraceColors.Ghost))
+                        if (name.isEmpty()) Text("Your first name", style = ts(16, 600, TraceColors.Ghost))
                         inner()
                     }
                 },
             )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Pick your avatar", style = ts(13, 600, TraceColors.Muted))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                repeat(Avatars.count) { i ->
+                    val on = i == avatar
+                    Box(
+                        Modifier.size(58.dp).clip(CircleShape)
+                            .border(if (on) 3.dp else 0.dp, if (on) Avatars.tint(i) else Color.Transparent, CircleShape)
+                            .tap(role = Role.RadioButton, label = "Avatar ${i + 1}") { focus.clearFocus(); onAvatar(i) }.padding(5.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { InkAvatar(i, 48.dp) }
+                }
+            }
+            Text("Friends see your name and avatar when you split a bill.", style = ts(12, 500, TraceColors.Faint))
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -512,56 +543,7 @@ private fun BarsArt(active: Boolean, reduceMotion: Boolean) {
     }
 }
 
-/** Page 2: categories slide in with counting amounts and filling bars. */
-@Composable
-private fun CategoriesArt(active: Boolean, reduceMotion: Boolean) {
-    val amounts = listOf(4050, 1512, 3939, 2450)
-    val max = amounts.max().toFloat()
-    val progress = remember { Category.defaults.take(4).map { Animatable(0f) } }
-    LaunchedEffect(active) {
-        if (!active) return@LaunchedEffect
-        progress.forEach { it.snapTo(0f) }
-        progress.forEachIndexed { i, a ->
-            launch {
-                if (!reduceMotion) delay(110L * i)
-                if (reduceMotion) a.snapTo(1f) else a.animateTo(1f, tween(Motion.SLOW, easing = SpringEasing))
-            }
-        }
-    }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Category.defaults.take(4).forEachIndexed { i, c ->
-            val p = progress[i].value
-            Row(
-                Modifier.fillMaxWidth()
-                    .graphicsLayer { alpha = p.coerceIn(0f, 1f); translationX = (1f - p) * 120f }
-                    .clip(RoundedCornerShape(18.dp)).background(TraceColors.Surface)
-                    .border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp)).padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.color.copy(alpha = 0.10f)),
-                    contentAlignment = Alignment.Center,
-                ) { TIcon(TraceIcons.category(c), c.color, 20.dp) }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(c.label, style = ts(14, 700))
-                        val shown = (amounts[i] * p.coerceIn(0f, 1f)).toLong()
-                        Text(Money.whole(shown * 100, "₹"), style = ts(14, 800))
-                    }
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(TraceColors.Fill)) {
-                        Box(
-                            Modifier.fillMaxWidth(amounts[i] / max * p.coerceIn(0f, 1.05f)).fillMaxHeight()
-                                .clip(CircleShape).background(c.color),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Page 3: a mini lock-screen card that types ₹450, saves, and confirms, on a loop. */
+/** Page 2: a mini lock-screen card that types ₹450, saves, and confirms, on a loop. */
 @Composable
 private fun LockCardArt(active: Boolean, reduceMotion: Boolean, voice: Boolean) {
     // Stages: 0 typing · 1 saved · 2 listening · 3 filled from voice · 4 saved from voice

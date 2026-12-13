@@ -7,10 +7,21 @@
     <!-- Voice add: used only while listening; speech is understood on the phone (no internet permission). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- The Clink lab's Nearby and location permissions live in src/debug/AndroidManifest.xml,
-         so the Play version never declares them. -->
-    <!-- Added by the Nearby library; the Play version doesn't use Nearby. Test builds keep it (src/debug). -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Split: phones swap the bill over Google Nearby (Bluetooth and Wi-Fi between the phones, encrypted).
+         Asked for and used only on the Split screens, while they are open. No internet permission. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Google Nearby won't search for phones without the location permission. Trace never reads where you are. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Nearby checks whether Wi-Fi is on when moving a connection from Bluetooth to faster Wi-Fi. Not internet access. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Lets Trace find Android's on-device speech recogniser (Android 11+ package visibility). -->
     <queries>
@@ -33,6 +44,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -50,6 +62,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:showWhenLocked="true"
             android:taskAffinity="com.homeboundlabs.trace.quickadd"
             android:theme="@style/Theme.Trace.Lock" />

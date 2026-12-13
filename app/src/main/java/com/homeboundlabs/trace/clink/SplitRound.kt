@@ -26,10 +26,13 @@ object SplitRound {
         val total: Long,
         /** Only seat a friend if this phone also felt the clink. Off for testing on a table. */
         var requireBump: Boolean = true,
+        val hostAvatar: Int = 0,
+        /** What the bill was for, such as "Food", so friends' phones file their share the same way. */
+        val title: String = "",
     ) {
         enum class Phase { Joining, Cheers }
 
-        data class Seat(val guestId: Int, val name: String, val done: Boolean = false)
+        data class Seat(val guestId: Int, val name: String, val done: Boolean = false, val avatar: Int = 0)
 
         var phase = Phase.Joining
             private set
@@ -80,8 +83,8 @@ object SplitRound {
                     Outcome(null, "${seats[i].name} got it")
                 } else Outcome(null, "Stray receipt")
             }
-            // Our own kind of message, heard back from the speaker or another payer nearby.
-            is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
+            // Hellos are handled by the screen; Seat and Share are our own kind of message.
+            is ClinkMessage.Hello, is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
         }
 
         /** Everyone's share, to send the moment the payer splits (no second knock needed). */
@@ -103,22 +106,22 @@ object SplitRound {
             seated(msg.guestId) -> Outcome(seatFor(msg.guestId), "${msg.name} is already in")
             seats.size >= MAX_FRIENDS -> Outcome(null, "Full: ${msg.name} can't join")
             else -> {
-                seats += Seat(msg.guestId, msg.name.ifBlank { "Friend" })
+                seats += Seat(msg.guestId, msg.name.ifBlank { "Friend" }, avatar = msg.avatar)
                 Outcome(seatFor(msg.guestId), "${msg.name.ifBlank { "Friend" }} joined")
             }
         }
 
         private fun seated(id: Int) = seats.any { it.guestId == id }
         private fun nameOf(id: Int) = seats.firstOrNull { it.guestId == id }?.name ?: "Friend"
-        private fun seatFor(id: Int) = ClinkMessage.Seat(roundId, id, total, hostName)
+        private fun seatFor(id: Int) = ClinkMessage.Seat(roundId, id, total, hostName, hostAvatar, title)
         private fun shareFor(id: Int) = ClinkMessage.Share(roundId, id, share, people, total)
     }
 
-    class Guest(val guestId: Int, val name: String) {
+    class Guest(val guestId: Int, val name: String, val avatar: Int = 0) {
         sealed class State {
             object Idle : State()
-            data class Joined(val roundId: Int, val hostName: String, val total: Long) : State()
-            data class Done(val roundId: Int, val hostName: String, val share: Long, val people: Int, val total: Long) : State()
+            data class Joined(val roundId: Int, val hostName: String, val total: Long, val hostAvatar: Int = 0, val title: String = "") : State()
+            data class Done(val roundId: Int, val hostName: String, val share: Long, val people: Int, val total: Long, val hostAvatar: Int = 0, val title: String = "") : State()
         }
 
         var state: State = State.Idle
@@ -126,7 +129,7 @@ object SplitRound {
 
         /** What to play when this phone feels a clink. */
         fun onBump(): ClinkMessage = when (val s = state) {
-            State.Idle -> ClinkMessage.Join(guestId, name)
+            State.Idle -> ClinkMessage.Join(guestId, name, avatar)
             is State.Joined -> ClinkMessage.Ready(s.roundId, guestId)
             is State.Done -> ClinkMessage.Ack(s.roundId, guestId) // in case the payer missed it
         }
@@ -135,16 +138,16 @@ object SplitRound {
         fun onHeard(msg: ClinkMessage): ClinkMessage? {
             when (msg) {
                 is ClinkMessage.Seat -> if (msg.guestId == guestId && state !is State.Done) {
-                    state = State.Joined(msg.roundId, msg.hostName, msg.total)
+                    state = State.Joined(msg.roundId, msg.hostName, msg.total, msg.hostAvatar, msg.title)
                 }
                 is ClinkMessage.Share -> if (msg.guestId == guestId) {
                     val s = state
-                    val host = when (s) {
-                        is State.Joined -> s.hostName.takeIf { s.roundId == msg.roundId }
-                        is State.Done -> s.hostName.takeIf { s.roundId == msg.roundId }
+                    val next = when (s) {
+                        is State.Joined -> s.takeIf { s.roundId == msg.roundId }?.let { State.Done(msg.roundId, it.hostName, msg.share, msg.people, msg.total, it.hostAvatar, it.title) }
+                        is State.Done -> s.takeIf { s.roundId == msg.roundId }
                         State.Idle -> null
                     } ?: return null
-                    state = State.Done(msg.roundId, host, msg.share, msg.people, msg.total)
+                    state = next
                     return ClinkMessage.Ack(msg.roundId, guestId)
                 }
                 else -> Unit

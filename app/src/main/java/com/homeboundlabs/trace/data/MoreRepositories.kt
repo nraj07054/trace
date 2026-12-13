@@ -108,3 +108,47 @@ class GoalRepository(private val dao: GoalDao, private val scope: CoroutineScope
         else -> g
     }
 }
+
+/**
+ * Splits from clinking phones. Each split also logs the user's own share as normal spending, since
+ * that part of the bill is what they really spent.
+ */
+class SplitRepository(private val dao: SplitDao, private val scope: CoroutineScope, private val expenses: Repository) {
+    /** Every split with its friends, newest first. */
+    fun observe() = kotlinx.coroutines.flow.combine(dao.observeSplits(), dao.observeMembers()) { splits, members ->
+        val bySplit = members.groupBy { it.splitId }
+        splits.map { SplitWithMembers(it, bySplit[it.id].orEmpty()) }
+    }
+
+    /** The payer's side, saved when they split: their share goes into spending, friends' shares are owed. */
+    suspend fun savePaid(title: String, category: Category, totalMinor: Long, myShareMinor: Long, me: String, myAvatar: Int, friends: List<SplitMember>): Long {
+        val now = System.currentTimeMillis()
+        val expense = expenses.add(myShareMinor, category, title, now)
+        return dao.insertWithMembers(
+            Split(title = title, totalMinor = totalMinor, people = friends.size + 1, myShareMinor = myShareMinor, iPaid = true,
+                payerName = me, payerAvatar = myAvatar, createdAt = now, expenseId = expense.id),
+            friends,
+        )
+    }
+
+    /** A friend's side, saved when their share arrives: it goes into spending, and they owe the payer. */
+    suspend fun saveOwed(title: String, category: Category, totalMinor: Long, people: Int, myShareMinor: Long, payer: String, payerAvatar: Int): Long {
+        val now = System.currentTimeMillis()
+        val expense = expenses.add(myShareMinor, category, title, now)
+        return dao.insert(
+            Split(title = title, totalMinor = totalMinor, people = people, myShareMinor = myShareMinor, iPaid = false,
+                payerName = payer, payerAvatar = payerAvatar, createdAt = now, expenseId = expense.id),
+        )
+    }
+
+    fun setMemberPaid(memberId: Long, paid: Boolean) = scope.launch { dao.setMemberPaid(memberId, if (paid) System.currentTimeMillis() else null) }
+
+    fun setSettled(splitId: Long, settled: Boolean) = scope.launch { dao.setSettled(splitId, if (settled) System.currentTimeMillis() else null) }
+
+    /** Takes a split back out, with the spending it added. */
+    fun undo(splitId: Long) = scope.launch {
+        val s = dao.get(splitId) ?: return@launch
+        dao.delete(splitId)
+        s.expenseId?.let { expenses.delete(it) }
+    }
+}

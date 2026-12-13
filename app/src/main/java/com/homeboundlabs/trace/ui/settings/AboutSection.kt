@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -48,7 +49,8 @@ fun AboutSection() {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(TraceColors.Field).padding(18.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(TraceColors.Surface.copy(alpha = 0.78f))
+                .border(1.5.dp, CardBorder, RoundedCornerShape(22.dp)).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -76,27 +78,20 @@ fun AboutSection() {
             Text("Totally optional. Trace stays free either way.", style = ts(12, 500, TraceColors.Faint))
         }
 
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.5.dp, CardBorder, RoundedCornerShape(18.dp))
-                .tap(role = Role.Button, label = "Open the source code on GitHub") { openLink(context, SOURCE_URL) }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            TIcon(TraceIcons.Code, TraceColors.Ink, 18.dp)
-            Column(Modifier.weight(1f)) {
-                Text("Source code", style = ts(15, 700))
-                Text("Open source on GitHub", style = ts(12, 500, TraceColors.Muted))
+        // One quiet line: the code on GitHub, and the version.
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(RoundedCornerShape(12.dp)).tap(role = Role.Button, label = "Open the source code on GitHub") { openLink(context, SOURCE_URL) }
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                TIcon(TraceIcons.Code, TraceColors.Muted, 15.dp)
+                Text("Source code", style = ts(13, 600, TraceColors.Muted))
             }
-            Text("›", style = ts(20, 700, TraceColors.Muted))
+            Spacer(Modifier.weight(1f))
+            Text("Trace ${BuildConfig.VERSION_NAME} · GPL-3.0", style = ts(12, 500, TraceColors.Faint), modifier = Modifier.padding(end = 6.dp))
         }
-
-        Text(
-            "Trace ${BuildConfig.VERSION_NAME} · GPL-3.0",
-            style = ts(12, 500, TraceColors.Faint),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
     }
 }
 

@@ -67,6 +67,9 @@ class ClinkIo(context: Context) {
     var onPeers: ((Int) -> Unit)? = null
     /** Something went wrong, in words for the lab's log. */
     var onProblem: ((String) -> Unit)? = null
+    /** A phone connected (say hello to it) or went away. */
+    var onConnected: ((endpoint: String) -> Unit)? = null
+    var onGone: ((endpoint: String) -> Unit)? = null
 
     val peerCount: Int get() = connected.size
 
@@ -100,6 +103,7 @@ class ClinkIo(context: Context) {
                 connected += endpointId
                 warned.remove(endpointId)
                 onPeers?.invoke(connected.size)
+                onConnected?.invoke(endpointId)
             } else {
                 retryLater(endpointId)
             }
@@ -107,6 +111,7 @@ class ClinkIo(context: Context) {
         override fun onDisconnected(endpointId: String) {
             connected.remove(endpointId)
             onPeers?.invoke(connected.size)
+            onGone?.invoke(endpointId)
             retryLater(endpointId)
         }
     }
@@ -128,7 +133,7 @@ class ClinkIo(context: Context) {
         requesting += endpointId
         client.requestConnection(myId, endpointId, connections).addOnFailureListener {
             requesting.remove(endpointId)
-            if (warned.add(endpointId)) onProblem?.invoke("Couldn't reach the payer's phone yet, retrying: ${it.message}")
+            if (warned.add(endpointId)) onProblem?.invoke("Still reaching for the payer's phone. Keep the two phones close.")
             retryLater(endpointId)
         }
     }
@@ -158,10 +163,10 @@ class ClinkIo(context: Context) {
     private fun startProblem(e: Exception): String {
         val code = (e as? com.google.android.gms.common.api.ApiException)?.statusCode
         val why = when (code) {
-            8034, 8036 -> "it needs precise location allowed for Trace Preview"
+            8034, 8036 -> "it needs precise location allowed for Trace"
             8032 -> "Bluetooth is off"
-            8033 -> "Bluetooth isn't allowed for Trace Preview"
-            8038 -> "Nearby devices isn't allowed for Trace Preview"
+            8033 -> "Bluetooth isn't allowed for Trace"
+            8038 -> "Nearby devices isn't allowed for Trace"
             8001 -> "it is already running; tap Start over"
             else -> "the phone's Location or Bluetooth may be off"
         }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar 1: a simple ink drawing a person picks for themselves. Only its number ever leaves the phone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+  <group>
+    <clip-path android:pathData="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z"/>
+    <path android:pathData="M0,0h100v100h-100Z" android:fillColor="#E3E9FF"/>
+    <path android:pathData="M41.0,20.0a9.0,9.0 0 1,0 18.0,0a9.0,9.0 0 1,0 -18.0,0Z" android:fillColor="#16181D"/>
+    <path android:pathData="M20 104c2-17 14-26 30-26s28 9 30 26" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M44 66v12q6 4 12 0V66" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M34.0,48.0a16.0,18.5 0 1,0 32.0,0a16.0,18.5 0 1,0 -32.0,0Z" android:fillColor="#FFFFFF" android:strokeColor="#16181D" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M33.5 48c-1-14 6-22 16.5-22S67.5 34 66.5 48c-3-8-9-12-16.5-12S36.5 40 33.5 48z" android:fillColor="#16181D"/>
+    <path android:pathData="M48.5,40.5a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0Z" android:fillColor="#E0465B"/>
+    <path android:pathData="M42.1,50.0a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" android:fillColor="#16181D"/>
+    <path android:pathData="M54.6,50.0a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0Z" android:fillColor="#16181D"/>
+    <path android:pathData="M49 52.5q-1.5 3.5 1.5 4" android:fillColor="#00000000" android:strokeColor="#16181D" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M45 60.5q5 3.5 10 0" android:fillColor="#00000000" android:strokeColor="#16181D" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+  </group>
+</vector>

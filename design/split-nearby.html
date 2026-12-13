@@ -1,0 +1,223 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Split: enter, clink, done</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEEF2;font-family:'Plus Jakarta Sans',sans-serif;color:#0E0F12}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;padding:40px;width:1484px}
+.cap{font-size:13px;font-weight:700;color:#6B7080;margin:0 0 10px 6px;width:340px}
+.cap b{color:#0E0F12}
+.ph{width:340px;height:720px;border-radius:40px;padding:16px 18px 20px;position:relative;overflow:hidden;box-sizing:border-box;box-shadow:0 20px 50px rgba(14,15,18,.10);background:#fff}
+.D{background:#0C0D10;color:#F4F5F7}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;padding:0 8px 12px;position:relative;z-index:2}
+.row{display:flex;align-items:center}
+.cir{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F1F2F5;font-size:15px;font-weight:700;color:#4A4F5C}
+.D .cir{background:#1D2026;color:#C9CDD6}
+.mu{font-size:12px;color:#6B7080}.D .mu{color:#9298A4}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:#F1F2F5;color:#4A4F5C}
+.D .pill{background:#1D2026;color:#C9CDD6}
+.card{border-radius:22px;padding:15px;border:1.5px solid #E1E4EA;background:#fff;position:relative}
+.D .card{background:#121418;border-color:#2B2F37}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;font-size:15px;font-weight:700}
+.k{background:#0E0F12;color:#fff}.D .k{background:#FF7A45}
+.off{background:#F1F2F5;color:#A1A6B3}
+.w{background:#fff;border:1.5px solid #E1E4EA;color:#0E0F12}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 40px 40px;padding:16px 20px 22px;border-top:1.5px solid #E1E4EA;z-index:3}
+.D .sheet{background:#121418;border-color:#2B2F37}
+.amt{font-weight:700;letter-spacing:-1.2px}
+.glow{position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none}
+/* people: soft orbs. In focus = joined, faint + blurred = a Trace phone nearby, not added */
+.p{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.orb{border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative}
+.orb.in{box-shadow:0 0 0 1.5px rgba(255,255,255,.9) inset}
+.far .orb{filter:blur(3px);opacity:.55}
+.p .n{font-size:12px;font-weight:700;margin-top:6px}
+.p .t{font-size:10.5px;font-weight:700;margin-top:2px;color:#8A8F9C}
+.ring{position:absolute;border-radius:50%;border:1.5px solid #FF7A45;transform:translate(-50%,-50%)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #EEF0F3}
+.li:last-child{border:none}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.stack{display:inline-flex}.stack i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;border:2px solid #fff;margin-left:-7px}.stack i:first-child{margin-left:0}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.key div{height:50px;border-radius:16px;background:#F5F6F8;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600}
+.sweep{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:conic-gradient(from 300deg,rgba(255,122,69,0) 0deg,rgba(255,122,69,.16) 50deg,rgba(255,122,69,0) 52deg);pointer-events:none}
+.D .sweep{background:conic-gradient(from 300deg,rgba(255,122,69,0) 0deg,rgba(255,122,69,.24) 50deg,rgba(255,122,69,0) 52deg)}
+.tip{position:absolute;transform:translateX(-50%);background:#0E0F12;color:#fff;font-size:11px;font-weight:700;padding:7px 11px;border-radius:12px;white-space:nowrap;z-index:4}
+.tip::after{content:'';position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#0E0F12;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.dim{position:absolute;inset:0;background:rgba(14,15,18,.32);z-index:2}
+.note{font-size:12.5px;line-height:1.5;color:#4A4F5C;width:340px;margin:12px 0 0 6px}
+</style></head><body>
+<div class="wrap">
+
+<!-- 1. Home: Split replaces Goals -->
+<div><p class="cap">1 · <b>Home</b>: the Goals tile becomes Split</p>
+<div class="ph" style="padding:16px 14px 20px">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;padding:0 4px"><div style="font-size:22px;font-weight:800;letter-spacing:-.8px">Trace<span style="color:#FF7A45">.</span></div><div class="cir">A</div></div>
+ <div class="card" style="margin-top:12px;border-radius:26px;padding:14px;overflow:hidden">
+  <div class="glow" style="width:170px;height:110px;left:-40px;top:-40px;background:#FF7A45;opacity:.16"></div>
+  <div style="position:relative;font-size:19px;font-weight:700;letter-spacing:-.5px;line-height:1.25"><span style="color:#8A8F9C">Spent this week,</span><br>₹6,903</div>
+  <svg viewBox="0 0 280 110" style="width:100%;margin-top:10px"><rect x="10" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/><rect x="50" y="16" width="26" height="84" rx="13" fill="#AFDAD5"/><rect x="90" y="30" width="26" height="70" rx="13" fill="#AFDAD5"/><rect x="130" y="40" width="26" height="60" rx="13" fill="#AFDAD5"/><rect x="170" y="80" width="26" height="20" rx="10" fill="#FF7A45"/><rect x="210" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/><rect x="250" y="90" width="26" height="10" rx="5" fill="#E6E8EE"/></svg>
+ </div>
+ <div class="row" style="gap:8px;margin-top:10px;align-items:stretch">
+  <div class="card" style="flex:1;border-radius:22px;padding:12px;background:linear-gradient(160deg,#EFF8F2,#fff 70%)">
+   <b style="font-size:13px">⇄ Lend &amp; borrow</b><div class="mu" style="font-size:11px">2 people</div>
+   <div style="font-size:19px;letter-spacing:-.6px;margin-top:38px">+₹700</div>
+  </div>
+  <div class="card" style="flex:1;border-radius:22px;padding:12px;background:linear-gradient(160deg,#FFF1E8,#fff 70%);border:2px solid #FF7A45;overflow:hidden">
+   <b style="font-size:13px">Split</b><div class="mu" style="font-size:11px">Dinner · 3 of you</div>
+   <div style="position:relative;height:40px;margin-top:6px">
+    <div class="glow" style="width:70px;height:40px;left:20px;top:0;background:#B49CFF;opacity:.5;filter:blur(14px)"></div>
+    <span class="stack" style="position:relative;top:9px"><i style="background:#E9E2FF;color:#6D4AE0">Y</i><i style="background:#DDEBFF;color:#2F64D8">P</i><i style="background:#DDF5E6;color:#12804A">R</i></span>
+   </div>
+   <div style="font-size:19px;letter-spacing:-.6px">+₹800</div>
+  </div>
+ </div>
+ <div class="row" style="position:absolute;left:14px;right:14px;bottom:20px;gap:10px">
+  <div class="row" style="flex:1;justify-content:space-around;background:#F1F2F5;border-radius:999px;height:56px;font-size:12px;font-weight:700;color:#8A8F9C"><span style="background:#fff;color:#0E0F12;padding:8px 14px;border-radius:999px">Home</span><span>Insights</span><span>Settings</span></div>
+  <div class="cir" style="width:56px;height:56px;background:#0E0F12;color:#fff;font-size:26px;font-weight:400">+</div>
+ </div>
+</div></div>
+
+<!-- 2. Split: simple, one big action, a short history -->
+<div><p class="cap">2 · <b>Split</b>: one button, no clutter</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir">‹</div><b style="font-size:16px">Split</b><div style="width:38px"></div></div>
+ <div class="card" style="margin-top:22px;border-radius:28px;padding:26px 18px 20px;text-align:center;overflow:hidden">
+  <div class="glow" style="width:220px;height:160px;left:50%;top:10px;transform:translateX(-50%);background:#FF7A45;opacity:.18"></div>
+  <div style="position:relative">
+   <div class="orb" style="width:74px;height:74px;background:radial-gradient(circle at 35% 30%,#FFE1D3,#FFB08E 70%);color:#C2410C;font-size:20px">You</div>
+   <div style="font-size:18px;font-weight:700;margin-top:14px;letter-spacing:-.3px">Paid for everyone?</div>
+   <div class="mu" style="margin-top:4px;line-height:1.5">Enter the bill, then clink phones<br>with each friend.</div>
+   <div class="btn k" style="margin-top:18px">New split</div>
+  </div>
+ </div>
+ <div style="font-size:13px;font-weight:700;color:#8A8F9C;margin:22px 4px 4px">Recent</div>
+ <div class="card" style="padding:4px 15px">
+  <div class="li"><span class="stack"><i style="background:#DDEBFF;color:#2F64D8">P</i><i style="background:#DDF5E6;color:#12804A">R</i></span><div style="flex:1"><b style="font-size:14px">Dinner</b><div class="mu">Today · 3 of you</div></div><b style="font-size:14px;color:#12804A">+₹800</b></div>
+  <div class="li"><span class="stack"><i style="background:#FFE8D6;color:#C2410C">K</i></span><div style="flex:1"><b style="font-size:14px">Cab</b><div class="mu">Tue · Kabir paid</div></div><b style="font-size:14px;color:#C2410C">−₹240</b></div>
+ </div>
+</div></div>
+
+<!-- 3. Enter amount -->
+<div><p class="cap">3 · <b>New split</b>: just the amount</p>
+<div class="ph">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir">✕</div><b style="font-size:16px">New split</b><div style="width:38px"></div></div>
+ <div style="text-align:center;margin-top:46px">
+  <div class="mu">You paid</div>
+  <div class="amt" style="font-size:44px;margin-top:6px">₹1,200<span style="color:#FF7A45;font-weight:400">|</span></div>
+  <div class="row" style="justify-content:center;gap:6px;margin-top:14px"><span class="pill" style="background:#FFF1EA;color:#C2410C">🍽 Food</span><span class="pill">Dinner</span></div>
+ </div>
+ <div style="position:absolute;left:18px;right:18px;bottom:22px">
+  <div class="key"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>.</div><div>0</div><div>⌫</div></div>
+  <div class="btn k" style="margin-top:14px">Find friends nearby</div>
+ </div>
+</div></div>
+
+<!-- 4. You in the middle, Trace phones around you -->
+<div><p class="cap">4 · <b>Radar</b>: everyone nearby with Trace open</p>
+<div class="ph" style="background:#FCFBFA">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div style="text-align:center;margin-top:16px;position:relative;z-index:2"><div class="amt" style="font-size:34px">₹1,200</div><div class="mu">just you so far</div></div>
+ <div class="glow" style="width:300px;height:300px;left:20px;top:200px;background:#FF7A45;opacity:.14"></div>
+ <div class="ring" style="left:170px;top:345px;width:150px;height:150px;opacity:.22"></div>
+ <div class="ring" style="left:170px;top:345px;width:250px;height:250px;opacity:.10"></div>
+ <div class="ring" style="left:170px;top:345px;width:340px;height:340px;opacity:.05"></div>
+ <div class="sweep" style="left:170px;top:345px;width:340px;height:340px"></div>
+ <div class="p" style="left:170px;top:345px"><div class="orb in" style="width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#FFE1D3,#FFA27A 75%);color:#C2410C;font-size:20px">You</div></div>
+ <div class="p far" style="left:70px;top:245px"><div class="orb" style="width:50px;height:50px;background:radial-gradient(circle at 35% 30%,#E5EEFF,#A9C4FF);color:#2F64D8;font-size:17px">P</div><div class="n" style="color:#8A8F9C">Priya</div></div>
+ <div class="p far" style="left:272px;top:270px"><div class="orb" style="width:46px;height:46px;background:radial-gradient(circle at 35% 30%,#E3F7EB,#9FDDB7);color:#12804A;font-size:16px">R</div><div class="n" style="color:#8A8F9C">Rahul</div></div>
+ <div class="p far" style="left:250px;top:470px"><div class="orb" style="width:42px;height:42px;background:radial-gradient(circle at 35% 30%,#F1E9FF,#C8B3FF);color:#6D4AE0;font-size:15px">K</div><div class="n" style="color:#8A8F9C">Kabir</div></div>
+ <div class="tip" style="left:70px;top:178px">Clink phones to add</div>
+ <div class="sheet">
+  <b style="font-size:16px">3 people nearby on Trace</b>
+  <div class="mu" style="margin-top:4px;line-height:1.5">To split with someone, clink phones with them. Tapping a name won't add them.</div>
+  <div class="btn off" style="margin-top:14px">Split · clink a friend first</div>
+ </div>
+</div></div>
+
+<!-- 5. After two clinks -->
+<div><p class="cap">5 · <b>Clinked</b>: friends come into focus</p>
+<div class="ph" style="background:#FCFBFA">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div style="text-align:center;margin-top:16px;position:relative;z-index:2"><div class="amt" style="font-size:34px">₹1,200</div><div class="mu"><b style="color:#0E0F12">₹400 each</b> · 3 of you</div></div>
+ <div class="glow" style="width:320px;height:300px;left:10px;top:200px;background:#B49CFF;opacity:.16"></div>
+ <div class="ring" style="left:170px;top:345px;width:250px;height:250px;opacity:.08"></div>
+ <div class="sweep" style="left:170px;top:345px;width:340px;height:340px;opacity:.6"></div>
+ <div class="p" style="left:170px;top:350px"><div class="orb in" style="width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#FFE1D3,#FFA27A 75%);color:#C2410C;font-size:20px">You</div></div>
+ <div class="p" style="left:98px;top:268px"><div class="orb in" style="width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#E5EEFF,#8FB2FF 75%);color:#2F64D8;font-size:20px">P</div><div class="n">Priya</div><div class="t">code 4821</div></div>
+ <div class="p" style="left:254px;top:290px"><div class="orb in" style="width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#E3F7EB,#86D3A5 75%);color:#12804A;font-size:20px">R</div><div class="n">Rahul</div><div class="t" style="color:#C2410C">just joined</div></div>
+ <div class="p far" style="left:250px;top:478px"><div class="orb" style="width:42px;height:42px;background:radial-gradient(circle at 35% 30%,#F1E9FF,#C8B3FF);color:#6D4AE0;font-size:15px">K</div><div class="n" style="color:#8A8F9C">Kabir</div></div>
+ <div class="sheet">
+  <div class="mu" style="text-align:center">Wrong person? Hold their circle to remove them.</div>
+  <div class="btn k" style="margin-top:12px">Split between 3 🥂</div>
+ </div>
+</div></div>
+
+<!-- 6. Confirm on the payer's phone only -->
+<div><p class="cap">6 · <b>Confirm</b>: only on the payer's phone</p>
+<div class="ph" style="background:#FCFBFA">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div style="text-align:center;margin-top:16px"><div class="amt" style="font-size:34px">₹1,200</div><div class="mu">₹400 each · 3 of you</div></div>
+ <div class="p" style="left:170px;top:330px"><div class="orb in" style="width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#FFE1D3,#FFA27A 75%);color:#C2410C;font-size:20px">You</div></div>
+ <div class="p" style="left:98px;top:248px"><div class="orb in" style="width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#E5EEFF,#8FB2FF 75%);color:#2F64D8;font-size:20px">P</div></div>
+ <div class="p" style="left:254px;top:270px"><div class="orb in" style="width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#E3F7EB,#86D3A5 75%);color:#12804A;font-size:20px">R</div></div>
+ <div class="dim"></div>
+ <div class="sheet" style="padding-top:12px">
+  <div style="width:40px;height:4px;border-radius:2px;background:#E1E4EA;margin:0 auto 16px"></div>
+  <b style="font-size:18px">Split ₹1,200?</b>
+  <div class="card" style="margin-top:14px;padding:4px 15px">
+   <div class="li"><div class="av" style="background:#FFE8D6;color:#C2410C">Y</div><b style="flex:1;font-size:14px">You</b><b style="font-size:14px">₹400</b></div>
+   <div class="li"><div class="av" style="background:#DDEBFF;color:#2F64D8">P</div><b style="flex:1;font-size:14px">Priya</b><b style="font-size:14px">₹400</b></div>
+   <div class="li"><div class="av" style="background:#DDF5E6;color:#12804A">R</div><b style="flex:1;font-size:14px">Rahul</b><b style="font-size:14px">₹400</b></div>
+  </div>
+  <div class="mu" style="margin-top:10px">Their shares go to their phones now. No one else can join after this.</div>
+  <div class="row" style="gap:10px;margin-top:14px"><div class="btn w" style="flex:1">Not yet</div><div class="btn k" style="flex:1.4">Yes, split</div></div>
+ </div>
+</div></div>
+
+<!-- 7. Friend's phone -->
+<div><p class="cap">7 · <b>Priya's phone</b>: her share arrives</p>
+<div class="ph" style="background:#FCFBFA">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between"><div class="cir">✕</div><span class="pill" style="background:#E8F7EE;color:#12804A">✓ Code 4821</span></div>
+ <div class="glow" style="width:300px;height:280px;left:20px;top:150px;background:#8FB2FF;opacity:.22"></div>
+ <div style="text-align:center;margin-top:70px;position:relative">
+  <div class="mu" style="font-size:13px">You owe Asha</div>
+  <div class="amt" style="font-size:48px;margin-top:6px">₹400</div>
+  <div class="mu" style="margin-top:6px">₹1,200 dinner · 3 of you</div>
+ </div>
+ <div class="card" style="margin-top:56px;padding:4px 15px;position:relative">
+  <div class="li"><div class="av" style="background:#FFF1EA;color:#C2410C">🍽</div><div style="flex:1"><b style="font-size:14px">Food · ₹400</b><div class="mu">your share, added to spending</div></div></div>
+  <div class="li"><div class="av" style="background:#FFE8D6;color:#C2410C">A</div><div style="flex:1"><b style="font-size:14px">Asha · ₹400</b><div class="mu">added to Lend &amp; borrow</div></div></div>
+ </div>
+ <div class="row" style="position:absolute;left:18px;right:18px;bottom:22px;gap:10px"><div class="btn w" style="flex:1">Undo</div><div class="btn k" style="flex:1.4">Done</div></div>
+</div></div>
+
+<!-- 8. Dark: nearby -->
+<div><p class="cap">8 · <b>Dark</b>: the same radar</p>
+<div class="ph D">
+ <div class="sb">9:41<span>●●● ▮</span></div>
+ <div class="row" style="justify-content:space-between;position:relative;z-index:2"><div class="cir">✕</div><span class="pill">Food · Dinner</span></div>
+ <div style="text-align:center;margin-top:16px;position:relative;z-index:2"><div class="amt" style="font-size:34px">₹1,200</div><div class="mu"><b style="color:#F4F5F7">₹600 each</b> · 2 of you</div></div>
+ <div class="glow" style="width:300px;height:300px;left:20px;top:200px;background:#FF7A45;opacity:.20"></div>
+ <div class="ring" style="left:170px;top:345px;width:150px;height:150px;opacity:.28"></div>
+ <div class="ring" style="left:170px;top:345px;width:250px;height:250px;opacity:.12"></div>
+ <div class="p" style="left:170px;top:345px"><div class="orb in" style="width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#FFC9B0,#FF7A45 80%);color:#fff;font-size:20px;box-shadow:none">You</div></div>
+ <div class="p" style="left:92px;top:262px"><div class="orb" style="width:62px;height:62px;background:radial-gradient(circle at 35% 30%,#A9C4FF,#2F64D8 80%);color:#fff;font-size:20px">P</div><div class="n">Priya</div><div class="t">code 4821</div></div>
+ <div class="p far" style="left:268px;top:280px"><div class="orb" style="width:46px;height:46px;background:radial-gradient(circle at 35% 30%,#9FDDB7,#12804A);color:#fff;font-size:16px">R</div><div class="n" style="color:#9298A4">Rahul</div></div>
+ <div class="sweep" style="left:170px;top:345px;width:340px;height:340px"></div>
+ <div class="sheet">
+  <b style="font-size:16px">Rahul is nearby too</b>
+  <div class="mu" style="margin-top:4px">Clink to add them too, or split now.</div>
+  <div class="btn k" style="margin-top:14px">Split between 2 🥂</div>
+ </div>
+</div></div>
+
+</div>
+<p class="note" style="width:1400px;margin:-12px 0 40px 46px">The radar shows everyone nearby with Trace's Split screen open, faint and out of focus. Tapping a name does nothing: the clink is the only way to add someone, and they snap into focus when you do. Names on the radar mean each phone shares its first name with nearby Trace phones, but only while the Split screen is open.</p>
+</body></html>
