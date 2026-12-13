@@ -37,6 +37,21 @@ class ClinkMessageTest {
         assertTrue(ClinkMessage.shortName(longest.note, ClinkMessage.NOTE_BYTES).toByteArray().size <= ClinkMessage.NOTE_BYTES)
     }
 
+    @Test fun `an emoji is never cut in half`() {
+        val note = "Pizza night " + "\uD83C\uDF55".repeat(4)
+        val cut = ClinkMessage.shortName(note, ClinkMessage.NOTE_BYTES.coerceAtMost(27))
+        assertFalse(cut.contains('?'))
+        assertEquals(cut, String(cut.toByteArray(Charsets.UTF_8), Charsets.UTF_8))
+        assertEquals("Pizza night " + "\uD83C\uDF55".repeat(3), ClinkMessage.fitBytes(note, 27))
+    }
+
+    @Test fun `long category names reach the friend whole`() {
+        val seat = ClinkMessage.Seat(1, 2, 3, "Asha", title = "Entertainment", note = "Dinner at Toit with college gang")
+        val back = ClinkMessage.decode(Frame.unwrap(seat.encode())!!) as ClinkMessage.Seat
+        assertEquals("Entertainment", back.title)
+        assertEquals("Dinner at Toit with college gang", back.note)
+    }
+
     @Test fun `long names are cut on a character boundary`() {
         assertEquals("Priyadarsh", ClinkMessage.shortName("Priyadarshini"))
         val hindi = ClinkMessage.shortName("प्रियंका")
@@ -242,5 +257,48 @@ class SplitRoundTest {
         assertEquals(4, done.hostAvatar)
         assertEquals("Travel", done.title)
         assertEquals("Goa cab", done.note)
+    }
+
+    @Test fun `a friend seated at two tables is given back by the second`() {
+        val a = SplitRound.Host(1, "Asha", 900_00, requireBump = false)
+        val b = SplitRound.Host(2, "Bina", 600_00, requireBump = false)
+        val g = SplitRound.Guest(9, "Priya")
+        val join = g.onBump()
+        assertNull(g.onHeard(a.onHeard(join, 0).reply!!))
+        // The same Join reached the other payer, who also seated her.
+        val back = g.onHeard(b.onHeard(join, 0).reply!!)
+        assertEquals(ClinkMessage.Ready(1, 9), back)
+        assertEquals(1, (g.state as SplitRound.Guest.State.Joined).roundId)
+        b.onHeard(back!!, 0)
+        assertTrue(b.seats.isEmpty())
+        assertEquals(1, a.seats.size)
+    }
+
+    @Test fun `a friend who clinks again after the split gets their share`() {
+        val host = SplitRound.Host(1, "Asha", 900_00, requireBump = false)
+        val g = SplitRound.Guest(9, "Priya")
+        g.onHeard(host.onHeard(g.onBump(), 0).reply!!)
+        host.cheers()
+        val share = host.onHeard(g.onBump(), 0).reply as ClinkMessage.Share
+        assertEquals(450_00, share.share)
+        assertNotNull(g.onHeard(share))
+    }
+
+    @Test fun `a share that doesn't add up to the bill is ignored`() {
+        val g = SplitRound.Guest(9, "Priya")
+        g.onHeard(ClinkMessage.Seat(1, 9, 900_00, "Asha"))
+        assertNull(g.onHeard(ClinkMessage.Share(1, 9, 900_00, 2, 900_00)))   // more than half
+        assertNull(g.onHeard(ClinkMessage.Share(1, 9, 450_00, 2, 5_000_00))) // another total
+        assertNull(g.onHeard(ClinkMessage.Share(1, 9, 900_00, 1, 900_00)))   // nobody to split with
+        assertNull(g.onHeard(ClinkMessage.Share(1, 9, 0, 2, 900_00)))
+        assertTrue(g.state is SplitRound.Guest.State.Joined)
+        assertNotNull(g.onHeard(ClinkMessage.Share(1, 9, 450_00, 2, 900_00)))
+        assertTrue(g.state is SplitRound.Guest.State.Done)
+    }
+
+    @Test fun `a bill with no money is not taken`() {
+        val g = SplitRound.Guest(9, "Priya")
+        g.onHeard(ClinkMessage.Seat(1, 9, 0, "Asha"))
+        assertEquals(SplitRound.Guest.State.Idle, g.state)
     }
 }

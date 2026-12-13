@@ -72,6 +72,9 @@ class ClinkIo(context: Context) {
     var onGone: ((endpoint: String) -> Unit)? = null
 
     val peerCount: Int get() = connected.size
+    /** The phones connected right now. */
+    val endpoints: List<String> get() = connected.toList()
+    fun isConnected(endpoint: String) = endpoint in connected
 
     private val payloads = object : PayloadCallback() {
         override fun onPayloadReceived(endpointId: String, payload: Payload) {
@@ -110,6 +113,7 @@ class ClinkIo(context: Context) {
         }
         override fun onDisconnected(endpointId: String) {
             connected.remove(endpointId)
+            codes.remove(endpointId) // a dropped link has no code; a reconnect brings a new one
             onPeers?.invoke(connected.size)
             onGone?.invoke(endpointId)
             retryLater(endpointId)

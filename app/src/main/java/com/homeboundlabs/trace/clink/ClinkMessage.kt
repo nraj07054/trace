@@ -36,7 +36,7 @@ sealed class ClinkMessage {
         when (this) {
             is Hello -> { w.u8(T_HELLO); w.i32(id); w.u8(avatar); w.name(name) }
             is Join -> { w.u8(T_JOIN); w.i32(guestId); w.u8(avatar); w.name(name) }
-            is Seat -> { w.u8(T_SEAT); w.i32(roundId); w.i32(guestId); w.u40(total); w.u8(hostAvatar); w.short(title); w.short(note, NOTE_BYTES); w.name(hostName) }
+            is Seat -> { w.u8(T_SEAT); w.i32(roundId); w.i32(guestId); w.u40(total); w.u8(hostAvatar); w.short(title, TITLE_BYTES); w.short(note, NOTE_BYTES); w.name(hostName) }
             is Ready -> { w.u8(T_READY); w.i32(roundId); w.i32(guestId) }
             is Share -> { w.u8(T_SHARE); w.i32(roundId); w.i32(guestId); w.u40(share); w.u8(people); w.u40(total) }
             is Ack -> { w.u8(T_ACK); w.i32(roundId); w.i32(guestId) }
@@ -55,8 +55,13 @@ sealed class ClinkMessage {
         /** Longest name sent, in UTF-8 bytes; keeps every frame under [Frame.MAX_BODY]. */
         const val NAME_BYTES = 10
 
-        /** Longest bill note sent, in UTF-8 bytes. */
-        const val NOTE_BYTES = 24
+        /** Longest category name sent, in UTF-8 bytes: room for "Entertainment" and most custom names,
+         *  so the friend's phone can find the same category. */
+        const val TITLE_BYTES = 24
+
+        /** Longest bill note sent, in UTF-8 bytes. The note field stops at this too, so both phones
+         *  save the same words. */
+        const val NOTE_BYTES = 60
 
         /** Decodes a frame body (CRC already checked), or null if it is not a message we know. */
         fun decode(body: ByteArray): ClinkMessage? = runCatching {
@@ -74,9 +79,15 @@ sealed class ClinkMessage {
         }.getOrNull()
 
         /** Trims a name to [NAME_BYTES] of UTF-8 without cutting a character in half. */
-        fun shortName(name: String, max: Int = NAME_BYTES): String {
-            var out = name.trim()
-            while (out.toByteArray(Charsets.UTF_8).size > max) out = out.dropLast(1)
+        fun shortName(name: String, max: Int = NAME_BYTES): String = fitBytes(name.trim(), max).trim()
+
+        /** Cuts [s] to at most [max] bytes of UTF-8, dropping whole characters (an emoji's two halves go together). */
+        fun fitBytes(s: String, max: Int): String {
+            var out = s
+            while (out.toByteArray(Charsets.UTF_8).size > max) {
+                val n = out.length
+                out = if (n >= 2 && out[n - 1].isLowSurrogate() && out[n - 2].isHighSurrogate()) out.dropLast(2) else out.dropLast(1)
+            }
             return out
         }
     }
@@ -108,7 +119,7 @@ sealed class ClinkMessage {
 
 /** Length prefix and CRC around a message body. */
 object Frame {
-    const val MAX_BODY = 64
+    const val MAX_BODY = 120
 
     fun wrap(body: ByteArray): ByteArray {
         require(body.size in 1..MAX_BODY) { "body too long: ${body.size}" }

@@ -74,6 +74,13 @@ object SplitRound {
                 else -> seat(msg)
             }
             is ClinkMessage.Ready -> when {
+                // A friend seated here who answers with another bill's round joined another table:
+                // give the chair back, so they aren't counted twice.
+                msg.roundId != roundId && seated(msg.guestId) && phase == Phase.Joining -> {
+                    val who = nameOf(msg.guestId)
+                    seats.removeAll { it.guestId == msg.guestId }
+                    Outcome(null, "$who is at another table")
+                }
                 msg.roundId != roundId || !seated(msg.guestId) -> Outcome(null, "Clink from another bill")
                 phase == Phase.Joining -> Outcome(seatFor(msg.guestId), "${nameOf(msg.guestId)} is waiting for Cheers")
                 else -> Outcome(shareFor(msg.guestId), "Sending ${nameOf(msg.guestId)} their share")
@@ -129,6 +136,9 @@ object SplitRound {
         var state: State = State.Idle
             private set
 
+        private fun sane(m: ClinkMessage.Share, total: Long) =
+            m.total == total && m.people in 2..(MAX_FRIENDS + 1) && m.share in 1..total && m.share * m.people <= total
+
         /** What to play when this phone feels a clink. */
         fun onBump(): ClinkMessage = when (val s = state) {
             State.Idle -> ClinkMessage.Join(guestId, name, avatar)
@@ -139,13 +149,24 @@ object SplitRound {
         /** Handles what the payer played; returns what to play back, if anything. */
         fun onHeard(msg: ClinkMessage): ClinkMessage? {
             when (msg) {
-                is ClinkMessage.Seat -> if (msg.guestId == guestId && state !is State.Done) {
-                    state = State.Joined(msg.roundId, msg.hostName, msg.total, msg.hostAvatar, msg.title, msg.note)
+                is ClinkMessage.Seat -> if (msg.guestId == guestId && msg.total > 0) {
+                    val mine = when (val s = state) {
+                        State.Idle -> null
+                        is State.Joined -> s.roundId
+                        is State.Done -> s.roundId
+                    }
+                    when {
+                        // Already at a table: tell this other payer so they give the chair back.
+                        mine != null && mine != msg.roundId -> return ClinkMessage.Ready(mine, guestId)
+                        state !is State.Done -> state = State.Joined(msg.roundId, msg.hostName, msg.total, msg.hostAvatar, msg.title, msg.note)
+                    }
                 }
                 is ClinkMessage.Share -> if (msg.guestId == guestId) {
                     val s = state
                     val next = when (s) {
-                        is State.Joined -> s.takeIf { s.roundId == msg.roundId }?.let { State.Done(msg.roundId, it.hostName, msg.share, msg.people, msg.total, it.hostAvatar, it.title, it.note) }
+                        // Only a share that adds up to the bill this phone joined: same round, same total,
+                        // at least two people, and no more than an even part of the total.
+                        is State.Joined -> s.takeIf { s.roundId == msg.roundId && sane(msg, s.total) }?.let { State.Done(msg.roundId, it.hostName, msg.share, msg.people, msg.total, it.hostAvatar, it.title, it.note) }
                         is State.Done -> s.takeIf { s.roundId == msg.roundId }
                         State.Idle -> null
                     } ?: return null

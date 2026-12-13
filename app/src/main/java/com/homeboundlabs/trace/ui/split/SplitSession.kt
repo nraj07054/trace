@@ -50,14 +50,29 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
     private val endpointOf = HashMap<Int, String>()
     private val sentShare = HashSet<Int>()
     private var lastBumpAt = -10_000L
+    /** What this phone shows others in its hello: a random id, never the secret id it joins a bill with. */
+    private val helloId = Random.nextInt(1, Int.MAX_VALUE)
+    /** Friend side: the payer's phone this one is seated with, and the phones its last clink went to.
+     *  A bill or share is only taken from these, so a phone that merely connected can't put one here. */
+    private var payerEp: String? = null
+    private val clinkedTo = HashSet<String>()
+    private var clinkedAt = -10_000L
 
     init {
         io.onMessage = { from, msg -> onHeard(from, msg) }
         io.onConnected = { ep ->
             problem = null
-            io.send(ep, ClinkMessage.Hello(guest?.guestId ?: 0, me, myAvatar))
+            io.send(ep, ClinkMessage.Hello(helloId, me, myAvatar))
         }
-        io.onGone = { ep -> nearby.remove(ep) }
+        io.onGone = { ep ->
+            nearby.remove(ep)
+            if (endpointOf.values.remove(ep)) tick++
+            if (ep == payerEp) {
+                payerEp = null
+                if (guest?.state is SplitRound.Guest.State.Joined) problem = "Lost the payer's phone. Clink with them again to get your share."
+                tick++
+            }
+        }
         io.onProblem = { problem = it }
         io.onSendFailed = send@{
             // Hellos go out on every connection and can fail quietly; only speak up about a clink the person just made.
@@ -96,8 +111,8 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
 
     /** Payer side: people connected but not at the table yet. */
     val waiting: List<Peer> get() {
-        val seated = host?.seats?.map { it.guestId }.orEmpty().toSet()
-        return nearby.values.filter { it.id !in seated }.sortedBy { it.id }
+        val seated = host?.seats?.mapNotNull { endpointOf[it.guestId] }.orEmpty().toSet()
+        return nearby.filterKeys { it !in seated }.values.sortedBy { it.id }
     }
 
     /** The payer confirmed: lock the table and send every friend their share. Returns false if there was nothing to split. */
@@ -117,6 +132,7 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         io.stop()
         role = Role.None; host = null; guest = null
         nearby.clear(); endpointOf.clear(); sentShare.clear(); lastJoined = null; problem = null; payerCode = null
+        payerEp = null; clinkedTo.clear()
     }
 
     private fun listen(scope: CoroutineScope) {
@@ -135,14 +151,19 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
             afterSeating(h, before)
         }
         guest?.let { g ->
-            if (io.sendAll(g.onBump()) == 0) problem = "No payer's phone is connected yet. Keep both phones on this screen."
+            // Once seated, a clink only talks to that payer's phone, while it is still connected.
+            val to = payerEp?.takeIf(io::isConnected)?.let(::listOf) ?: io.endpoints
+            if (to.isEmpty()) { problem = "No payer's phone is connected yet. Keep both phones on this screen."; return }
+            val msg = g.onBump()
+            to.forEach { io.send(it, msg) }
+            clinkedTo.clear(); clinkedTo += to; clinkedAt = SystemClock.elapsedRealtime()
         }
     }
 
     private fun onHeard(from: String, msg: ClinkMessage) {
         if (msg is ClinkMessage.Hello) {
             // Say hello back the first time we hear someone, in case our own hello was lost on a new connection.
-            if (from !in nearby) io.send(from, ClinkMessage.Hello(guest?.guestId ?: 0, me, myAvatar))
+            if (from !in nearby) io.send(from, ClinkMessage.Hello(helloId, me, myAvatar))
             nearby[from] = Peer(msg.id, msg.name.ifBlank { if (role == Role.Host) "Friend" else "Payer" }, msg.avatar)
             tick++
             return
@@ -162,13 +183,33 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
             afterSeating(h, before)
         }
         guest?.let { g ->
+            // A bill or share only counts from the payer this phone is seated with, or from a phone its
+            // own clink just reached (a friend who reconnected clinks again). Anything else is ignored.
+            if (msg is ClinkMessage.Seat || msg is ClinkMessage.Share) {
+                val clinked = from in clinkedTo && SystemClock.elapsedRealtime() - clinkedAt <= CLINK_REPLY_MS
+                if (from != payerEp && !clinked) return
+            }
             val before = g.state
-            if (msg is ClinkMessage.Seat && msg.guestId == g.guestId) payerCode = io.codeFor(from)
             val reply = g.onHeard(msg)
+            val now = g.state
+            // The phone whose bill this one now holds becomes its payer (also after a reconnect).
+            val accepted = (msg is ClinkMessage.Seat && now is SplitRound.Guest.State.Joined && now.roundId == msg.roundId) ||
+                (msg is ClinkMessage.Share && now is SplitRound.Guest.State.Done && now.roundId == msg.roundId)
+            if (accepted && msg.let { it is ClinkMessage.Seat && it.guestId == g.guestId || it is ClinkMessage.Share && it.guestId == g.guestId }) payerEp = from
+            // The code belongs to the payer whose table this phone is at, never to another payer's Seat.
+            val s = g.state
+            if (msg is ClinkMessage.Seat && msg.guestId == g.guestId && s is SplitRound.Guest.State.Joined && s.roundId == msg.roundId) {
+                payerCode = io.codeFor(from)
+            }
             if (g.state != before) { io.chime(); problem = null }
             reply?.let { io.send(from, it) }
             tick++
         }
+    }
+
+    private companion object {
+        /** How long after this phone's clink a payer's answer still counts. */
+        const val CLINK_REPLY_MS = 5_000L
     }
 
     private fun afterSeating(h: SplitRound.Host, before: Int) {

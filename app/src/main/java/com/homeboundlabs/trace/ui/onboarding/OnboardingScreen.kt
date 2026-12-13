@@ -39,7 +39,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -61,6 +63,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.homeboundlabs.trace.ui.components.PrimaryButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -140,8 +149,8 @@ private val intros = listOf(
         Color(0xFFFF7A45),
     ),
     Intro(
-        "Make it\nyours.",
-        "A few quick choices and you're set.",
+        "Make it yours.",
+        "Friends see your name and avatar when you split a bill.",
         "Rule of 72",
         "Divide 72 by a yearly interest rate to estimate how many years money takes to double. At 8%, about 9 years.",
         Category.Bills.color,
@@ -196,7 +205,9 @@ fun OnboardingScreen(onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(TraceColors.Surface)) {
         AmbientGlow(glow, reduceMotion)
 
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        // No keyboard padding here: lifting the whole screen pushed the bottom bar onto the keyboard and
+        // squeezed every page. The setup page makes its own room to scroll instead.
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TopBar(pager, onSkip = { scope.launch { pager.animateScrollToPage(PAGES - 1) } })
 
             HorizontalPager(state = pager, modifier = Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
@@ -394,95 +405,154 @@ private fun SetupPage(
     onQuickAdd: (Boolean) -> Unit,
 ) {
     val focus = LocalFocusManager.current
-    Column(
-        Modifier.fillMaxSize().clipToBounds().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).graphicsLayer {
+    var picking by remember { mutableStateOf(false) }
+    // Like the other welcome pages: a picture on top (you, as friends will see you) and the words
+    // and picks by the button. The page is exactly one screen tall, so the picture fills the space
+    // above; when the keyboard is open it scrolls instead.
+    BoxWithConstraints(
+        Modifier.fillMaxSize().clipToBounds().graphicsLayer {
             val o = offset()
             translationX = o * size.width * 0.2f
             alpha = 1f - o.absoluteValue.coerceAtMost(1f)
         },
-        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Text(intro.title, style = ts(34, 800, letterSpacing = -1.2f), modifier = Modifier.semantics { heading() })
-        Text(intro.body, style = ts(15, 500, TraceColors.Muted))
+        val pageHeight = maxHeight
+        val scroll = rememberScrollState()
+        // The keyboard covers the bottom of the page, where the name field is: follow it up as it opens.
+        val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+        LaunchedEffect(keyboard) { if (keyboard > 0) scroll.scrollTo(scroll.maxValue) }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Column(Modifier.height(pageHeight).padding(horizontal = 22.dp)) {
+                YouHero(name, avatar, Modifier.weight(1f).fillMaxWidth()) { focus.clearFocus(); picking = true }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("What should we call you?", style = ts(13, 600, TraceColors.Muted))
-            BasicTextField(
-                value = name, onValueChange = onName, singleLine = true,
-                textStyle = ts(16, 600), cursorBrush = SolidColor(TraceColors.Accent),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                decorationBox = { inner ->
-                    Box(
-                        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(TraceColors.Field)
-                            .border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (name.isEmpty()) Text("Your first name", style = ts(16, 600, TraceColors.Ghost))
-                        inner()
+                Text(intro.title, style = ts(32, 800, letterSpacing = -1.2f), modifier = Modifier.semantics { heading() })
+                Text(intro.body, style = ts(15, 500, TraceColors.Muted), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
+
+                BasicTextField(
+                    value = name, onValueChange = onName, singleLine = true,
+                    textStyle = ts(16, 600), cursorBrush = SolidColor(TraceColors.Accent),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                    decorationBox = { inner ->
+                        Box(
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(TraceColors.Field)
+                                .border(1.dp, TraceColors.Border, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            if (name.isEmpty()) Text("Your first name", style = ts(16, 600, TraceColors.Ghost))
+                            inner()
+                        }
+                    },
+                )
+
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CURRENCIES.forEach { c ->
+                        val on = c == currency
+                        val bg by animateColorAsState(if (on) TraceColors.Ink else TraceColors.Surface, label = "cur")
+                        val scale by animateFloatAsState(if (on) 1.04f else 1f, tween(Motion.STANDARD, easing = SpringEasing), label = "curScale")
+                        Box(
+                            Modifier.weight(1f).scale(scale).heightIn(min = 46.dp).clip(RoundedCornerShape(18.dp)).background(bg)
+                                .border(1.dp, if (on) TraceColors.Ink else TraceColors.Border, RoundedCornerShape(18.dp))
+                                .tap(role = Role.RadioButton, label = c) { onCurrency(c) },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(c, style = ts(18, 800, if (on) TraceColors.OnInk else TraceColors.Ink)) }
                     }
-                },
-            )
-        }
+                }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Pick your avatar", style = ts(13, 600, TraceColors.Muted))
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                repeat(Avatars.count) { i ->
-                    val on = i == avatar
-                    Box(
-                        Modifier.size(58.dp).clip(CircleShape)
-                            .border(if (on) 3.dp else 0.dp, if (on) Avatars.tint(i) else Color.Transparent, CircleShape)
-                            .tap(role = Role.RadioButton, label = "Avatar ${i + 1}") { focus.clearFocus(); onAvatar(i) }.padding(5.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { InkAvatar(i, 48.dp) }
+                Row(
+                    Modifier.padding(top = 12.dp, bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
+                        .tap(role = Role.Switch) { onQuickAdd(!quickAdd) }.padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Lock-screen quick-add", style = ts(15, 700))
+                        Text("One silent notification.", style = ts(13, 400, TraceColors.Muted))
+                    }
+                    Switch(
+                        checked = quickAdd, onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = TraceColors.SwitchOn, checkedThumbColor = TraceColors.SwitchThumb,
+                            uncheckedTrackColor = TraceColors.Fill, uncheckedBorderColor = TraceColors.Border,
+                            uncheckedThumbColor = TraceColors.Faint,
+                        ),
+                    )
                 }
             }
-            Text("Friends see your name and avatar when you split a bill.", style = ts(12, 500, TraceColors.Faint))
+            // Room to scroll past the keyboard while typing the name; the bottom bar stays behind it.
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
         }
+    }
+    if (picking) AvatarSheet(avatar, onPick = onAvatar, onDone = { picking = false })
+}
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Currency", style = ts(13, 600, TraceColors.Muted))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CURRENCIES.forEach { c ->
-                    val on = c == currency
-                    val bg by animateColorAsState(if (on) TraceColors.Ink else TraceColors.Surface, label = "cur")
-                    val scale by animateFloatAsState(if (on) 1.06f else 1f, tween(Motion.STANDARD, easing = SpringEasing), label = "curScale")
-                    Box(
-                        Modifier.scale(scale).widthIn(min = 64.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(18.dp)).background(bg)
-                            .border(1.dp, if (on) TraceColors.Ink else TraceColors.Border, RoundedCornerShape(18.dp))
-                            .tap(role = Role.RadioButton, label = c) { onCurrency(c) },
-                        contentAlignment = Alignment.Center,
-                    ) { Text(c, style = ts(18, 800, if (on) TraceColors.OnInk else TraceColors.Ink)) }
-                }
-            }
-        }
-
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, TraceColors.Border, RoundedCornerShape(18.dp))
-                .tap(role = Role.Switch) { onQuickAdd(!quickAdd) }.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+/** You, as friends will see you: a big avatar with a soft glow and the name under it. Tap to pick. */
+@Composable
+private fun YouHero(name: String, avatar: Int, modifier: Modifier, onPick: () -> Unit) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        // Shrinks on short screens so the words below always fit.
+        val size = minOf(112.dp, maxHeight * 0.5f)
+        val glow = if (avatar >= 0) Avatars.tint(avatar) else TraceColors.Faint
+        Column(
+            Modifier.tap(role = Role.Button, label = if (avatar >= 0) "Change your avatar" else "Pick your avatar", onClick = onPick),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Lock-screen quick-add", style = ts(15, 700))
-                Text("We'll ask to show one silent notification for it.", style = ts(13, 400, TraceColors.Muted))
+            Box(
+                Modifier.size(size * 2).drawBehind {
+                    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = if (TraceColors.isDark) 0.30f else 0.35f), Color.Transparent)))
+                }.padding(size / 2),
+            ) {
+                // Before a pick, a faint avatar already says "this is you, edit me".
+                if (avatar >= 0) InkAvatar(avatar, size) else InkAvatar(0, size, faint = true)
+                Box(
+                    Modifier.align(Alignment.BottomEnd).size(30.dp).clip(CircleShape)
+                        .background(TraceColors.Accent).border(2.5.dp, TraceColors.Surface, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { TIcon(TraceIcons.Pencil, Color.White, 15.dp) }
             }
-            Switch(
-                checked = quickAdd, onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = TraceColors.SwitchOn, checkedThumbColor = TraceColors.SwitchThumb,
-                    uncheckedTrackColor = TraceColors.Fill, uncheckedBorderColor = TraceColors.Border,
-                    uncheckedThumbColor = TraceColors.Faint,
-                ),
+            Text(
+                name.trim().ifEmpty { "You" }, style = ts(20, 800, if (name.isBlank()) TraceColors.Faint else TraceColors.Ink),
+                maxLines = 1, modifier = Modifier.offset(y = -(size / 2) + 12.dp),
+            )
+            Text(
+                if (avatar >= 0) "Tap to change your avatar" else "Tap to pick your avatar",
+                style = ts(13, 600, TraceColors.Faint), modifier = Modifier.offset(y = -(size / 2) + 14.dp),
             )
         }
-        FactCard(intro)
-        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Every avatar in a grid, so nothing is hidden behind a scroll. Picking shows it at once; Done closes. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AvatarSheet(selected: Int, onPick: (Int) -> Unit, onDone: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDone, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = TraceColors.Sheet) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Pick your avatar", style = ts(19, 800), modifier = Modifier.semantics { heading() })
+                Text("Friends see it when you split a bill.", style = ts(13, 500, TraceColors.Muted))
+            }
+            (0 until Avatars.count).chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { i ->
+                        val on = i == selected
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(70.dp).clip(CircleShape)
+                                    .border(if (on) 3.dp else 0.dp, if (on) Avatars.tint(i) else Color.Transparent, CircleShape)
+                                    .tap(role = Role.RadioButton, label = "Avatar ${i + 1}") { onPick(i) }.padding(6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { InkAvatar(i, 58.dp) }
+                        }
+                    }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            PrimaryButton("Done", enabled = selected >= 0, modifier = Modifier.fillMaxWidth(), onClick = onDone)
+        }
     }
 }
 

@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.homeboundlabs.trace.clink.ClinkIo
+import com.homeboundlabs.trace.clink.ClinkMessage
 import com.homeboundlabs.trace.clink.SplitRound
 import com.homeboundlabs.trace.data.Categories
 import com.homeboundlabs.trace.data.Category
@@ -190,7 +191,7 @@ private fun AmountStep(
             // Same field as Add expense. It travels to friends' phones inside the encrypted clink.
             Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("What was it for?", style = ts(13, 600, TraceColors.Muted))
-                TextInput(note, { onNote(it.take(40)) }, "e.g. Dinner at Toit")
+                TextInput(note, { onNote(ClinkMessage.fitBytes(it.take(40), ClinkMessage.NOTE_BYTES)) }, "e.g. Dinner at Toit")
             }
             Spacer(Modifier.weight(1f))
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -360,7 +361,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
     LaunchedEffect(state is SplitRound.Guest.State.Done) {
         val s = state as? SplitRound.Guest.State.Done ?: return@LaunchedEffect
         if (savedId != null) return@LaunchedEffect
-        val cat = Categories.all.value.firstOrNull { it.name.equals(s.title, ignoreCase = true) } ?: Category.Food
+        val cat = Categories.all.value.firstOrNull { it.name.trim().equals(s.title.trim(), ignoreCase = true) } ?: Category.Food
         savedId = app.splits.saveOwed(s.note.ifBlank { s.title.ifBlank { cat.name } }, cat, s.total, s.people, s.share, s.hostName, s.hostAvatar)
     }
 

@@ -201,8 +201,10 @@ private fun ringSpots(n: Int, cx: Float, cy: Float, table: Float, avatar: Float,
             }
         }
         for (p in pts) {
-            p[0] = p[0].coerceIn(40f, w - 40f)
-            p[1] = p[1].coerceIn(avatar / 2 + 4f, h - avatar - 40f)
+            // The table can be squeezed very small (for example when the keyboard opens on the welcome
+            // screen next to it), so keep each range valid instead of crashing on an empty one.
+            p[0] = p[0].coerceIn(40f, maxOf(40f, w - 40f))
+            p[1] = p[1].coerceIn(avatar / 2 + 4f, maxOf(avatar / 2 + 4f, h - avatar - 40f))
             val dx = p[0] - cx
             val dy = p[1] - cy
             val d = hypot(dx, dy)
