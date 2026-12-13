@@ -142,7 +142,15 @@ class ClinkLab(private val io: ClinkIo, private val myName: String) {
                     note("Microphone stopped: ${e.message}")
                 }
             },
-            scope.launch { io.bumps(detector).collect { onBump(scope, it) } },
+            scope.launch {
+                try {
+                    io.bumps(detector).collect { onBump(scope, it) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    note("Motion sensor stopped: ${e.message}")
+                }
+            },
         )
         if (io.volumeTooLow()) note("Turn the media volume up so the other phone can hear.")
     }

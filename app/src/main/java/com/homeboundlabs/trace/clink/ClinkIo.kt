@@ -117,7 +117,12 @@ class ClinkIo(private val context: Context) {
     fun bumps(detector: BumpDetector): Flow<Long> = callbackFlow {
         val sm = context.getSystemService(SensorManager::class.java)
         val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        if (sm == null || accel == null) { close(); return@callbackFlow }
+        if (sm == null || accel == null) {
+            // No motion sensor: no knocks to report. "Play tune now" still works.
+            close()
+            awaitClose()
+            return@callbackFlow
+        }
         val listener = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 val ms = e.timestamp / 1_000_000

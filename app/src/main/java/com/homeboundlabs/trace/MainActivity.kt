@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
         TraceColors.isDark = isDarkFor(traceApp.prefs.themeMode.value, systemDark)
         applySystemBars(TraceColors.isDark)
         if (savedInstanceState == null) handle(intent)
+        if (savedInstanceState == null) CrashLog.showIfAny(this)
         setContent {
             ThemeHost(onDark = ::applySystemBars) {
                 TraceTheme { TraceNav(addRequests.intValue, personRequest.longValue) { personRequest.longValue = -1L } }
