@@ -63,6 +63,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -493,12 +496,19 @@ private fun YouHero(name: String, avatar: Int, modifier: Modifier, onPick: () ->
         // Shrinks on short screens so the words below always fit.
         val size = minOf(112.dp, maxHeight * 0.5f)
         val glow = if (avatar >= 0) Avatars.tint(avatar) else TraceColors.Faint
+        // No ripple box here: the avatar just sinks a little while pressed, like a button.
+        val press = remember { MutableInteractionSource() }
+        val pressed by press.collectIsPressedAsState()
+        val sink by animateFloatAsState(if (pressed) 0.93f else 1f, tween(Motion.STANDARD, easing = SpringEasing), label = "sink")
         Column(
-            Modifier.tap(role = Role.Button, label = if (avatar >= 0) "Change your avatar" else "Pick your avatar", onClick = onPick),
+            Modifier.clickable(
+                interactionSource = press, indication = null, role = Role.Button,
+                onClickLabel = if (avatar >= 0) "Change your avatar" else "Pick your avatar", onClick = onPick,
+            ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.size(size * 2).drawBehind {
+                Modifier.size(size * 2).scale(sink).drawBehind {
                     drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = if (TraceColors.isDark) 0.30f else 0.35f), Color.Transparent)))
                 }.padding(size / 2),
             ) {
