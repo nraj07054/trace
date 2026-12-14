@@ -68,6 +68,7 @@ class Repository(
     }
 
     suspend fun deleteSampleRows() = dao.deleteSampleRows()
+    suspend fun count() = dao.count()
 
 
     fun delete(id: Long) {

@@ -55,8 +55,6 @@ import com.homeboundlabs.trace.ui.people.PeopleScreen
 import com.homeboundlabs.trace.ui.goals.GoalsScreen
 import com.homeboundlabs.trace.ui.habits.HabitsScreen
 import com.homeboundlabs.trace.ui.people.PersonScreen
-import com.homeboundlabs.trace.ui.permissions.Permissions
-import com.homeboundlabs.trace.ui.permissions.PermissionsScreen
 import com.homeboundlabs.trace.ui.settings.SettingsScreen
 import com.homeboundlabs.trace.ui.theme.DarkPalette
 import com.homeboundlabs.trace.ui.theme.LightPalette
@@ -64,6 +62,7 @@ import com.homeboundlabs.trace.ui.theme.ThemeHost
 import com.homeboundlabs.trace.ui.theme.TraceColors
 import com.homeboundlabs.trace.ui.theme.isDarkFor
 import com.homeboundlabs.trace.ui.theme.TraceTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val addRequests = mutableIntStateOf(0)
@@ -106,12 +105,22 @@ class MainActivity : ComponentActivity() {
         // Nothing is saved unless "Start tracing" is tapped.
         val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (debuggable && intent?.getBooleanExtra(EXTRA_PREVIEW_ONBOARDING, false) == true) previewOnboarding.intValue++
+        // Test builds only: fill an empty app with made-up spends for screenshots (does nothing if it has any).
+        if (debuggable && intent?.getBooleanExtra(EXTRA_SAMPLE_DATA, false) == true) {
+            traceApp.scope.launch {
+                val added = com.homeboundlabs.trace.data.SampleData.fill(traceApp.repo)
+                runOnUiThread {
+                    android.widget.Toast.makeText(this@MainActivity, if (added > 0) "Added $added sample spends" else "Sample data skipped: the app already has spends", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     companion object {
         const val EXTRA_OPEN_ADD = "open_add"
         const val EXTRA_OPEN_PERSON = "open_person"
         const val EXTRA_PREVIEW_ONBOARDING = "preview_onboarding"
+        const val EXTRA_SAMPLE_DATA = "sample_data"
     }
 }
 
@@ -126,9 +135,9 @@ private fun TraceNav(addRequest: Int, personRequest: Long, previewOnboarding: In
     var ready by remember { mutableStateOf(!startOnboarding) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
+        // Permissions are asked where they're used: notifications from Start tracing or the quick-add
+        // switch in Settings, the microphone on first tap, Nearby when you start a split.
         QuickAdd.refresh(context)
-        // Explain permissions in Trace's own screen first; Android's pop-ups only open from there.
-        if (Permissions.shouldShow(context, app.prefs)) nav.navigate("permissions") { launchSingleTop = true }
     }
     // A due-date reminder was tapped: open that person.
     LaunchedEffect(personRequest) {
@@ -241,7 +250,6 @@ private fun TraceNav(addRequest: Int, personRequest: Long, previewOnboarding: In
         composable("person/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
             PersonScreen(onBack = { nav.popBackStack() })
         }
-        composable("permissions") { PermissionsScreen(onDone = { nav.popBackStack() }) }
         composable("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
         composable("insights") { InsightsScreen(onSpend = { f -> nav.navigate(f.route()) { launchSingleTop = true } }) }
         composable(

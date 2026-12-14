@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:'Plus Jakarta Sans',sans-serif;background:#E9EBEF;display:flex;gap:40px;padding:30px 40px;align-items:flex-start}
+.note{width:320px;font-size:14px;font-weight:600;color:#3A3F4A;line-height:1.5}.note h2{font-size:20px;font-weight:800;color:#0E0F12;margin-bottom:10px}.note p{margin-bottom:10px}
+.ph{flex:none;position:relative;width:360px;height:760px;border-radius:44px;background:#FBFAF8;overflow:hidden;box-shadow:0 30px 60px rgba(14,15,18,.22),inset 0 0 0 1px #E1E4EA;color:#0E0F12}
+.glow{position:absolute;width:520px;height:520px;left:-80px;top:20px;border-radius:50%;transition:background 1s;background:radial-gradient(circle,var(--g),transparent 62%)}
+.in{position:absolute;inset:0;padding:16px 24px 26px;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.logo{font-weight:800;font-size:21px;letter-spacing:-.6px}.logo b{color:#FF7A45}.skip{font-size:14px;font-weight:600;color:#6B7080}
+.bars{display:flex;gap:6px;margin-top:14px}.bars div{flex:1;height:4px;border-radius:2px;background:#E4E6EB;overflow:hidden}.bars i{display:block;height:100%;width:0;background:#FF7A45;border-radius:2px}
+.stage{position:relative;flex:1;margin:18px 0 20px}
+.panel{position:absolute;inset:-26px -24px;background:var(--p);transition:background .8s;filter:blur(18px);border-radius:50%;opacity:.95}.panel:after{content:"";position:absolute;inset:18%;border-radius:50%;background-image:radial-gradient(rgba(14,15,18,.08) 1px,transparent 1.4px);background-size:16px 16px;filter:blur(0)}.crop{position:absolute;background-repeat:no-repeat;background-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.72),0 0 0 6px rgba(14,15,18,.06),0 30px 50px -18px rgba(14,15,18,.30),0 10px 20px -10px rgba(14,15,18,.12);opacity:0;transform:translateY(18px) rotate(var(--r)) scale(.96);transition:opacity .5s,transform .7s cubic-bezier(.2,1.25,.4,1)}.crop:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(14,15,18,.06),inset 0 1px 0 rgba(255,255,255,.9);pointer-events:none}.crop.on{opacity:1;transform:rotate(var(--r))}.fl{box-shadow:0 0 0 4px rgba(255,255,255,.75),0 0 0 5px rgba(14,15,18,.06),0 18px 30px -12px rgba(14,15,18,.30)}.fl.on{transition-delay:.35s;animation:bob 3.2s ease-in-out .9s infinite}#f0b.on{transition-delay:.55s;animation-delay:1.3s}@keyframes bob{50%{transform:rotate(var(--r)) translateY(-5px)}}
+.dot{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,122,69,.35);border:2px solid #FF7A45;opacity:0;pointer-events:none}
+.dot.go{animation:tp .7s ease-out}@keyframes tp{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
+.txt{height:118px;position:relative}.t{position:absolute;inset:0;opacity:0;transform:translateY(10px);transition:all .45s}.t.on{opacity:1;transform:none}
+h1{font-size:30px;font-weight:800;letter-spacing:-1.1px;line-height:1.08}h1 em{font-style:normal;color:#FF7A45}
+.sub{font-size:14.5px;font-weight:500;color:#6B7080;margin-top:8px;line-height:1.45}
+.btn{margin-top:16px;height:54px;border-radius:27px;background:#FF7A45;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 18px rgba(255,224,200,.7),0 10px 26px rgba(255,122,69,.28)}
+.still *{transition:none!important}.still .dot{display:none}
+</style></head><body>
+<div class="ph" id="ph"><div class="glow"></div><div class="in">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="top"><div class="logo">Trace<b>.</b></div><div class="skip">Skip</div></div>
+<div class="bars"><div><i></i></div><div><i></i></div><div><i></i></div></div>
+<div class="stage" id="scr"><div class="panel"></div><div class="crop" id="i0" style="left:28px;top:100px;width:256px;height:231px;border-radius:24px;--r:0deg;background-image:url(welcome-real/real-home.png);background-size:285.6px 634.7px;background-position:-14.8px -68.8px"></div><div class="crop fl" id="f0a" style="left:146px;top:50px;width:170px;height:36px;border-radius:18px;--r:3deg;background-image:url(welcome-real/real-home.png);background-size:323.2px 718.3px;background-position:-16.8px -356.8px"></div><div class="crop fl" id="f0b" style="left:0px;top:300px;width:112px;height:76px;border-radius:18px;--r:-5deg;background-image:url(welcome-real/real-home.png);background-size:417.1px 926.9px;background-position:-153.7px -711.0px"></div><div class="crop" id="i1" style="left:20px;top:150px;width:272px;height:156px;border-radius:26px;--r:0deg;background-image:url(welcome-real/real-lock.png);background-size:289.1px 642.5px;background-position:-8.6px -25.7px"></div><div class="crop" id="i1b" style="left:20px;top:118px;width:272px;height:196px;border-radius:26px;--r:0deg;background-image:url(welcome-real/real-add.png);background-size:289.1px 642.5px;background-position:-8.6px -64.3px"></div><div class="crop" id="i2" style="left:32px;top:60px;width:248px;height:287px;border-radius:28px;--r:0deg;background-image:url(welcome-real/real-clink.png);background-size:258.5px 574.5px;background-position:-5.3px -114.9px"></div><div class="crop" id="i2b" style="left:32px;top:60px;width:248px;height:287px;border-radius:28px;--r:0deg;background-image:url(welcome-real/real-allin.png);background-size:258.5px 574.5px;background-position:-5.3px -114.9px"></div><div class="dot" id="dot"></div></div>
+<div class="txt">
+ <div class="t" id="t0"><h1>Every rupee leaves<br>a <em>trace</em>.</h1><p class="sub">See where your money goes, by category.</p></div>
+ <div class="t" id="t1"><h1>Add it without<br><em>unlocking</em>.</h1><p class="sub">Tap the card on your lock screen. Type, save, done.</p></div>
+ <div class="t" id="t2"><h1>Split with<br>a <em>clink</em>.</h1><p class="sub">Clink phones with friends. Everyone gets their share.</p></div>
+</div>
+<div class="btn">Get started</div>
+</div></div>
+<div class="note"><h2>One welcome screen, real Trace screens</h2>
+<p>Each scene is a soft coloured panel with pieces cut from the real app (sample data): the 6-month chart with the streak and a category floating around it, the lock-screen card opening Add, then a Split being clinked.</p>
+<p>About 4 seconds each, looping. The bars fill like stories; tapping jumps ahead.</p>
+<p>Get started goes to “Make it yours”: 2 screens to get in instead of 4.</p></div>
+<script>
+const D=4200,G=['rgba(255,122,69,.14)','rgba(77,141,255,.12)','rgba(15,159,143,.12)'],P=['radial-gradient(closest-side,#FFD9C4,#FFE9DD 55%,rgba(255,233,221,0))','radial-gradient(closest-side,#D9E4FF,#E8E6FF 55%,rgba(232,230,255,0))','radial-gradient(closest-side,#CDEFE5,#E2F6F0 55%,rgba(226,246,240,0))'];
+const q=new URLSearchParams(location.search),freeze=q.has('s')?q.get('s'):null;
+let cur=-1,t0=0,timers=[];const $=id=>document.getElementById(id);
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function only(id){document.querySelectorAll('.crop').forEach(e=>e.classList.toggle('on',e.id==id||(id=='i0'&&e.id.startsWith('f0'))))}
+function tap(x,y){const d=$('dot');d.style.left=x+'%';d.style.top=y+'%';d.classList.remove('go');void d.offsetWidth;d.classList.add('go')}
+function show(i){timers.forEach(clearTimeout);timers=[];cur=i;t0=performance.now();
+ $('ph').style.setProperty('--g',G[i]);$('ph').style.setProperty('--p',P[i]);
+ for(let k=0;k<3;k++)$('t'+k).classList.toggle('on',k==i);
+ if(i==0)only('i0');
+ if(i==1){only('i1');later(()=>tap(50,62),1300);later(()=>only('i1b'),1800)}
+ if(i==2){only('i2');later(()=>tap(50,50),2000);later(()=>only('i2b'),2300)}
+}
+function tick(now){const p=Math.min(1,(now-t0)/D);
+ document.querySelectorAll('.bars i').forEach((e,k)=>e.style.width=(k<cur?100:k==cur?p*100:0)+'%');
+ if(freeze===null&&p>=1)show((cur+1)%3);requestAnimationFrame(tick)}
+$('ph').onclick=()=>show((cur+1)%3);
+if(freeze!==null){document.querySelector('.note').style.display='none';document.body.classList.add('still');const n=parseInt(freeze);show(n);timers.forEach(clearTimeout);t0-=D*.85;only(freeze.endsWith('b')?'i'+n+'b':'i'+n);}else show(0);
+requestAnimationFrame(tick);
+</script></body></html>
