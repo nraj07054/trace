@@ -91,6 +91,15 @@ class SplitSession(
             sendProof(ep)
             // A phone whose proof never comes turns from "checking" to "check" after a moment.
             scope?.launch { delay(PROOF_WAIT_MS + 100); tick++ }
+            // Connected, but no hello back: the other phone can't read this one's messages, almost
+            // always because the two phones have different Trace Preview builds.
+            scope?.launch {
+                delay(HELLO_WAIT_MS)
+                if (io.isConnected(ep) && ep !in nearby) {
+                    problem = "Found a phone, but it isn't answering. Install the same Trace Preview build on both phones, then try again."
+                    tick++
+                }
+            }
         }
         io.onGone = { ep ->
             nearby.remove(ep)
@@ -276,7 +285,9 @@ class SplitSession(
                 scope?.launch {
                     delay(SplitRound.BUMP_WINDOW_MS + 1_500)
                     if (clinkedAt == at && guest?.state == SplitRound.Guest.State.Idle) {
-                        problem = "Your clink reached the payer's phone, but it didn't feel the tap. Clink again a little firmer, or ask them to tap Add on their screen."
+                        // Only blame the tap if the payer's phone has said hello; otherwise it can't read us at all.
+                        problem = if (nearby.isEmpty()) "The other phone isn't answering. Install the same Trace Preview build on both phones, then try again."
+                        else "Your clink reached ${nearby.values.first().name}'s phone, but it didn't feel the tap. Clink again a little firmer, or ask them to tap Add on their screen."
                         tick++
                     }
                 }
@@ -372,6 +383,8 @@ class SplitSession(
         const val CLINK_REPLY_MS = 5_000L
         /** How long a phone gets to send its proof after connecting. */
         const val PROOF_WAIT_MS = 3_000L
+        /** How long a connected phone gets to say hello before we say it isn't answering. */
+        const val HELLO_WAIT_MS = 6_000L
     }
 
     private fun afterSeating(h: SplitRound.Host, before: Int) {
