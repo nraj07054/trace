@@ -99,8 +99,19 @@ class SplitSession(
             sendProof(ep)
             // A phone whose proof never comes turns from "checking" to "check" after a moment.
             scope?.launch { delay(PROOF_WAIT_MS + 100); tick++ }
-            // Connected, but no hello back: the other phone can't read this one's messages, almost
-            // always because the two phones have different Trace Preview builds.
+            // The first messages on a new connection can be lost while Nearby settles the link, so say
+            // hello again until the other phone answers.
+            scope?.launch {
+                repeat(HELLO_TRIES) {
+                    delay(HELLO_RETRY_MS)
+                    if (!io.isConnected(ep) || ep in nearby) return@launch
+                    trace("no hello from ${ep.takeLast(4)} yet, saying it again")
+                    io.send(ep, ClinkMessage.Hello(helloId, me, myAvatar))
+                    if (ep !in proven && ep !in badProof) sendProof(ep)
+                }
+            }
+            // Still no hello back: the other phone can't read this one's messages, almost always
+            // because the two phones have different Trace Preview builds.
             scope?.launch {
                 delay(HELLO_WAIT_MS)
                 if (io.isConnected(ep) && ep !in nearby) {
@@ -295,6 +306,8 @@ class SplitSession(
                 scope?.launch {
                     delay(SplitRound.BUMP_WINDOW_MS + 1_500)
                     if (clinkedAt == at && guest?.state == SplitRound.Guest.State.Idle) {
+                        // Maybe the right payer's phone isn't the one this phone connected to: look around again.
+                        io.lookAgain()
                         // Only blame the tap if the payer's phone has said hello; otherwise it can't read us at all.
                         problem = if (nearby.isEmpty()) "The other phone isn't answering. Install the same Trace Preview build on both phones, then try again."
                         else "Your clink reached ${nearby.values.first().name}'s phone, but it didn't feel the tap. Clink again a little firmer, or ask them to tap Add on their screen."
@@ -394,7 +407,10 @@ class SplitSession(
         /** How long a phone gets to send its proof after connecting. */
         const val PROOF_WAIT_MS = 3_000L
         /** How long a connected phone gets to say hello before we say it isn't answering. */
-        const val HELLO_WAIT_MS = 6_000L
+        const val HELLO_WAIT_MS = 8_000L
+        /** Hello is said again this often, this many times, until the other phone answers. */
+        const val HELLO_RETRY_MS = 1_500L
+        const val HELLO_TRIES = 4
     }
 
     private fun afterSeating(h: SplitRound.Host, before: Int) {

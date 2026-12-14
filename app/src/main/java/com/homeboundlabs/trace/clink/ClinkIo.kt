@@ -60,7 +60,10 @@ class ClinkIo(context: Context) {
     private val found = HashSet<String>()
     private val requesting = HashSet<String>()
     private val warned = HashSet<String>()
+    /** Friend side: looking for a payer's phone (true from [startGuest] until [stop]). */
     private var discovering = false
+    /** Whether the radio is actually scanning right now. Scanning stops while connected, see [pauseScan]. */
+    private var scanning = false
 
     /** A message from another phone, with the connection it came from (reply with [send]). */
     var onMessage: ((endpoint: String, msg: ClinkMessage) -> Unit)? = null
@@ -117,9 +120,11 @@ class ClinkIo(context: Context) {
             if (result.status.isSuccess) {
                 connected += endpointId
                 warned.remove(endpointId)
+                pauseScan()
                 onPeers?.invoke(connected.size)
                 onConnected?.invoke(endpointId)
             } else {
+                if (connected.isEmpty()) startScan()
                 retryLater(endpointId)
             }
         }
@@ -130,6 +135,7 @@ class ClinkIo(context: Context) {
             tokens.remove(endpointId)
             onPeers?.invoke(connected.size)
             onGone?.invoke(endpointId)
+            if (connected.isEmpty()) startScan()
             retryLater(endpointId)
         }
     }
@@ -180,10 +186,40 @@ class ClinkIo(context: Context) {
 
     /** A friend's phone: look for payers nearby and connect to them. */
     fun startGuest() {
-        trace("looking for payers")
         discovering = true
+        startScan()
+    }
+
+    /** Friend side: start the radio scanning for payers' phones, unless it already is. */
+    private fun startScan() {
+        if (!discovering || scanning) return
+        scanning = true
+        trace("looking for payers")
         client.startDiscovery(SERVICE_ID, discovery, DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
-            .addOnFailureListener { onProblem?.invoke(startProblem(it)) }
+            .addOnFailureListener { scanning = false; onProblem?.invoke(startProblem(it)) }
+    }
+
+    /**
+     * Friend side, once connected to a payer: stop scanning. Scanning while connected shares the
+     * Bluetooth radio with the connection, and messages over it stall or the link drops; Google
+     * advises against it. Scanning starts again if every connection goes ([startScan]) or if a
+     * clink gets no answer ([lookAgain]).
+     */
+    private fun pauseScan() {
+        main.removeCallbacks(pauseLater)
+        if (!scanning || connected.isEmpty()) return
+        scanning = false
+        client.stopDiscovery()
+        trace("connected, stopped looking")
+    }
+    private val pauseLater = Runnable { pauseScan() }
+
+    /** Friend side: a clink got no answer, maybe because the right payer isn't connected. Look again for a while. */
+    fun lookAgain() {
+        if (!discovering) return
+        startScan()
+        main.removeCallbacks(pauseLater)
+        main.postDelayed(pauseLater, LOOK_AGAIN_MS)
     }
 
     /** Says plainly why Nearby refused to start, with its code for debugging. */
@@ -220,6 +256,7 @@ class ClinkIo(context: Context) {
 
     fun stop() {
         discovering = false
+        scanning = false
         main.removeCallbacksAndMessages(null)
         client.stopAdvertising()
         client.stopDiscovery()
@@ -296,5 +333,7 @@ class ClinkIo(context: Context) {
         private val STRATEGY = Strategy.P2P_CLUSTER
         const val CHIME_VOLUME = 0.35f
         private const val RETRY_MS = 2_000L
+        /** How long a friend's phone scans again after a clink got no answer. */
+        private const val LOOK_AGAIN_MS = 8_000L
     }
 }
