@@ -68,6 +68,10 @@ class ClinkIo(context: Context) {
     var onPeers: ((Int) -> Unit)? = null
     /** Something went wrong, in words for the lab's log. */
     var onProblem: ((String) -> Unit)? = null
+    /** Every Nearby event, in a few words, for the preview build's connection log. */
+    var onTrace: ((String) -> Unit)? = null
+    private fun trace(s: String) { onTrace?.invoke(s) }
+    private fun short(ep: String) = ep.takeLast(4)
     /** A phone connected (say hello to it) or went away. */
     var onConnected: ((endpoint: String) -> Unit)? = null
     var onGone: ((endpoint: String) -> Unit)? = null
@@ -79,13 +83,17 @@ class ClinkIo(context: Context) {
 
     private val payloads = object : PayloadCallback() {
         override fun onPayloadReceived(endpointId: String, payload: Payload) {
-            val msg = payload.asBytes()?.let(Frame::unwrap)?.let(ClinkMessage::decode) ?: return
+            val bytes = payload.asBytes()
+            val msg = bytes?.let(Frame::unwrap)?.let(ClinkMessage::decode)
+            if (msg == null) { trace("got ${bytes?.size ?: "no"} bytes from ${short(endpointId)} it can't read"); return }
+            trace("got ${msg::class.simpleName} from ${short(endpointId)}")
             onMessage?.invoke(endpointId, msg)
         }
         override fun onPayloadTransferUpdate(endpointId: String, update: PayloadTransferUpdate) {
             // Nearby reports a send that didn't make it (for example the Bluetooth link hiccuped mid-write).
             // Say so, instead of letting the clink look like it went through.
             if (update.status == PayloadTransferUpdate.Status.FAILURE && sent.remove(update.payloadId)) {
+                trace("send to ${short(endpointId)} failed")
                 onSendFailed?.invoke()
             }
             if (update.status == PayloadTransferUpdate.Status.SUCCESS) sent.remove(update.payloadId)
@@ -100,10 +108,12 @@ class ClinkIo(context: Context) {
         override fun onConnectionInitiated(endpointId: String, info: ConnectionInfo) {
             codes[endpointId] = info.authenticationDigits
             tokens[endpointId] = info.rawAuthenticationToken
-            client.acceptConnection(endpointId, payloads)
+            trace("${short(endpointId)} wants to connect (${if (info.isIncomingConnection) "in" else "out"}), accepting")
+            client.acceptConnection(endpointId, payloads).addOnFailureListener { trace("accept ${short(endpointId)} failed: ${it.message}") }
         }
         override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
             requesting.remove(endpointId)
+            trace("${short(endpointId)} connection: ${if (result.status.isSuccess) "ok" else "failed ${result.status.statusCode}"}")
             if (result.status.isSuccess) {
                 connected += endpointId
                 warned.remove(endpointId)
@@ -114,6 +124,7 @@ class ClinkIo(context: Context) {
             }
         }
         override fun onDisconnected(endpointId: String) {
+            trace("${short(endpointId)} disconnected")
             connected.remove(endpointId)
             codes.remove(endpointId) // a dropped link has no code; a reconnect brings a new one
             tokens.remove(endpointId)
@@ -126,10 +137,12 @@ class ClinkIo(context: Context) {
     private val discovery = object : EndpointDiscoveryCallback() {
         override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
             if (info.serviceId != SERVICE_ID) return
+            trace("found ${short(endpointId)}")
             found += endpointId
             connectTo(endpointId)
         }
         override fun onEndpointLost(endpointId: String) {
+            trace("lost ${short(endpointId)}")
             found.remove(endpointId)
         }
     }
@@ -138,7 +151,9 @@ class ClinkIo(context: Context) {
     private fun connectTo(endpointId: String) {
         if (!discovering || endpointId !in found || endpointId in connected || endpointId in requesting) return
         requesting += endpointId
+        trace("asking ${short(endpointId)} to connect")
         client.requestConnection(myId, endpointId, connections).addOnFailureListener {
+            trace("ask ${short(endpointId)} failed: ${it.message}")
             requesting.remove(endpointId)
             if (warned.add(endpointId)) onProblem?.invoke("Still reaching for the payer's phone. Keep the two phones close.")
             retryLater(endpointId)
@@ -158,12 +173,14 @@ class ClinkIo(context: Context) {
 
     /** The payer's phone: let friends' phones find and connect to it. */
     fun startHost() {
+        trace("advertising as payer")
         client.startAdvertising(myId, SERVICE_ID, connections, AdvertisingOptions.Builder().setStrategy(STRATEGY).build())
             .addOnFailureListener { onProblem?.invoke(startProblem(it)) }
     }
 
     /** A friend's phone: look for payers nearby and connect to them. */
     fun startGuest() {
+        trace("looking for payers")
         discovering = true
         client.startDiscovery(SERVICE_ID, discovery, DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
             .addOnFailureListener { onProblem?.invoke(startProblem(it)) }
@@ -184,6 +201,7 @@ class ClinkIo(context: Context) {
     }
 
     fun send(endpoint: String, msg: ClinkMessage) {
+        trace("send ${msg::class.simpleName} to ${short(endpoint)}${if (endpoint in connected) "" else " (not connected!)"}")
         val p = Payload.fromBytes(msg.encode())
         sent += p.id
         client.sendPayload(endpoint, p)

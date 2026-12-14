@@ -2,6 +2,7 @@ package com.homeboundlabs.trace.ui.split
 
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,6 +54,13 @@ class SplitSession(
     /** Something went wrong, in plain words. */
     var problem by mutableStateOf<String?>(null)
         private set
+    /** Preview builds: the last few Nearby and clink events, newest first, to see where a pairing stops. */
+    val log = mutableStateListOf<String>()
+    private val logStart = SystemClock.elapsedRealtime()
+    private fun trace(s: String) {
+        log.add(0, "%5.1f  %s".format((SystemClock.elapsedRealtime() - logStart) / 1000.0, s))
+        while (log.size > 14) log.removeAt(log.size - 1)
+    }
 
     private val detector = BumpDetector()
     private var job: Job? = null
@@ -112,7 +120,8 @@ class SplitSession(
                 tick++
             }
         }
-        io.onProblem = { problem = it }
+        io.onProblem = { problem = it; trace("problem: $it") }
+        io.onTrace = ::trace
         io.onSendFailed = send@{
             // Hellos go out on every connection and can fail quietly; only speak up about a clink the person just made.
             if (SystemClock.elapsedRealtime() - lastBumpAt > 4_000) return@send
@@ -266,6 +275,7 @@ class SplitSession(
 
     private fun onBump(now: Long) {
         lastBumpAt = SystemClock.elapsedRealtime()
+        trace("felt a clink (${io.peerCount} connected, ${nearby.size} said hello)")
         host?.let { h ->
             val before = h.seats.size
             h.onBump(now).forEach { out ->

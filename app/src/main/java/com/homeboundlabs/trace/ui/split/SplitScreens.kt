@@ -86,6 +86,26 @@ private fun rememberSession(): SplitSession {
     return session
 }
 
+/**
+ * Preview builds only: the last few connection events on this phone, newest first, so a pairing that
+ * stops can be seen in one screenshot. Tap to hide or show. Release builds never show it.
+ */
+@Composable
+private fun ConnectionLog(session: SplitSession) {
+    if (!com.homeboundlabs.trace.BuildConfig.DEBUG) return
+    var open by rememberSaveable { mutableStateOf(true) }
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.padding(horizontal = 18.dp, vertical = 6.dp).fillMaxWidth().clip(shape)
+            .background(TraceColors.Ink.copy(alpha = 0.78f)).tap(label = "Connection log") { open = !open }.padding(10.dp),
+    ) {
+        Text(if (open) "Connection log (preview) · tap to hide" else "Connection log · tap to show", style = ts(10, 700, TraceColors.OnInk.copy(alpha = 0.7f)))
+        if (open) session.log.take(10).forEach {
+            Text(it, style = ts(10, 500, TraceColors.OnInk).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), maxLines = 1)
+        }
+    }
+}
+
 /** Top row on the table screens: close on the left, a small pill on the right. */
 @Composable
 private fun TableHeader(pill: String?, pillColor: Color = TraceColors.Muted, onClose: () -> Unit) {
@@ -248,6 +268,7 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
                 pillColor = if (cheers || session.lastJoined != null) TraceColors.Positive else TraceColors.Muted,
                 onClose = onClose,
             )
+            ConnectionLog(session)
             TableScene(me, others, if (cheers) emptyList() else session.waiting, Modifier.weight(1f), searching = !cheers) {
                 if (cheers) {
                     val back = h.share * seats.size
@@ -420,6 +441,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
             when (state) {
                 is SplitRound.Guest.State.Done -> {
                     TableHeader("✓ Paired with ${state.hostName}", TraceColors.Positive, onClose = ::close)
+                    ConnectionLog(session)
                     TableScene(
                         SeatInfo("me", myAvatar, "You", Money.whole(state.share, currency), ring = Color(0xFF5B8CFF)),
                         listOf(SeatInfo("payer", state.hostAvatar, state.hostName, "paid ${Money.whole(state.total, currency)}", ring = Avatars.tint(state.hostAvatar))),
@@ -443,6 +465,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                 }
                 is SplitRound.Guest.State.Joined -> {
                     TableHeader("✓ At ${state.hostName}'s table", TraceColors.Positive, onClose = ::close)
+                    ConnectionLog(session)
                     TableScene(
                         SeatInfo("me", myAvatar, "You", "in"),
                         listOf(SeatInfo("payer", state.hostAvatar, state.hostName, "paid", badge = Badge.Paired)),
@@ -463,6 +486,7 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                 }
                 else -> {
                     TableHeader(if (payer == null) "Looking for phones…" else "Found ${payer.name}", onClose = ::close)
+                    ConnectionLog(session)
                     TableScene(
                         SeatInfo("me", myAvatar, "You", ""), emptyList(), listOfNotNull(payer), Modifier.weight(1f), searching = true,
                     ) {
