@@ -8,9 +8,12 @@ import androidx.compose.runtime.setValue
 import com.homeboundlabs.trace.clink.BumpDetector
 import com.homeboundlabs.trace.clink.ClinkIo
 import com.homeboundlabs.trace.clink.ClinkMessage
+import com.homeboundlabs.trace.clink.KnownPhones
+import com.homeboundlabs.trace.clink.PeerTrust
 import com.homeboundlabs.trace.clink.SplitRound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -23,7 +26,14 @@ data class Peer(val id: Int, val name: String, val avatar: Int)
  * Phones say hello as soon as they connect, so each screen can show who's nearby before anyone
  * clinks. Only a clink adds someone to the bill. Everything travels over Google Nearby, encrypted.
  */
-class SplitSession(private val io: ClinkIo, private val me: String, private val myAvatar: Int) {
+class SplitSession(
+    private val io: ClinkIo,
+    private val me: String,
+    private val myAvatar: Int,
+    /** This phone's key; null if the phone can't make one (then it sends no proof and others see a check). */
+    private val identity: PeerTrust.Identity? = null,
+    private val known: KnownPhones? = null,
+) {
     enum class Role { None, Host, Guest }
 
     var role by mutableStateOf(Role.None)
@@ -48,6 +58,8 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
     private var job: Job? = null
     /** Payer side: which connection each seated friend is on, so replies reach them. */
     private val endpointOf = HashMap<Int, String>()
+    /** Payer side: the key of the phone each friend asked from, so only that phone can come back for the seat. */
+    private val keyOf = HashMap<Int, String?>()
     private val sentShare = HashSet<Int>()
     private var lastBumpAt = -10_000L
     /** What this phone shows others in its hello: a random id, never the secret id it joins a bill with. */
@@ -57,15 +69,33 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
     private var payerEp: String? = null
     private val clinkedTo = HashSet<String>()
     private var clinkedAt = -10_000L
+    private var scope: CoroutineScope? = null
+
+    // ---- checking phones (see PeerTrust) ----
+    /** Key fingerprint of each connection whose proof checked out; [badProof] for ones whose didn't. */
+    private val proven = HashMap<String, String>()
+    private val badProof = HashSet<String>()
+    private val connectedAt = HashMap<String, Long>()
+    /** Connections the person looked at and said "it matches". */
+    private val confirmed = HashSet<String>()
+    /** Friend side: a second phone that answered the same clink with another bill, and its Seat. */
+    var otherAnswer by mutableStateOf<Pair<String, ClinkMessage.Seat>?>(null)
+        private set
 
     init {
         io.onMessage = { from, msg -> onHeard(from, msg) }
         io.onConnected = { ep ->
             problem = null
+            connectedAt[ep] = SystemClock.elapsedRealtime()
             io.send(ep, ClinkMessage.Hello(helloId, me, myAvatar))
+            sendProof(ep)
+            // A phone whose proof never comes turns from "checking" to "check" after a moment.
+            scope?.launch { delay(PROOF_WAIT_MS + 100); tick++ }
         }
         io.onGone = { ep ->
             nearby.remove(ep)
+            proven.remove(ep); badProof.remove(ep); connectedAt.remove(ep); confirmed.remove(ep)
+            if (otherAnswer?.first == ep) otherAnswer = null
             if (endpointOf.values.remove(ep)) tick++
             if (ep == payerEp) {
                 payerEp = null
@@ -79,6 +109,70 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
             if (SystemClock.elapsedRealtime() - lastBumpAt > 4_000) return@send
             problem = if (role == Role.Guest) "That clink didn't reach the payer's phone. Clink again." else "A friend's phone missed a message. They can clink again."
         }
+    }
+
+    private fun sendProof(ep: String) {
+        val id = identity ?: return
+        val token = io.tokenFor(ep) ?: return
+        runCatching { io.send(ep, ClinkMessage.Proof(id.publicKey, id.sign(token))) }
+    }
+
+    /** What this phone can say about the phone on connection [ep], whose person goes by [name] and [avatar]. */
+    fun trustOf(ep: String?, name: String, avatar: Int): Pair<PeerTrust.Status, PeerTrust.Reason?> {
+        tick
+        ep ?: return PeerTrust.Status.Checking to null
+        if (role == Role.Guest && otherAnswer != null) return PeerTrust.Status.Check to PeerTrust.Reason.TwoAnswers
+        val fp = proven[ep]
+        val knownBefore = fp?.let { known?.get(it) } != null
+        val verdict = when {
+            fp == null && ep !in badProof && SystemClock.elapsedRealtime() - (connectedAt[ep] ?: 0L) < PROOF_WAIT_MS -> PeerTrust.Status.Checking to null
+            fp == null -> PeerTrust.Status.Check to PeerTrust.Reason.NoProof
+            knownBefore -> PeerTrust.Status.Known to null
+            known?.lookalike(fp, name, avatar) == true -> PeerTrust.Status.Check to PeerTrust.Reason.NewPhone
+            else -> PeerTrust.Status.Verified to null
+        }
+        // Once the person has compared codes and said it matches, a check counts as verified.
+        return if (verdict.first == PeerTrust.Status.Check && ep in confirmed) PeerTrust.Status.Verified to null else verdict
+    }
+
+    /** How many times this phone has split with the phone on [ep], or 0. */
+    fun splitsWith(ep: String?): Int = ep?.let(proven::get)?.let { known?.get(it)?.splits } ?: 0
+
+    /** The payer looked at a friend's code (or a friend at the payer's) and said it matches. */
+    fun confirm(ep: String) { confirmed += ep; tick++ }
+
+    /** Payer side: the connection a seated friend is on. */
+    fun endpointFor(guestId: Int): String? = endpointOf[guestId]
+
+    /** Friend side: the payer's connection. */
+    val payerEndpoint: String? get() { tick; return payerEp }
+
+    /** Friend side, after two phones answered one clink: keep the first ([keep] true) or take the other. */
+    fun pickAnswer(keep: Boolean) {
+        val (otherEp, otherSeat) = otherAnswer ?: return
+        val g = guest ?: return
+        otherAnswer = null
+        if (keep) {
+            payerEp?.let(::confirm)
+            // Give the other phone its chair back, without telling it which bill this phone is at.
+            io.send(otherEp, ClinkMessage.Ready(otherSeat.roundId xor 1, g.guestId))
+        } else {
+            val wrong = payerEp
+            val wrongRound = when (val st = g.state) { is SplitRound.Guest.State.Joined -> st.roundId; is SplitRound.Guest.State.Done -> st.roundId; else -> null }
+            g.reset()
+            g.onHeard(otherSeat)
+            payerEp = otherEp
+            payerCode = io.codeFor(otherEp)
+            confirm(otherEp)
+            if (wrong != null && wrongRound != null) io.send(wrong, ClinkMessage.Ready(wrongRound xor 1, g.guestId))
+        }
+        tick++
+    }
+
+    /** Both sides, once the split is through: remember the phones so next time they show as known. */
+    fun rememberPhones() {
+        host?.seats?.forEach { s -> endpointOf[s.guestId]?.let(proven::get)?.let { known?.remember(it, s.name, s.avatar) } }
+        (guest?.state as? SplitRound.Guest.State.Done)?.let { d -> payerEp?.let(proven::get)?.let { known?.remember(it, d.hostName, d.hostAvatar) } }
     }
 
     fun startHost(total: Long, title: String, note: String, scope: CoroutineScope) {
@@ -131,12 +225,14 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
         job?.cancel(); job = null
         io.stop()
         role = Role.None; host = null; guest = null
-        nearby.clear(); endpointOf.clear(); sentShare.clear(); lastJoined = null; problem = null; payerCode = null
+        nearby.clear(); endpointOf.clear(); keyOf.clear(); sentShare.clear(); lastJoined = null; problem = null; payerCode = null
         payerEp = null; clinkedTo.clear()
+        proven.clear(); badProof.clear(); connectedAt.clear(); confirmed.clear(); otherAnswer = null
     }
 
     private fun listen(scope: CoroutineScope) {
         job?.cancel()
+        this.scope = scope
         detector.threshold = BumpDetector.LIGHT
         job = scope.launch { io.bumps(detector).collect { onBump(it) } }
     }
@@ -168,12 +264,37 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
             tick++
             return
         }
+        if (msg is ClinkMessage.Proof) {
+            val token = io.tokenFor(from)
+            if (token != null && PeerTrust.verify(msg.publicKey, token, msg.signature)) {
+                proven[from] = PeerTrust.fingerprint(msg.publicKey); badProof.remove(from)
+            } else {
+                proven.remove(from); badProof += from
+            }
+            tick++
+            return
+        }
         host?.let { h ->
-            when (msg) {
-                is ClinkMessage.Join -> endpointOf[msg.guestId] = from
-                is ClinkMessage.Ready -> endpointOf[msg.guestId] = from
-                is ClinkMessage.Ack -> endpointOf[msg.guestId] = from
-                else -> Unit
+            // A friend is tied to the phone that first asked for their seat. A Join from another phone with
+            // the same id is ignored, and Ready or Ack only count from that phone, so nobody can take
+            // over someone else's chair or share.
+            val id = when (msg) {
+                is ClinkMessage.Join -> msg.guestId
+                is ClinkMessage.Ready -> msg.guestId
+                is ClinkMessage.Ack -> msg.guestId
+                else -> null
+            }
+            if (id != null) {
+                val bound = endpointOf[id]
+                val seated = h.seats.any { it.guestId == id }
+                when {
+                    bound == from -> Unit
+                    // First ask, or the asking phone left before it was seated.
+                    msg is ClinkMessage.Join && !seated && (bound == null || !io.isConnected(bound)) -> { endpointOf[id] = from; keyOf[id] = proven[from] }
+                    // A seated friend whose phone reconnected: only the same phone, proven by its key.
+                    bound == null && seated && keyOf[id] != null && proven[from] == keyOf[id] -> endpointOf[id] = from
+                    else -> return
+                }
             }
             val before = h.seats.size
             val out = h.onHeard(msg, SystemClock.elapsedRealtime())
@@ -188,6 +309,16 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
             if (msg is ClinkMessage.Seat || msg is ClinkMessage.Share) {
                 val clinked = from in clinkedTo && SystemClock.elapsedRealtime() - clinkedAt <= CLINK_REPLY_MS
                 if (from != payerEp && !clinked) return
+            }
+            // Two phones answered the same clink with different bills: one may be posing as the payer.
+            // Keep the first for now, but ask the person to check, and say nothing to the second yet.
+            val st = g.state
+            if (msg is ClinkMessage.Seat && msg.guestId == g.guestId && from != payerEp && from in clinkedTo &&
+                st is SplitRound.Guest.State.Joined && st.roundId != msg.roundId
+            ) {
+                otherAnswer = from to msg
+                tick++
+                return
             }
             val before = g.state
             val reply = g.onHeard(msg)
@@ -210,6 +341,8 @@ class SplitSession(private val io: ClinkIo, private val me: String, private val 
     private companion object {
         /** How long after this phone's clink a payer's answer still counts. */
         const val CLINK_REPLY_MS = 5_000L
+        /** How long a phone gets to send its proof after connecting. */
+        const val PROOF_WAIT_MS = 3_000L
     }
 
     private fun afterSeating(h: SplitRound.Host, before: Int) {

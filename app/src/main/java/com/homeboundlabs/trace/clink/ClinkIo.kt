@@ -42,8 +42,8 @@ import kotlin.random.Random
  * seats a friend whose request lands within moments of its own phone feeling the clink.
  *
  * Phones advertise a random id, never the user's name; names travel only inside encrypted messages.
- * Each connection has a short code ([codeFor]) that both phones show, so people can check they are
- * connected to each other and not to someone in between.
+ * Each connection has a short code ([codeFor]) and a secret token ([tokenFor]) that both ends share.
+ * Phones sign the token to check each other on their own ([PeerTrust]); the code is there for people.
  *
  * Callbacks arrive on the main thread.
  */
@@ -54,6 +54,7 @@ class ClinkIo(context: Context) {
     /** What this phone advertises: random per session, so nearby scanners never see a name. */
     private val myId = "t" + Random.nextLong().toULong().toString(16).take(8)
     private val codes = HashMap<String, String>()
+    private val tokens = HashMap<String, ByteArray>()
     private val connected = LinkedHashSet<String>()
     /** Payers' phones in range (friend side), connections being set up, and ones already warned about. */
     private val found = HashSet<String>()
@@ -98,6 +99,7 @@ class ClinkIo(context: Context) {
     private val connections = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(endpointId: String, info: ConnectionInfo) {
             codes[endpointId] = info.authenticationDigits
+            tokens[endpointId] = info.rawAuthenticationToken
             client.acceptConnection(endpointId, payloads)
         }
         override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
@@ -114,6 +116,7 @@ class ClinkIo(context: Context) {
         override fun onDisconnected(endpointId: String) {
             connected.remove(endpointId)
             codes.remove(endpointId) // a dropped link has no code; a reconnect brings a new one
+            tokens.remove(endpointId)
             onPeers?.invoke(connected.size)
             onGone?.invoke(endpointId)
             retryLater(endpointId)
@@ -149,6 +152,9 @@ class ClinkIo(context: Context) {
 
     /** The short code Nearby gives this connection; both phones show the same one. */
     fun codeFor(endpoint: String): String? = codes[endpoint]
+
+    /** The secret token both ends of this connection share; phones sign it to prove who they are. */
+    fun tokenFor(endpoint: String): ByteArray? = tokens[endpoint]
 
     /** The payer's phone: let friends' phones find and connect to it. */
     fun startHost() {
@@ -205,6 +211,7 @@ class ClinkIo(context: Context) {
         requesting.clear()
         warned.clear()
         codes.clear()
+        tokens.clear()
         sent.clear()
     }
 

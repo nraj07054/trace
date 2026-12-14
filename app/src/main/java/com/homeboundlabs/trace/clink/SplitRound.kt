@@ -92,8 +92,8 @@ object SplitRound {
                     Outcome(null, "${seats[i].name} got it")
                 } else Outcome(null, "Stray receipt")
             }
-            // Hellos are handled by the screen; Seat and Share are our own kind of message.
-            is ClinkMessage.Hello, is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
+            // Hellos and proofs are handled by the screen; Seat and Share are our own kind of message.
+            is ClinkMessage.Hello, is ClinkMessage.Proof, is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
         }
 
         /** Everyone's share, to send the moment the payer splits (no second knock needed). */
@@ -135,6 +135,9 @@ object SplitRound {
 
         var state: State = State.Idle
             private set
+
+        /** Leave the table this phone took from the wrong phone, before anything was saved. */
+        fun reset() { state = State.Idle }
 
         private fun sane(m: ClinkMessage.Share, total: Long) =
             m.total == total && m.people in 2..(MAX_FRIENDS + 1) && m.share in 1..total && m.share * m.people <= total

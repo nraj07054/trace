@@ -425,14 +425,12 @@ private fun SplitGauge(inMinor: Long, outMinor: Long, modifier: Modifier) {
 }
 
 /**
- * Split: only a summary here (how many are open, a few faces, what's coming back). Tapping it opens
+ * Split: only a summary here (how many are open and a few faces, never amounts). Tapping it opens
  * every split.
  */
 @Composable
 private fun SplitTile(all: List<SplitWithMembers>, currency: String, onOpen: () -> Unit, modifier: Modifier) {
     val open = all.filter { !it.settled }
-    val back = open.sumOf { it.openMinor.coerceAtLeast(0) }
-    val owe = open.sumOf { (-it.openMinor).coerceAtLeast(0) }
     val faces = open.flatMap { s -> if (s.split.iPaid) s.members.filter { it.paidAt == null }.map { it.avatar } else listOf(s.split.payerAvatar) }.distinct()
     GlanceTile("Split", Orange, { Offset(it.width * 0.5f, it.height * 0.45f) }, modifier, onOpen) {
         Column(Modifier.fillMaxHeight()) {
@@ -444,14 +442,12 @@ private fun SplitTile(all: List<SplitWithMembers>, currency: String, onOpen: () 
             } else {
                 Box(Modifier.padding(top = 14.dp)) { AvatarStack(faces, size = 28.dp) }
                 Spacer(Modifier.weight(1f).height(10.dp))
-                Text(if (back > 0) "you will get" else "you will give", style = ts(11, 500, TraceColors.Muted))
-                BottomRow { BigValue(currencyShort(if (back > 0) back else owe, currency), size = 23) }
+                // No amounts on Home: who's in the open splits, and a way to start another.
+                BottomRow { Text("+ New split", style = ts(12, 700, Orange)) }
             }
         }
     }
 }
-
-private fun currencyShort(minor: Long, currency: String) = currency + shortAmount(minor)
 
 /* ---------------- categories ---------------- */
 

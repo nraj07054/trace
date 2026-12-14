@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.homeboundlabs.trace.clink.ClinkIo
 import com.homeboundlabs.trace.clink.ClinkMessage
+import com.homeboundlabs.trace.clink.KnownPhones
+import com.homeboundlabs.trace.clink.PeerTrust
 import com.homeboundlabs.trace.clink.SplitRound
 import com.homeboundlabs.trace.data.Categories
 import com.homeboundlabs.trace.data.Category
@@ -74,7 +76,11 @@ private fun rememberSession(): SplitSession {
     val context = LocalContext.current
     val app = context.traceApp
     val io = remember { ClinkIo(context.applicationContext) }
-    val session = remember { SplitSession(io, app.prefs.name.value.trim().substringBefore(' '), Avatars.safe(app.prefs.avatar.value)) }
+    val session = remember {
+        // The phone's own key, kept in the Android Keystore; a phone that can't make one still splits, but shows as "check".
+        val identity = runCatching { PeerTrust.Identity.forDevice() }.getOrNull()
+        SplitSession(io, app.prefs.name.value.trim().substringBefore(' '), Avatars.safe(app.prefs.avatar.value), identity, KnownPhones(context))
+    }
     DisposableEffect(Unit) { onDispose { session.stop(); io.release() } }
     HoldPortrait()
     return session
@@ -212,6 +218,9 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
     val cheers = h.phase == SplitRound.Host.Phase.Cheers
     val seats = session.seats
     var confirm by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf<Int?>(null) }
+    val trust = seats.associate { it.guestId to session.trustOf(session.endpointFor(it.guestId), it.name, it.avatar) }
+    val needsCheck = seats.firstOrNull { trust[it.guestId]?.first == PeerTrust.Status.Check }
     val me = SeatInfo("me", Avatars.safe(app.prefs.avatar.value), "You", if (cheers) "${Money.whole(h.share, currency)} yours" else "paid")
     val others = seats.map { s ->
         SeatInfo(
@@ -221,9 +230,9 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
             badge = if (cheers && s.done) Badge.Got else Badge.Paired,
         )
     }.map { seat ->
-        // Before the split, each chair shows its match code instead; the friend's phone shows the same digits.
-        val code = (seat.key as? Int)?.let(session::codeFor)
-        if (!cheers && code != null) seat.copy(sub = "🔒 $code") else seat
+        // Before the split, each chair shows what the phones found when they checked each other.
+        val status = trust[seat.key]?.first
+        if (cheers || status == null) seat else trustLabel(status).let { (text, color) -> seat.copy(sub = text, subColor = color) }
     }
     Box(Modifier.fillMaxSize().background(TraceColors.Surface)) {
         SplitBackdrop()
@@ -266,15 +275,33 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
                     )
                     else -> {
                         Text(if (session.waiting.isEmpty()) "Clink more friends, or split now" else "Clink ${session.waiting.first().name} too, or split now", style = ts(13, 500, TraceColors.Muted))
-                        Text("Check each friend sees the same 🔒 code on their phone.", style = ts(12, 500, TraceColors.Faint), textAlign = TextAlign.Center)
-                        PrimaryButton("Split between ${h.people}") { confirm = true }
+                        if (needsCheck != null) {
+                            NoteCard("Check ${needsCheck.name}'s phone", "Something about it didn't add up. Compare a code before splitting.", TrustColors.Check, icon = { Text("!", style = ts(19, 800, TrustColors.Check)) }) {
+                                SecondaryButton("Check", Modifier.padding(top = 8.dp)) { checking = needsCheck.guestId }
+                            }
+                        } else {
+                            Text("🔒 The phones check each other on their own.", style = ts(12, 500, TraceColors.Faint), textAlign = TextAlign.Center)
+                        }
+                        PrimaryButton("Split between ${h.people}") { if (needsCheck != null) checking = needsCheck.guestId else confirm = true }
                     }
                 }
             }
         }
     }
+    checking?.let { id ->
+        val seat = seats.firstOrNull { it.guestId == id }
+        val ep = session.endpointFor(id)
+        if (seat == null || ep == null) { checking = null; return@let }
+        CheckSheet(
+            seat.name, trust[id]?.second, session.codeFor(id), noLabel = "Remove ${seat.name}",
+            onYes = { session.confirm(ep); checking = null },
+            onNo = { h.remove(id); session.confirm(ep); checking = null },
+            onDismiss = { checking = null },
+        )
+    }
     if (confirm) ConfirmSheet(h, seats, currency, onNo = { confirm = false }) {
         confirm = false
+        session.rememberPhones()
         if (session.split()) {
             val friends = seats.map { SplitMember(splitId = 0, name = it.name, avatar = it.avatar, shareMinor = h.share) }
             // Saved on the app's scope through the repository, so leaving the screen can't cancel it.
@@ -357,10 +384,17 @@ fun JoinSplitScreen(onClose: () -> Unit) {
     session.tick
     val state = session.guest?.state
     val payer = session.nearby.values.firstOrNull()
-    // Save once, the moment the share arrives.
-    LaunchedEffect(state is SplitRound.Guest.State.Done) {
+    val hostOf = when (state) { is SplitRound.Guest.State.Joined -> state.hostName to state.hostAvatar; is SplitRound.Guest.State.Done -> state.hostName to state.hostAvatar; else -> "" to 0 }
+    val (trust, reason) = session.trustOf(session.payerEndpoint, hostOf.first, hostOf.second)
+    var details by remember { mutableStateOf(false) }
+    var checkOpen by remember { mutableStateOf(false) }
+    // Something's off: open the check on its own, once.
+    LaunchedEffect(trust == PeerTrust.Status.Check) { if (trust == PeerTrust.Status.Check) checkOpen = true }
+    // Save once, the moment the share arrives from a phone that checked out. The clink is the yes.
+    LaunchedEffect(state is SplitRound.Guest.State.Done, trust) {
         val s = state as? SplitRound.Guest.State.Done ?: return@LaunchedEffect
-        if (savedId != null) return@LaunchedEffect
+        if (savedId != null || trust == PeerTrust.Status.Check || trust == PeerTrust.Status.Checking) return@LaunchedEffect
+        session.rememberPhones()
         val cat = Categories.all.value.firstOrNull { it.name.trim().equals(s.title.trim(), ignoreCase = true) } ?: Category.Food
         savedId = app.splits.saveOwed(s.note.ifBlank { s.title.ifBlank { cat.name } }, cat, s.total, s.people, s.share, s.hostName, s.hostAvatar)
     }
@@ -387,7 +421,8 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                         Text("of ${Money.whole(state.total, currency)}", style = ts(12, 500, TraceColors.Muted))
                     }
                     Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
+                        if (savedId == null) TrustLine(trust) { if (trust == PeerTrust.Status.Check) checkOpen = true else details = true }
+                        else Text(
                             "${state.note.ifBlank { state.title.ifBlank { "Food" } }} · ${Money.whole(state.share, currency)} added to your spending. It stays in Splits until you pay ${state.hostName} back.",
                             style = ts(13, 500, TraceColors.Muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                         )
@@ -409,7 +444,8 @@ fun JoinSplitScreen(onClose: () -> Unit) {
                         Text(Money.whole(state.total, currency), style = ts(28, 600, letterSpacing = -1f), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                     }
                     Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BillDetails(state, session.payerCode, currency)
+                        BillDetails(state, currency)
+                        TrustLine(trust) { if (trust == PeerTrust.Status.Check) checkOpen = true else details = true }
                         Text(
                             "Your share arrives when ${state.hostName} splits. Keep this screen open.", style = ts(13, 500, TraceColors.Muted),
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
@@ -434,11 +470,21 @@ fun JoinSplitScreen(onClose: () -> Unit) {
             }
         }
     }
+    if (details) DetailsSheet(hostOf.first, trust, session.splitsWith(session.payerEndpoint), session.payerCode) { details = false }
+    if (checkOpen && trust == PeerTrust.Status.Check) {
+        val two = session.otherAnswer != null
+        CheckSheet(
+            hostOf.first, reason, session.payerCode, noLabel = if (two) "Not this phone" else "Leave",
+            onYes = { if (two) session.pickAnswer(keep = true) else session.payerEndpoint?.let(session::confirm); checkOpen = false },
+            onNo = { checkOpen = false; if (two) session.pickAnswer(keep = false) else close() },
+            onDismiss = { checkOpen = false },
+        )
+    }
 }
 
-/** What the friend just joined: the bill, who paid, and the match code to compare with the payer's phone. */
+/** What the friend just joined: the bill and who paid. */
 @Composable
-private fun BillDetails(state: SplitRound.Guest.State.Joined, code: String?, currency: String) {
+private fun BillDetails(state: SplitRound.Guest.State.Joined, currency: String) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(TraceColors.Surface.copy(alpha = 0.85f))
@@ -453,21 +499,8 @@ private fun BillDetails(state: SplitRound.Guest.State.Joined, code: String?, cur
             if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(TraceColors.Border))
         }
         Line("Bill") { Text(Money.whole(state.total, currency), style = ts(14, 700)) }
-        Line("Paid by", last = code == null) { Text(state.hostName, style = ts(14, 700)) }
-        if (code != null) Line("🔒 Match code", last = true) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                code.forEach { d ->
-                    Box(Modifier.size(width = 26.dp, height = 32.dp).clip(RoundedCornerShape(8.dp)).background(TraceColors.Fill), contentAlignment = Alignment.Center) {
-                        Text(d.toString(), style = ts(16, 800))
-                    }
-                }
-            }
-        }
+        Line("Paid by", last = true) { Text(state.hostName, style = ts(14, 700)) }
     }
-    if (code != null) Text(
-        "Check ${state.hostName}'s phone shows $code too. Everything goes phone to phone, encrypted.",
-        style = ts(12, 500, TraceColors.Faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 /* ---------------- avatar ---------------- */

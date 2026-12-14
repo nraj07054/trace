@@ -31,6 +31,13 @@ sealed class ClinkMessage {
     /** Friend → payer: "got it", so the payer can mark the seat as done. */
     data class Ack(val roundId: Int, val guestId: Int) : ClinkMessage()
 
+    /** Either phone, right after connecting: its public key and its signature over this connection's
+     *  token, so the other phone can check it's really on the other end ([PeerTrust]). */
+    class Proof(val publicKey: ByteArray, val signature: ByteArray) : ClinkMessage() {
+        override fun equals(other: Any?) = other is Proof && publicKey.contentEquals(other.publicKey) && signature.contentEquals(other.signature)
+        override fun hashCode() = publicKey.contentHashCode() * 31 + signature.contentHashCode()
+    }
+
     fun encode(): ByteArray {
         val w = Writer()
         when (this) {
@@ -40,6 +47,7 @@ sealed class ClinkMessage {
             is Ready -> { w.u8(T_READY); w.i32(roundId); w.i32(guestId) }
             is Share -> { w.u8(T_SHARE); w.i32(roundId); w.i32(guestId); w.u40(share); w.u8(people); w.u40(total) }
             is Ack -> { w.u8(T_ACK); w.i32(roundId); w.i32(guestId) }
+            is Proof -> { w.u8(T_PROOF); w.blob(publicKey); w.blob(signature) }
         }
         return Frame.wrap(w.bytes())
     }
@@ -51,6 +59,7 @@ sealed class ClinkMessage {
         private const val T_SHARE = 4
         private const val T_ACK = 5
         private const val T_HELLO = 6
+        private const val T_PROOF = 7
 
         /** Longest name sent, in UTF-8 bytes; keeps every frame under [Frame.MAX_BODY]. */
         const val NAME_BYTES = 10
@@ -73,6 +82,7 @@ sealed class ClinkMessage {
                 T_READY -> Ready(r.i32(), r.i32())
                 T_SHARE -> Share(r.i32(), r.i32(), r.u40(), r.u8(), r.u40())
                 T_ACK -> Ack(r.i32(), r.i32())
+                T_PROOF -> Proof(r.blob(), r.blob())
                 else -> null
             }
             m?.takeIf { r.done() }
@@ -103,6 +113,8 @@ sealed class ClinkMessage {
         fun name(s: String) = out.write(shortName(s).toByteArray(Charsets.UTF_8))
         /** A short text with its length first, for when another text follows it. */
         fun short(s: String, max: Int = NAME_BYTES) { val b = shortName(s, max).toByteArray(Charsets.UTF_8); u8(b.size); out.write(b) }
+        /** Raw bytes with their length first (up to 120). */
+        fun blob(b: ByteArray) { require(b.size <= 120) { "blob too long" }; u8(b.size); out.write(b) }
         fun bytes(): ByteArray = out.toByteArray()
     }
 
@@ -112,6 +124,7 @@ sealed class ClinkMessage {
         fun i32(): Int = (0 until 4).fold(0) { acc, _ -> (acc shl 8) or u8() }
         fun u40(): Long = (0 until 5).fold(0L) { acc, _ -> (acc shl 8) or u8().toLong() }
         fun short(): String { val n = u8(); require(i + n <= b.size); return String(b, i, n, Charsets.UTF_8).also { i += n } }
+        fun blob(): ByteArray { val n = u8(); require(i + n <= b.size); return b.copyOfRange(i, i + n).also { i += n } }
         fun rest(): String = String(b, i, b.size - i, Charsets.UTF_8).also { i = b.size }
         fun done() = i == b.size
     }
@@ -119,7 +132,8 @@ sealed class ClinkMessage {
 
 /** Length prefix and CRC around a message body. */
 object Frame {
-    const val MAX_BODY = 120
+    /** Room for a [ClinkMessage.Proof]: a P-256 public key (91 bytes) and its signature (up to 72). */
+    const val MAX_BODY = 200
 
     fun wrap(body: ByteArray): ByteArray {
         require(body.size in 1..MAX_BODY) { "body too long: ${body.size}" }

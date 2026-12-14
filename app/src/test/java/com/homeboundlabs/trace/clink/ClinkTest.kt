@@ -302,3 +302,53 @@ class SplitRoundTest {
         assertEquals(SplitRound.Guest.State.Idle, g.state)
     }
 }
+
+class PeerTrustTest {
+    private fun keyPair() = java.security.KeyPairGenerator.getInstance("EC").apply { initialize(java.security.spec.ECGenParameterSpec("secp256r1")) }.generateKeyPair()
+    private fun sign(k: java.security.KeyPair, token: ByteArray) =
+        java.security.Signature.getInstance(PeerTrust.SIG_ALG).run { initSign(k.private); update(PeerTrust.signed(token)); sign() }
+
+    @Test fun proofTravelsInOneFrame() {
+        val k = keyPair()
+        val token = Random(1).nextBytes(32)
+        val proof = ClinkMessage.Proof(k.public.encoded, sign(k, token))
+        val back = ClinkMessage.decode(Frame.unwrap(proof.encode())!!)
+        assertEquals(proof, back)
+    }
+
+    @Test fun proofForThisConnectionChecksOut() {
+        val k = keyPair()
+        val token = Random(2).nextBytes(32)
+        assertTrue(PeerTrust.verify(k.public.encoded, token, sign(k, token)))
+    }
+
+    @Test fun relayedProofFails() {
+        // A phone in between has a different connection, so a different token, on each side.
+        val k = keyPair()
+        val mine = Random(3).nextBytes(32)
+        val theirs = Random(4).nextBytes(32)
+        assertFalse(PeerTrust.verify(k.public.encoded, mine, sign(k, theirs)))
+    }
+
+    @Test fun someoneElsesKeyFails() {
+        val real = keyPair(); val fake = keyPair()
+        val token = Random(5).nextBytes(32)
+        assertFalse(PeerTrust.verify(real.public.encoded, token, sign(fake, token)))
+        assertFalse(PeerTrust.verify(byteArrayOf(1, 2, 3), token, sign(fake, token)))
+    }
+
+    @Test fun fingerprintIsStablePerKey() {
+        val a = keyPair(); val b = keyPair()
+        assertEquals(PeerTrust.fingerprint(a.public.encoded), PeerTrust.fingerprint(a.public.encoded))
+        assertTrue(PeerTrust.fingerprint(a.public.encoded) != PeerTrust.fingerprint(b.public.encoded))
+    }
+
+    @Test fun guestCanLeaveAWrongTable() {
+        val g = SplitRound.Guest(9, "Priya")
+        g.onHeard(ClinkMessage.Seat(1, 9, 100_00, "Asha"))
+        g.reset()
+        assertEquals(SplitRound.Guest.State.Idle, g.state)
+        g.onHeard(ClinkMessage.Seat(2, 9, 100_00, "Asha"))
+        assertEquals(2, (g.state as SplitRound.Guest.State.Joined).roundId)
+    }
+}
