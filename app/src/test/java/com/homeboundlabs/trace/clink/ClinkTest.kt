@@ -352,3 +352,42 @@ class PeerTrustTest {
         assertEquals(2, (g.state as SplitRound.Guest.State.Joined).roundId)
     }
 }
+
+class MissedKnockTest {
+    @Test fun `a join two and a half seconds after the payer's clink is still seated`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        host.onBump(10_000)
+        assertTrue(host.onHeard(ClinkMessage.Join(9, "Priya"), 12_500).reply is ClinkMessage.Seat)
+    }
+
+    @Test fun `a clink the payer's phone didn't feel is offered to add by hand`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        host.onHeard(ClinkMessage.Join(9, "Priya", 3), 5_000)
+        assertTrue(host.asking(5_500).isEmpty()) // still inside the window: a clink may yet come
+        assertEquals("Priya", host.asking(5_000 + SplitRound.BUMP_WINDOW_MS + 1).single().name)
+        val out = host.admit(9)!!
+        assertTrue(out.reply is ClinkMessage.Seat)
+        assertEquals(1, host.seats.size)
+        assertEquals(3, host.seats.single().avatar)
+        assertTrue(host.asking(9_000).isEmpty())
+        assertNull(host.admit(9)) // only once
+    }
+
+    @Test fun `an offer runs out, and none after the split`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        host.onHeard(ClinkMessage.Join(9, "Priya"), 0)
+        assertTrue(host.asking(SplitRound.ASK_KEEP_MS + 1).isEmpty())
+        host.onHeard(ClinkMessage.Join(10, "Rahul"), 0)
+        assertNotNull(host.admit(10))
+        host.onHeard(ClinkMessage.Join(11, "Aman"), 100)
+        assertTrue(host.cheers())
+        assertTrue(host.asking(10_000).isEmpty())
+    }
+
+    @Test fun `a later clink still doesn't seat an old ask, but leaves it on offer`() {
+        val host = SplitRound.Host(1, "N", 100_00)
+        host.onHeard(ClinkMessage.Join(9, "Priya"), 5_000)
+        assertTrue(host.onBump(5_000 + SplitRound.BUMP_WINDOW_MS + 1).isEmpty())
+        assertEquals(1, host.asking(5_000 + SplitRound.BUMP_WINDOW_MS + 2).size)
+    }
+}

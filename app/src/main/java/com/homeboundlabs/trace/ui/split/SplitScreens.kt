@@ -266,8 +266,17 @@ private fun HostTable(session: SplitSession, currency: String, category: Categor
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val blocked = !cheers && ReadyProblem(null, session)
+                // A friend clinked, but this phone didn't feel it: offer to add them by hand.
+                val asking = if (cheers) null else session.asking.firstOrNull()
                 when {
                     cheers -> PrimaryButton("Done", onClick = onClose)
+                    asking != null -> NoteCard(
+                        "${asking.name} clinked",
+                        "Your phone didn't feel that tap. Add ${asking.name} to the bill?",
+                        TraceColors.Positive, icon = { Text("+", style = ts(19, 800, TraceColors.Positive)) },
+                    ) {
+                        PrimaryButton("Add ${asking.name}", modifier = Modifier.padding(top = 4.dp)) { session.admit(asking.id) }
+                    }
                     blocked -> Unit
                     seats.isEmpty() -> Hint(
                         if (session.waiting.isEmpty()) "Clink to pull up a chair" else "Clink with ${session.waiting.first().name}",

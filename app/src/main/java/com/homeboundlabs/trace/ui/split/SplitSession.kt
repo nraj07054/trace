@@ -209,6 +209,24 @@ class SplitSession(
         return nearby.filterKeys { it !in seated }.values.sortedBy { it.id }
     }
 
+    /** Payer side: friends whose clink reached this phone but this phone didn't feel it. Tap Add to seat them. */
+    val asking: List<Peer> get() {
+        tick
+        val h = host ?: return emptyList()
+        return h.asking(SystemClock.elapsedRealtime())
+            .filter { j -> endpointOf[j.guestId]?.let(io::isConnected) == true }
+            .map { Peer(it.guestId, it.name.ifBlank { "Friend" }, it.avatar) }
+    }
+
+    /** Payer side: seat a friend from [asking]. */
+    fun admit(guestId: Int) {
+        val h = host ?: return
+        val before = h.seats.size
+        val out = h.admit(guestId) ?: return
+        (out.reply as? ClinkMessage.Seat)?.let { seat -> endpointOf[seat.guestId]?.let { io.send(it, seat) } }
+        afterSeating(h, before)
+    }
+
     /** The payer confirmed: lock the table and send every friend their share. Returns false if there was nothing to split. */
     fun split(): Boolean {
         val h = host ?: return false
@@ -253,6 +271,16 @@ class SplitSession(
             val msg = g.onBump()
             to.forEach { io.send(it, msg) }
             clinkedTo.clear(); clinkedTo += to; clinkedAt = SystemClock.elapsedRealtime()
+            if (msg is ClinkMessage.Join) {
+                val at = clinkedAt
+                scope?.launch {
+                    delay(SplitRound.BUMP_WINDOW_MS + 1_500)
+                    if (clinkedAt == at && guest?.state == SplitRound.Guest.State.Idle) {
+                        problem = "Your clink reached the payer's phone, but it didn't feel the tap. Clink again a little firmer, or ask them to tap Add on their screen."
+                        tick++
+                    }
+                }
+            }
         }
     }
 
@@ -299,6 +327,7 @@ class SplitSession(
             val before = h.seats.size
             val out = h.onHeard(msg, SystemClock.elapsedRealtime())
             out.reply?.let { io.send(from, it) }
+            if (msg is ClinkMessage.Join && out.reply == null) scope?.launch { delay(SplitRound.BUMP_WINDOW_MS + 100); tick++ }
             val firstShare = (out.reply as? ClinkMessage.Share)?.let { sentShare.add(it.guestId) } == true
             if (firstShare) io.chime()
             afterSeating(h, before)

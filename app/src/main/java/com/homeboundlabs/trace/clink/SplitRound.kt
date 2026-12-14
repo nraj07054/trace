@@ -15,8 +15,12 @@ object SplitRound {
     const val MAX_FRIENDS = 11
 
     /** How far apart, in ms, the payer's own clink and a friend's Join may land, in either order.
-     *  Nearby delivers in well under a second, so a short window keeps out a knock at the next table. */
-    const val BUMP_WINDOW_MS = 1_500L
+     *  Nearby usually delivers in well under a second, but a Bluetooth link can take a couple of
+     *  seconds, and the two phones' sensors don't fire at the same instant. */
+    const val BUMP_WINDOW_MS = 3_000L
+
+    /** How long a friend's clink the payer's phone didn't feel stays on offer, for the payer to add by hand. */
+    const val ASK_KEEP_MS = 60_000L
 
     fun shareOf(total: Long, people: Int): Long = if (people <= 0) 0 else total / people
 
@@ -40,7 +44,8 @@ object SplitRound {
             private set
         val seats = mutableListOf<Seat>()
         private var lastBumpMs = Long.MIN_VALUE / 2
-        /** Joins that arrived before this phone felt the matching clink, with when they arrived. */
+        /** Joins that arrived without a clink on this phone (yet), with when they arrived. Seated by a
+         *  clink inside the window, or by the payer tapping Add ([admit]); dropped after [ASK_KEEP_MS]. */
         private val waiting = mutableListOf<Pair<ClinkMessage.Join, Long>>()
 
         val people: Int get() = seats.size + 1
@@ -58,8 +63,24 @@ object SplitRound {
         fun onBump(nowMs: Long): List<Outcome> {
             lastBumpMs = nowMs
             val ready = waiting.filter { nowMs - it.second <= BUMP_WINDOW_MS }
-            waiting.clear()
+            waiting.removeAll { it in ready || nowMs - it.second > ASK_KEEP_MS }
             return ready.map { (join, _) -> seat(join) }
+        }
+
+        /**
+         * Friends whose clink reached this phone, but this phone didn't feel it (a soft tap, or the
+         * phone lying on a table). The payer can still add them by hand, so a missed knock never
+         * leaves a friend stuck. Only once the window has passed, so a normal clink isn't offered too.
+         */
+        fun asking(nowMs: Long): List<ClinkMessage.Join> =
+            if (phase != Phase.Joining) emptyList()
+            else waiting.filter { (j, at) -> nowMs - at in (BUMP_WINDOW_MS + 1)..ASK_KEEP_MS && !seated(j.guestId) }.map { it.first }
+
+        /** The payer tapped Add for a friend whose clink this phone didn't feel. */
+        fun admit(guestId: Int): Outcome? {
+            val join = waiting.firstOrNull { it.first.guestId == guestId }?.first ?: return null
+            waiting.removeAll { it.first.guestId == guestId }
+            return seat(join)
         }
 
         fun onHeard(msg: ClinkMessage, nowMs: Long): Outcome = when (msg) {
@@ -67,7 +88,7 @@ object SplitRound {
                 phase == Phase.Cheers && seated(msg.guestId) -> Outcome(shareFor(msg.guestId), "${nameOf(msg.guestId)} again: sending share")
                 phase == Phase.Cheers -> Outcome(null, "${msg.name} tried to join after Cheers")
                 requireBump && nowMs - lastBumpMs > BUMP_WINDOW_MS -> {
-                    waiting.removeAll { it.first.guestId == msg.guestId || nowMs - it.second > BUMP_WINDOW_MS }
+                    waiting.removeAll { it.first.guestId == msg.guestId || nowMs - it.second > ASK_KEEP_MS }
                     waiting += msg to nowMs
                     Outcome(null, "${msg.name} asked to join, waiting for this phone to feel the clink")
                 }
