@@ -31,6 +31,10 @@ sealed class ClinkMessage {
     /** Friend → payer: "got it", so the payer can mark the seat as done. */
     data class Ack(val roundId: Int, val guestId: Int) : ClinkMessage()
 
+    /** Payer → friends not seated yet: "my phone just felt a clink". A friend's phone that felt a lighter
+     *  tap at that moment counts it as its clink ([BumpDetector.ASSIST]). */
+    object Knock : ClinkMessage()
+
     /** Either phone, right after connecting: its public key and its signature over this connection's
      *  token, so the other phone can check it's really on the other end ([PeerTrust]). */
     class Proof(val publicKey: ByteArray, val signature: ByteArray) : ClinkMessage() {
@@ -48,6 +52,7 @@ sealed class ClinkMessage {
             is Share -> { w.u8(T_SHARE); w.i32(roundId); w.i32(guestId); w.u40(share); w.u8(people); w.u40(total) }
             is Ack -> { w.u8(T_ACK); w.i32(roundId); w.i32(guestId) }
             is Proof -> { w.u8(T_PROOF); w.blob(publicKey); w.blob(signature) }
+            Knock -> w.u8(T_KNOCK)
         }
         return Frame.wrap(w.bytes())
     }
@@ -60,6 +65,7 @@ sealed class ClinkMessage {
         private const val T_ACK = 5
         private const val T_HELLO = 6
         private const val T_PROOF = 7
+        private const val T_KNOCK = 8
 
         /** Longest name sent, in UTF-8 bytes; keeps every frame under [Frame.MAX_BODY]. */
         const val NAME_BYTES = 10
@@ -83,6 +89,7 @@ sealed class ClinkMessage {
                 T_SHARE -> Share(r.i32(), r.i32(), r.u40(), r.u8(), r.u40())
                 T_ACK -> Ack(r.i32(), r.i32())
                 T_PROOF -> Proof(r.blob(), r.blob())
+                T_KNOCK -> Knock
                 else -> null
             }
             m?.takeIf { r.done() }

@@ -114,7 +114,7 @@ object SplitRound {
                 } else Outcome(null, "Stray receipt")
             }
             // Hellos and proofs are handled by the screen; Seat and Share are our own kind of message.
-            is ClinkMessage.Hello, is ClinkMessage.Proof, is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
+            is ClinkMessage.Hello, is ClinkMessage.Proof, ClinkMessage.Knock, is ClinkMessage.Seat, is ClinkMessage.Share -> Outcome(null, "")
         }
 
         /** Everyone's share, to send the moment the payer splits (no second knock needed). */

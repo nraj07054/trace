@@ -391,3 +391,18 @@ class MissedKnockTest {
         assertEquals(1, host.asking(5_000 + SplitRound.BUMP_WINDOW_MS + 2).size)
     }
 }
+
+class KnockAssistTest {
+    @Test fun knockTravels() {
+        assertEquals(ClinkMessage.Knock, ClinkMessage.decode(Frame.unwrap(ClinkMessage.Knock.encode())!!))
+    }
+
+    @Test fun lightTapIsSeenButNotCounted() {
+        // A tap too soft to count alone (below LIGHT) still shows as a jolt the payer's clink can be matched with.
+        val d = BumpDetector()
+        var t = 0L
+        repeat(200) { assertFalse(d.feed(t, 0f, 9.8f, 0f)); t += 5 }
+        assertFalse(d.feed(t, 1.6f, 9.8f, 0f))
+        assertTrue(d.lastJolt >= BumpDetector.ASSIST && d.lastJolt < BumpDetector.LIGHT)
+    }
+}

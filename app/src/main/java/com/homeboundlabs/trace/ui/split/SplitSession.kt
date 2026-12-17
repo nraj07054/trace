@@ -286,17 +286,27 @@ class SplitSession(
 
     private fun onBump(now: Long) {
         lastBumpAt = SystemClock.elapsedRealtime()
-        trace("felt a clink (${io.peerCount} connected, ${nearby.size} said hello)")
+        trace("felt a clink, jolt %.1f (${io.peerCount} connected, ${nearby.size} said hello)".format(io.lastHitJolt))
         host?.let { h ->
             val before = h.seats.size
             h.onBump(now).forEach { out ->
                 (out.reply as? ClinkMessage.Seat)?.let { seat -> endpointOf[seat.guestId]?.let { io.send(it, seat) } }
             }
             afterSeating(h, before)
+            // Tell friends' phones not seated yet, so one that felt only a light tap can still join.
+            if (h.phase == SplitRound.Host.Phase.Joining) {
+                val seated = h.seats.mapNotNull { endpointOf[it.guestId] }.toSet()
+                io.endpoints.filter { it !in seated }.forEach { io.send(it, ClinkMessage.Knock) }
+            }
         }
-        guest?.let { g ->
+        guest?.let { joinOrReady(it, null) }
+    }
+
+    /** Friend side: this phone's clink. [only] limits it to one payer's phone (a clink that payer felt). */
+    private fun joinOrReady(g: SplitRound.Guest, only: String?) {
+        run {
             // Once seated, a clink only talks to that payer's phone, while it is still connected.
-            val to = payerEp?.takeIf(io::isConnected)?.let(::listOf) ?: io.endpoints
+            val to = only?.let(::listOf) ?: payerEp?.takeIf(io::isConnected)?.let(::listOf) ?: io.endpoints
             if (to.isEmpty()) { problem = "No payer's phone is connected yet. Keep both phones on this screen."; return }
             val msg = g.onBump()
             to.forEach { io.send(it, msg) }
@@ -324,6 +334,21 @@ class SplitSession(
             if (from !in nearby) io.send(from, ClinkMessage.Hello(helloId, me, myAvatar))
             nearby[from] = Peer(msg.id, msg.name.ifBlank { if (role == Role.Host) "Friend" else "Payer" }, msg.avatar)
             tick++
+            return
+        }
+        if (msg == ClinkMessage.Knock) {
+            val g = guest ?: return
+            // The payer's phone felt a clink. If this one already counted it, nothing to do. Otherwise a
+            // lighter tap felt just now counts, sent only to that payer.
+            if (g.state != SplitRound.Guest.State.Idle || SystemClock.elapsedRealtime() - lastBumpAt <= SplitRound.BUMP_WINDOW_MS) return
+            val jolt = io.recentJolt(KNOCK_MATCH_MS)
+            if (jolt >= BumpDetector.ASSIST) {
+                trace("payer felt a clink, this phone a light tap (%.1f): joining".format(jolt))
+                lastBumpAt = SystemClock.elapsedRealtime()
+                joinOrReady(g, from)
+            } else {
+                trace("payer felt a clink, this phone barely moved (%.1f)".format(jolt))
+            }
             return
         }
         if (msg is ClinkMessage.Proof) {
@@ -406,6 +431,8 @@ class SplitSession(
         const val CLINK_REPLY_MS = 5_000L
         /** How long a phone gets to send its proof after connecting. */
         const val PROOF_WAIT_MS = 3_000L
+        /** How far back a light tap on this phone may be, when the payer's "felt a clink" arrives. */
+        const val KNOCK_MATCH_MS = 2_000L
         /** How long a connected phone gets to say hello before we say it isn't answering. */
         const val HELLO_WAIT_MS = 8_000L
         /** Hello is said again this often, this many times, until the other phone answers. */

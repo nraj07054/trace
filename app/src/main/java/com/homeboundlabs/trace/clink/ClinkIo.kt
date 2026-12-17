@@ -161,6 +161,13 @@ class ClinkIo(context: Context) {
         client.requestConnection(myId, endpointId, connections).addOnFailureListener {
             trace("ask ${short(endpointId)} failed: ${it.message}")
             requesting.remove(endpointId)
+            // Nearby no longer knows this phone (it left, or came back under a new id): stop asking it,
+            // and look again if nothing is connected. Asking a gone phone over and over ties up the radio.
+            if ((it as? com.google.android.gms.common.api.ApiException)?.statusCode == STATUS_ENDPOINT_UNKNOWN) {
+                found.remove(endpointId)
+                if (connected.isEmpty()) startScan()
+                return@addOnFailureListener
+            }
             if (warned.add(endpointId)) onProblem?.invoke("Still reaching for the payer's phone. Keep the two phones close.")
             retryLater(endpointId)
         }
@@ -304,6 +311,16 @@ class ClinkIo(context: Context) {
 
     // ---- knock ----
 
+    /** The strongest jolt this phone felt lately, and when (ms since boot). */
+    private var peakJolt = 0f
+    private var peakAt = 0L
+    /** How hard the last counted clink was, for the connection log. */
+    var lastHitJolt = 0f
+        private set
+
+    /** The strongest jolt felt in the last [withinMs], or 0. */
+    fun recentJolt(withinMs: Long): Float = if (SystemClock.elapsedRealtime() - peakAt <= withinMs) peakJolt else 0f
+
     /** Emits the time (ms since boot) of each knock the accelerometer feels. */
     fun bumps(detector: BumpDetector): Flow<Long> = callbackFlow {
         val sm = app.getSystemService(SensorManager::class.java)
@@ -317,7 +334,11 @@ class ClinkIo(context: Context) {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 val ms = e.timestamp / 1_000_000
-                if (detector.feed(ms, e.values[0], e.values[1], e.values[2])) trySend(SystemClock.elapsedRealtime())
+                val hit = detector.feed(ms, e.values[0], e.values[1], e.values[2])
+                val now = SystemClock.elapsedRealtime()
+                // Keep the strongest recent jolt, so a payer's clink can be matched with a lighter tap here.
+                if (detector.lastJolt >= peakJolt || now - peakAt > PEAK_KEEP_MS) { peakJolt = detector.lastJolt; peakAt = now }
+                if (hit) { lastHitJolt = detector.lastJolt; trySend(now) }
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
@@ -333,6 +354,9 @@ class ClinkIo(context: Context) {
         private val STRATEGY = Strategy.P2P_CLUSTER
         const val CHIME_VOLUME = 0.35f
         private const val RETRY_MS = 2_000L
+        private const val PEAK_KEEP_MS = 2_000L
+        /** Nearby's ConnectionsStatusCodes.STATUS_ENDPOINT_UNKNOWN. */
+        private const val STATUS_ENDPOINT_UNKNOWN = 8011
         /** How long a friend's phone scans again after a clink got no answer. */
         private const val LOOK_AGAIN_MS = 8_000L
     }

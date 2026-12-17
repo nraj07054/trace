@@ -26,6 +26,9 @@ class BumpDetector(
     private var started = false
     private var average = 0f
     private var lastHitMs = Long.MIN_VALUE / 2
+    /** The jolt in the last reading, for the light-tap check and the connection log. */
+    var lastJolt = 0f
+        private set
 
     /** Feeds one reading; returns true if it is a clink. [timeMs] only needs to increase. */
     fun feed(timeMs: Long, x: Float, y: Float, z: Float): Boolean {
@@ -38,6 +41,7 @@ class BumpDetector(
         val dz = z - pz
         px = x; py = y; pz = z
         val jolt = sqrt(dx * dx + dy * dy + dz * dz)
+        lastJolt = jolt
         val hit = jolt > threshold && jolt > quietFactor * average && timeMs - lastHitMs > refractoryMs
         // The spike itself only nudges the average, so one clink doesn't hide the next.
         average = average * 0.94f + minOf(jolt, threshold) * 0.06f
@@ -49,6 +53,8 @@ class BumpDetector(
         const val VERY_LIGHT = 1.5f
         const val LIGHT = 2.5f
         const val FIRM = 5f
+        /** A tap this light only counts when the payer's phone felt a full clink at the same moment. */
+        const val ASSIST = 1.2f
     }
 
     fun reset() {
